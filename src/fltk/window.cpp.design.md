@@ -38,3 +38,17 @@ workspace builds a value snapshot without file IO. Every five seconds pump submi
 it to WorkspaceRecovery; the writer serializes/publishes off-thread. save flushes
 the writer before normal publication, so stale checkpoints cannot resurrect closed
 tabs. Startup restore does not create sessions or execute recovered SQL.
+
+
+## Contextual Play and editable ANALYZE
+
+Toolbar Play follows the active output page. On Execution plan, the checked
+ANALYZE option selects Explain Analyze, otherwise Explain. An inline warning
+under the options explains actual execution and rollback limits. The tooltip names
+F7/Shift+F7. Explicit commands and F5 retain their fixed scope. planOptionsChanged
+updates timing availability and warning layout after native input/explicit actions.
+Library save-as is implemented by the shared queryDetails form in library_ui.cpp.
+
+Plan execution failures remain visible on the plan page, including their error
+text. This preserves contextual Play intent on retry instead of switching it to
+ordinary SQL execution through an automatic Messages-page change.

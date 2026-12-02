@@ -934,5 +934,61 @@
   "Ready - no network connections at startup": {
     "nl": "Gereed - geen netwerkverbindingen bij het starten",
     "de": "Bereit - keine Netzwerkverbindungen beim Start"
+  },
+  "Save query": {
+    "nl": "Query opslaan",
+    "de": "Abfrage speichern"
+  },
+  "Edit saved query": {
+    "nl": "Opgeslagen query wijzigen",
+    "de": "Gespeicherte Abfrage bearbeiten"
+  },
+  "Choose a category or type a new one. Blank means no category.": {
+    "nl": "Kies een categorie of typ een nieuwe. Leeg betekent geen categorie.",
+    "de": "Kategorie wählen oder neu eingeben. Leer bedeutet ohne Kategorie."
+  },
+  "Replace the existing query": {
+    "nl": "Bestaande query vervangen",
+    "de": "Vorhandene Abfrage ersetzen"
+  },
+  "A query with this name exists. Choose another name or explicitly allow replacement.": {
+    "nl": "Deze querynaam bestaat al. Kies een andere naam of vink vervangen aan.",
+    "de": "Dieser Abfragename existiert bereits. Anderen Namen wählen oder Ersetzen bestätigen."
+  },
+  "A query with this name exists. Choose another name.": {
+    "nl": "Deze querynaam bestaat al. Kies een andere naam.",
+    "de": "Dieser Abfragename existiert bereits. Wählen Sie einen anderen Namen."
+  },
+  "Use a query name without path separators or reserved filename characters": {
+    "nl": "Gebruik een querynaam zonder padtekens of ongeldige bestandsnaamtekens.",
+    "de": "Verwenden Sie einen Abfragenamen ohne Pfadtrenner oder ungültige Dateinamenzeichen."
+  },
+  "Reserved filename": {
+    "nl": "Deze naam is gereserveerd. Kies een andere naam.",
+    "de": "Dieser Name ist reserviert. Wählen Sie einen anderen Namen."
+  },
+  "Control character in query name": {
+    "nl": "De querynaam bevat een ongeldig besturingsteken.",
+    "de": "Der Abfragename enthält ein ungültiges Steuerzeichen."
+  },
+  "Query saved": {
+    "nl": "Query opgeslagen",
+    "de": "Abfrage gespeichert"
+  },
+  "Query updated": {
+    "nl": "Query bijgewerkt",
+    "de": "Abfrage aktualisiert"
+  },
+  "Explain (F7)": {
+    "nl": "Plan opvragen (F7)",
+    "de": "Plan abfragen (F7)"
+  },
+  "Explain Analyze (Shift+F7)": {
+    "nl": "Uitvoeren + plan (Shift+F7)",
+    "de": "Ausführen + Plan (Shift+F7)"
+  },
+  "ANALYZE executes SQL, including writes. Changes are rolled back; sequence and external effects may persist.": {
+    "nl": "ANALYZE voert SQL daadwerkelijk uit, inclusief wijzigingen. Wijzigingen worden teruggedraaid; sequenties en externe effecten kunnen blijven bestaan.",
+    "de": "ANALYZE führt SQL tatsächlich aus, auch Schreibvorgänge. Änderungen werden zurückgerollt; Sequenzen und externe Effekte können bestehen bleiben."
   }
 }

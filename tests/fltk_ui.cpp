@@ -5,6 +5,8 @@
 #include <FL/Fl_Image_Surface.H>
 #include <FL/Fl_PNG_Image.H>
 #include <FL/Fl_Help_View.H>
+#include <FL/Fl_Input_Choice.H>
+#include <FL/Fl_Return_Button.H>
 #include <fstream>
 #include <cstdlib>
 #include <iostream>
@@ -131,10 +133,13 @@ struct CatalogTest
         tab->sql.unselect(); const auto request=tab->session->request();
         window.execute(QueryAction::Selection);
         require(tab->session->request()==request,"Empty selection submits no request");
-        run("SELECT 42;",QueryAction::Explain);
+        tab->sql.text("SELECT 42;"); tab->sql.unselect(); tab->output->value(tab->plan_panel);
+        tab->analyze->value(0); tab->planOptionsChanged(); window.play(); settle(window,*tab->session);
         require(tab->pending_plan && !tab->analyze->value() && tab->plan.length()>0,"Explicit Explain produces a plan without ANALYZE");
-        run("UPDATE readiness_fixture SET id=2 RETURNING id;",QueryAction::ExplainAnalyze);
+        tab->sql.text("UPDATE readiness_fixture SET id=2 RETURNING id;");
+        tab->analyze->value(1); tab->analyze->do_callback(); window.play(); settle(window,*tab->session);
         require(tab->analyze->value() && !tab->session->inTransaction(),"Explicit Analyze completes rollback cleanup");
+        require(std::string(window.run_->tooltip())==tr("Explain Analyze (Shift+F7)"),"Play tooltip names its contextual analyzed plan action");
         run("SELECT id FROM readiness_fixture;",QueryAction::Statement);
         require(tab->result->sections()[0].rows[0][0].text=="1","Analyze did not commit fixture writes");
         const auto retained=tab->result->copyText();
@@ -152,6 +157,8 @@ struct CatalogTest
         {
             run(bad,action);
             require(tab->error_position==static_cast<int>(bad.find("missing_column")),"SQL diagnostic maps Unicode source and any Explain prefix");
+            if(action==QueryAction::Explain)
+                require(tab->planSelected() && tab->plan.length()>0,"A failed plan stays on its page so Play retry preserves plan mode");
             window.jumpToError(); require(tab->editor->insert_position()==tab->error_position,"Error action navigates to the exact byte position");
         }
         tab->sql.insert(0,"-- edited\n"); tab->editor->insert_position(0); window.jumpToError();
@@ -190,6 +197,91 @@ struct CatalogTest
             require(tab->dirty && !tab->session,"Recovered SQL is dirty and does not reconnect or execute");
         writeFile(directory/"verified","restored without SQL execution");
         return 0;
+    }
+    // Drive real modal controls on synthetic library files. No SQL or OS clipboard
+    // is involved; assertions run before publication as well as after each action.
+    static void queryForms(Window &window,const std::filesystem::path &directory)
+    {
+        auto *previous=window.current();
+        QueryLibrary library(window.settings_.parent_path()/"queries");
+        library.save("Existing query","SELECT 'old';","Group/one",{160});
+        window.newQuery({}, {}, "SELECT 'draft';", "New draft");
+        auto *draft=window.current();
+        struct Form { Fl_Window *window; Fl_Input *name; Fl_Input_Choice *category; Fl_Check_Button *replace; Fl_Button *save,*cancel; };
+        auto form=[] {
+            Form out{}; out.window=Fl::modal(); require(out.window,"Combined query form is modal");
+            for(int i=0;i<out.window->children();++i)
+            {
+                auto *widget=out.window->child(i);
+                if(auto *field=dynamic_cast<Fl_Input *>(widget)) out.name=field;
+                if(auto *field=dynamic_cast<Fl_Input_Choice *>(widget)) out.category=field;
+                if(auto *field=dynamic_cast<Fl_Check_Button *>(widget)) out.replace=field;
+                if(auto *button=dynamic_cast<Fl_Button *>(widget))
+                {
+                    if(std::string(button->label())==tr("Cancel")) out.cancel=button;
+                    else if(dynamic_cast<Fl_Return_Button *>(button)) out.save=button;
+                }
+            }
+            require(out.name && out.category && out.replace && out.save && out.cancel,"One form contains name, category, replacement consent and action buttons");
+            return out;
+        };
+        std::function<void()> action;
+        auto invoke=[](void *data) { (*static_cast<std::function<void()> *>(data))(); };
+        action=[&] {
+            auto f=form(); f.name->value("Cancelled query"); f.name->do_callback();
+            f.category->value("Unused category"); f.cancel->do_callback();
+        };
+        Fl::add_timeout(.05,invoke,&action); window.saveNamed(); Fl::remove_timeout(invoke,&action);
+        require(draft->saved_name.empty() && draft->dirty && library.existingName("Cancelled query").empty(),"Cancel preserves unsaved editor binding and creates no library entry");
+        action=[&] {
+            auto f=form();
+            require(std::string(f.name->value())=="New draft","Save suggests the current tab name");
+            require(Fl::get_color(f.window->color())==Fl::get_color(window.theme().style("window").background),"Save form follows the current theme");
+            bool literal=false;
+            for(const auto *item=f.category->menubutton()->menu();item && item->text;++item)
+                if(std::string(item->label())=="Group/one") literal=!(item->flags&FL_SUBMENU);
+            require(literal,"Existing category slash stays a literal editable dropdown choice");
+            f.name->value("../bad"); f.name->do_callback(); require(!f.save->active(),"Invalid name is rejected inline");
+            f.name->value("Friendly query"); f.name->do_callback();
+            f.category->value("New category"); require(f.save->active(),"New name/category can be saved together");
+            snapshot(*f.window,directory/"query-save-form.png"); f.save->do_callback();
+        };
+        Fl::add_timeout(.05,invoke,&action); window.saveNamed(); Fl::remove_timeout(invoke,&action);
+        require(draft->saved_name=="Friendly query" && !draft->dirty && library.read("Friendly query")=="SELECT 'draft';","Successful form publishes SQL then binds the clean editor");
+        bool category_saved=false;
+        for(const auto &entry : library.entries()) if(entry.name=="Friendly query") category_saved=entry.category=="New category";
+        require(category_saved,"Typed new category is persisted with the query");
+        draft->sql.append(" -- direct save"); window.saveSql();
+        require(!Fl::modal() && library.read("Friendly query").find("direct save")!=std::string::npos && !draft->dirty,"Ctrl+S path saves bound query without another dialog");
+        window.newQuery({}, {}, "SELECT 'replacement';", "existing QUERY");
+        auto *replacement=window.current();
+        action=[&] {
+            auto f=form(); require(f.replace->visible() && !f.replace->value() && !f.save->active(),"Collision requires explicit inline consent");
+            f.cancel->do_callback();
+        };
+        Fl::add_timeout(.05,invoke,&action); window.saveNamed(); Fl::remove_timeout(invoke,&action);
+        require(library.read("Existing query")=="SELECT 'old';" && replacement->dirty,"Cancel cannot overwrite a collision");
+        action=[&] {
+            auto f=form(); f.replace->value(1); f.replace->do_callback();
+            require(f.save->active() && std::string(f.save->label())==tr("Replace"),"Explicit consent changes the action to Replace");
+            f.category->value("Replaced category"); f.save->do_callback();
+        };
+        Fl::add_timeout(.05,invoke,&action); window.saveNamed(); Fl::remove_timeout(invoke,&action);
+        require(replacement->saved_name=="Existing query" && library.read("Existing query")=="SELECT 'replacement';","Replacement keeps canonical spelling and saves supplied SQL");
+        Fl_Tree_Item *selected=nullptr;
+        for(const auto &[item,entry] : window.library_items_) if(entry.name=="Friendly query") selected=item;
+        require(selected,"Saved query appears in library"); window.library_tree_->select_only(selected,0);
+        action=[&] {
+            auto f=form(); f.name->value("Existing query"); f.name->do_callback();
+            require(!f.save->active() && !f.replace->visible(),"Renaming cannot replace another query");
+            f.name->value("Renamed query"); f.name->do_callback(); f.category->value("Renamed category"); f.save->do_callback();
+        };
+        Fl::add_timeout(.05,invoke,&action); window.libraryAction(1); Fl::remove_timeout(invoke,&action);
+        require(draft->saved_name=="Renamed query" && library.existingName("Friendly query").empty() &&
+                library.read("Renamed query").find("direct save")!=std::string::npos,"Combined metadata edit updates open binding and preserves saved SQL");
+        window.tabs_->value(replacement); window.closeQuery();
+        window.tabs_->value(draft); window.closeQuery(); window.tabs_->value(previous);
+        library.remove("Existing query"); library.remove("Renamed query"); window.refreshLibrary();
     }
     static void resultTools(Window &window)
     {
@@ -328,6 +420,7 @@ struct CatalogTest
     // The test never executes SQL and never invokes the OS clipboard commands.
     static void interactions(Window &window,QueryTab &tab,const std::filesystem::path &directory)
     {
+        queryForms(window,directory);
         tab.output->value(tab.plan_panel); Fl::check();
         for(auto *option : {tab.analyze,tab.buffers,tab.verbose,tab.costs,tab.timing})
         {
@@ -338,6 +431,8 @@ struct CatalogTest
             require(option->value()!=before,"Execution plan checkbox responds through nested native tabs");
         }
         require(bool(tab.timing->active())==bool(tab.analyze->value()),"Timing follows ANALYZE policy");
+        require(tab.analyze->active() && tab.plan_warning->visible() && tab.plan_warning->label() && *tab.plan_warning->label(),
+                "ANALYZE stays editable and shows its execution warning inline");
         snapshot(window,directory/"interaction-plan.png");
         const auto first=tab.result_panel->x();
         Fl::e_x=tab.output->x()+18; Fl::e_y=tab.output->y()+12; Fl::e_dx=0; Fl::e_dy=1;

@@ -10,6 +10,9 @@
 #include <iostream>
 #include <stdexcept>
 #include <thread>
+#ifdef _WIN32
+#include <windows.h>
+#endif
 
 void require(bool value, const char *message)
 {
@@ -148,7 +151,27 @@ int main(int argc, char **argv)
         library.categorize("Renamed", "Analysis");
         library.widths("Renamed", {240});
         require(library.entries()[0].widths == std::vector<int>{240}, "Named-query widths");
-        library.remove("Renamed");
+        library.edit("Renamed","Final query","Combined category");
+        require(library.entries()[0].category=="Combined category" && library.entries()[0].widths==std::vector<int>{240} &&
+                library.read("Final query")=="SELECT 1;","Combined metadata edit preserves SQL and widths");
+        library.save("Other query","SELECT 2;","Other");
+        bool collision=false;
+        try { library.edit("Final query","OTHER QUERY","Unexpected"); } catch(...) { collision=true; }
+        require(collision && library.read("Other query")=="SELECT 2;","Case collision cannot overwrite another saved query");
+#ifdef _WIN32
+        // Readable metadata whose delete-sharing is denied fails atomic publication
+        // after SQL/name mutation, exercising real rollback rather than a mock.
+        const auto metadata_path=temp/"queries/queries.json";
+        HANDLE locked=CreateFileW(metadata_path.c_str(),GENERIC_READ,FILE_SHARE_READ,nullptr,OPEN_EXISTING,FILE_ATTRIBUTE_NORMAL,nullptr);
+        require(locked!=INVALID_HANDLE_VALUE,"Metadata sharing-lock fixture");
+        bool save_failed=false,edit_failed=false;
+        try { library.save("Final query","SELECT 'must roll back';","Changed"); } catch(...) { save_failed=true; }
+        try { library.edit("Final query","Unpublished name","Changed"); } catch(...) { edit_failed=true; }
+        CloseHandle(locked);
+        require(save_failed && edit_failed && library.read("Final query")=="SELECT 1;" && library.existingName("Unpublished name").empty(),
+                "Metadata publication failure restores original SQL and query name");
+#endif
+        library.remove("Final query"); library.remove("Other query");
         bool rejected = false;
         try
         {

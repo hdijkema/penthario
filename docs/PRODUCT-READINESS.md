@@ -46,7 +46,7 @@ complete database IDE. Comparable startup/performance superiority is not measure
 | Area | Penthario now | Established reference behavior | Assessment |
 | --- | --- | --- | --- |
 | Execute SQL | Explicit statement (F5), selection (Shift+F5), script (Ctrl+F5), Explain (F7) and Analyze (Shift+F7), shared by menu/toolbar/context. | DataGrip distinguishes the current statement, selection and script through explicit execution controls. | Implemented; lexical scope and host routing tested. No semantic SQL parser is claimed. |
-| Explain | Explicit Explain/Analyze actions, independent of the output page, with existing rollback/savepoint cleanup. | pgAdmin provides explicit Explain/Explain Analyze actions and a graphical plan view. | Execution ambiguity corrected. A graphical plan remains later work. |
+| Explain | Explicit Explain/Analyze actions; toolbar Play follows the plan page and editable ANALYZE, with an inline execution warning and rollback/savepoint cleanup. | pgAdmin provides explicit Explain/Explain Analyze actions and a graphical plan view. | Contextual Play is intentional and its tooltip names the action. Fixed F7/Shift+F7 remain available. A graphical plan remains later work. |
 | Transactions | Begin/Commit/Rollback controls on the active tab session; failed state explicitly requests Rollback and blocks Commit. SQL transaction commands and close/exit prompts remain. | DBeaver exposes mode, Commit/Rollback and pending-transaction controls. | Basic discoverable controls implemented and tested. A full transaction inspector is outside this increment. |
 | Results | Read-only typed grid with loaded-row filter/sort, visible-cell find, selection/copy, details and explicit retained/full exports. | DBeaver provides column/cell context actions for ordering, filtering, navigation and export. | Local scope is explicit; full export confirms whole-script re-execution. Server-wide filtering/sorting is explicit SQL. Editing cells is a separate scope decision. |
 | Editor assistance | Syntax coloring, indent/comment/search/replace and prefix completion from keywords, text and loaded catalog names. | DataGrip integrates code assistance, history and statement-oriented execution in its editor. | Basic editing works; semantic completion/error navigation is less developed. |
@@ -83,6 +83,10 @@ components should be incorporated into Penthario.
   from executing SQL again for a full export.
 - [x] Link errors to the exact statement/line and improve empty/disconnected states.
 - [x] Qualify periodic recovery of unsaved SQL, including crash/restart tests.
+
+- [x] Combine library name/category entry with inline validation and explicit replacement.
+- [x] Keep direct save for existing library queries; reuse the form for metadata editing.
+- [x] Make plan Play contextual with editable ANALYZE, an inline warning and safe retry.
 
 ### 2. Representative user check
 

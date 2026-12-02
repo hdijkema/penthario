@@ -26,3 +26,10 @@ sets an explicit port/data directory; the probe verifies SHOW data_directory bef
 any writes. It exercises host execution scope despite selection/plan page, plan
 rollback, transaction controls preserving results, failed-state controls and exact
 Unicode/EXPLAIN error navigation including refusal after editor changes.
+
+Saved-query form cases exercise native controls for cancel, invalid names,
+literal category choices, typed new categories, direct Ctrl+S, case collisions,
+explicit replacement and combined rename/category with preserved SQL/open bindings.
+Fixture tabs are explicitly selected before closing. query-save-form.png records
+the real form. Plan cases verify editable ANALYZE, an inline warning and contextual
+Play on the owned PostgreSQL fixture, including rollback of its actual UPDATE.

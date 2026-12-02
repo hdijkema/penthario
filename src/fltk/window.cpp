@@ -97,9 +97,8 @@ QueryTab::QueryTab(Window &owner, FLTK_Css &css, int x, int y, int w, int h)
     error_jump->deactivate();
     message_panel->end();
     plan_panel = new Fl_Group(x, y + h / 2 + 25, w, h / 2 - 25, "Execution plan");
-    analyze = new Fl_Check_Button(x, y + h / 2 + 28, 105, 26, "ANALYZE");
-    analyze->tooltip("Actually executes SQL. Plan-mode changes are rolled back; sequence and external "
-                     "effects may persist.");
+    analyze=new Fl_Check_Button(x,y+h/2+28,105,26,"ANALYZE");
+    analyze->callback([](Fl_Widget *,void *data) { static_cast<QueryTab *>(data)->planOptionsChanged(); },this);
     buffers = new Fl_Check_Button(x + 105, y + h / 2 + 28, 100, 26, "BUFFERS");
     verbose = new Fl_Check_Button(x + 205, y + h / 2 + 28, 100, 26, "VERBOSE");
     costs = new Fl_Check_Button(x + 305, y + h / 2 + 28, 85, 26, "COSTS");
@@ -110,21 +109,13 @@ QueryTab::QueryTab(Window &owner, FLTK_Css &css, int x, int y, int w, int h)
     format->add("TEXT|JSON|XML|YAML");
     format->value(0);
     timing->deactivate();
-    analyze->callback(
-        [](Fl_Widget *widget, void *data)
-        {
-            auto *timing = static_cast<Fl_Check_Button *>(data);
-            if (static_cast<Fl_Check_Button *>(widget)->value())
-                timing->activate();
-            else
-                timing->deactivate();
-        },
-        timing);
-    analyze->deactivate(); // The explicit execution action determines ANALYZE, never the displayed page.
     buffers->tooltip("Include buffer usage statistics");
     verbose->tooltip("Include additional plan details");
     costs->tooltip("Show planner cost estimates");
     timing->tooltip("Measure per-node execution time with ANALYZE");
+    plan_warning=new Fl_Box(x,y+h/2+60,w,42);
+    plan_warning->align(FL_ALIGN_LEFT|FL_ALIGN_INSIDE|FL_ALIGN_WRAP);
+    plan_warning->labelsize(12); plan_warning->hide();
     plan_view = new Fl_Text_Display(x, y + h / 2 + 60, w, h / 2 - 60);
     plan_view->buffer(&plan);
     plan_view->textfont(FL_COURIER);
@@ -178,6 +169,19 @@ void QueryTab::rename(std::string value)
 bool QueryTab::planSelected() const
 {
     return output->value() == plan_panel;
+}
+// The checked option controls the next Play action on this output page; show its
+// execution consequence inline instead of leaving an unexplained disabled checkbox.
+void QueryTab::planOptionsChanged()
+{
+    if(analyze->value())
+    {
+        timing->activate();
+        plan_warning->copy_label(tr("ANALYZE executes SQL, including writes. Changes are rolled back; sequence and external effects may persist."));
+        plan_warning->show();
+    }
+    else { timing->deactivate(); plan_warning->hide(); }
+    resize(x(),y(),w(),h()); redraw();
 }
 void QueryTab::log(const std::string &value)
 {
@@ -280,7 +284,9 @@ void QueryTab::resize(int x, int y, int w, int h)
     format->copy_label(tr("Format"));
     format->labelsize(13);
     format->tooltip(tr("Execution plan output format"));
-    const int content_y = top + 36;
+    const int warning_height=analyze->value() ? 48 : 0;
+    plan_warning->resize(px+8,top+36,std::max(1,pw-16),std::max(1,warning_height));
+    const int content_y = top + 36 + warning_height;
     plan_view->resize(px, content_y, pw, std::max(1, py + ph - content_y));
     init_sizes();
 }
@@ -413,7 +419,7 @@ Window::Window(FLTK_Css &stylesheet, std::filesystem::path settings, bool smoke)
     action("Query/Saved queries/Open...", 0,
            [](Fl_Widget *, void *p) { static_cast<Window *>(p)->openNamed(); });
     action(
-        "Query/Saved queries/Save...", 0, [](Fl_Widget *, void *p) { static_cast<Window *>(p)->saveNamed(); },
+        "Query/Saved queries/Save as named query...", FL_CTRL+FL_SHIFT+'s', [](Fl_Widget *, void *p) { static_cast<Window *>(p)->saveNamed(); },
         FL_MENU_DIVIDER);
     action("Query/Saved queries/Manage...", 0,
            [](Fl_Widget *, void *p) { static_cast<Window *>(p)->libraryAction(); });
@@ -530,7 +536,7 @@ Window::Window(FLTK_Css &stylesheet, std::filesystem::path settings, bool smoke)
     auto *newButton = new ToolButton(css, 98, 34, 34, 34);
     newButton->callback([](Fl_Widget *, void *p) { static_cast<Window *>(p)->newQuery(); }, this);
     run_ = new ToolButton(css, 150, 34, 34, 34);
-    run_->callback([](Fl_Widget *, void *p) { static_cast<Window *>(p)->execute(); }, this);
+    run_->callback([](Fl_Widget *, void *p) { static_cast<Window *>(p)->play(); }, this);
     cancel_ = new ToolButton(css, 188, 34, 34, 34);
     cancel_->callback([](Fl_Widget *, void *p) { static_cast<Window *>(p)->cancelQuery(); }, this);
     tool_buttons_ = {connect_, profileButton, newButton, run_, cancel_};
@@ -1466,6 +1472,15 @@ void Window::connectedQuery(QueryTab &tab)
     tab.pending_sql.clear();
     tab.pending_export.clear();
 }
+// Play is intentionally contextual; explicit menu/keyboard commands retain their
+// fixed SQL scope. The output page and ANALYZE checkbox determine the plan action.
+void Window::play()
+{
+    auto *tab=current();
+    if(tab && tab->planSelected())
+        execute(tab->analyze->value() ? QueryAction::ExplainAnalyze : QueryAction::Explain);
+    else execute(QueryAction::Statement);
+}
 void Window::execute(QueryAction action, bool full_csv, bool excel)
 {
     auto *tab = current();
@@ -1519,8 +1534,11 @@ void Window::execute(QueryAction action, bool full_csv, bool excel)
     tab->execution_map.clear();
     tab->error_position=-1;
     tab->error_jump->deactivate();
-    tab->analyze->value(action==QueryAction::ExplainAnalyze);
-    if (action==QueryAction::ExplainAnalyze) tab->timing->activate(); else tab->timing->deactivate();
+    if(tab->pending_plan)
+    {
+        tab->analyze->value(action==QueryAction::ExplainAnalyze);
+        tab->planOptionsChanged();
+    }
     std::string split_error;
     const auto source_statements=splitSql(sql,split_error);
     if(!split_error.empty()) { tab->log(split_error); tab->output->value(tab->message_panel); return; }
@@ -1553,7 +1571,7 @@ void Window::execute(QueryAction action, bool full_csv, bool excel)
                 if (!statement.title.empty())
                     output += "-- @resultaat: " + statement.title + '\n';
                 output += "EXPLAIN (ANALYZE " + std::string(tab->analyze->value() ? "TRUE" : "FALSE") +
-                          ", BUFFERS " + (tab->buffers->value() ? "TRUE" : "FALSE") + ", VERBOSE " +
+                          ", BUFFERS " + (tab->analyze->value() && tab->buffers->value() ? "TRUE" : "FALSE") + ", VERBOSE " +
                           (tab->verbose->value() ? "TRUE" : "FALSE") + ", COSTS " +
                           (tab->costs->value() ? "TRUE" : "FALSE") +
                           (tab->analyze->value()
@@ -1700,6 +1718,7 @@ void Window::saveSql()
             tab->dirty = false;
             tab->rename(tab->name);
             refreshLibrary();
+            status_->copy_label(tr("Query saved"));
         }
         catch (const std::exception &ex)
         {
@@ -1719,47 +1738,6 @@ void Window::saveSql()
         tab->dirty = false;
         tab->rename(tab->name);
         status_->copy_label("SQL saved");
-    }
-    catch (const std::exception &ex)
-    {
-        error(ex);
-    }
-}
-void Window::saveNamed()
-{
-    auto *tab = current();
-    if (!tab)
-        return;
-    auto *entered =
-        safeInput("Query name:", tab->saved_name.empty() ? tab->name.c_str() : tab->saved_name.c_str());
-    if (!entered || !*entered)
-        return;
-    std::string name = entered;
-    try
-    {
-        QueryLibrary library(settings_.parent_path() / "queries");
-        library.validate(name);
-        auto existing = library.existingName(name);
-        if (!existing.empty())
-            name = existing;
-        std::string category;
-        for (const auto &entry : library.entries())
-            if (entry.name == name)
-            {
-                category = entry.category;
-                if (chooseAction("Replace this saved query?", "Cancel", "Replace", nullptr) != 1)
-                    return;
-            }
-        auto *entered_category = safeInput("Category (blank for uncategorized):", category.c_str());
-        if (!entered_category)
-            return;
-        library.save(name, contents(tab->sql), entered_category, tab->result->widths());
-        tab->saved_name = name;
-        tab->path.clear();
-        tab->bom = false;
-        tab->dirty = false;
-        tab->rename(name);
-        refreshLibrary();
     }
     catch (const std::exception &ex)
     {
@@ -2079,6 +2057,8 @@ void Window::pump()
                     if (!event.section.status.empty())
                         tab->log(event.section.status);
                     if(tab->control_request) continue; // Transaction control preserves the result preview.
+                    if(tab->pending_plan && event.section.error)
+                        tab->plan.append((event.section.status+'\n').c_str());
                     bool is_plan =
                         event.section.columns.size() == 1 && event.section.columns.front() == "QUERY PLAN";
                     if (is_plan)
@@ -2102,7 +2082,9 @@ void Window::pump()
                 }
                 else if (event.kind == Event::ConnectionError)
                 {
-                    tab->output->value(tab->message_panel);
+                    const bool pending_plan=tab->pending_plan && !tab->pending_sql.empty();
+                    if(pending_plan) tab->plan.append((event.text+'\n').c_str());
+                    tab->output->value(pending_plan ? tab->plan_panel : tab->message_panel);
                     tab->log(event.text);
                     status_->copy_label(event.text.c_str());
                     if (event.needs_password)
@@ -2120,7 +2102,13 @@ void Window::pump()
                     if (event.kind == Event::Finished)
                     {
                         if (!event.success)
-                            tab->output->value(tab->message_panel);
+                        {
+                            // Keep a failed plan on its page: retrying contextual
+                            // Play must not silently become ordinary SQL execution.
+                            const bool plan=tab->pending_plan && !tab->control_request;
+                            if(plan) tab->plan.append((event.text+'\n').c_str());
+                            tab->output->value(plan ? tab->plan_panel : tab->message_panel);
+                        }
                         status_->copy_label(event.text.c_str());
                     }
                 }
@@ -2164,6 +2152,7 @@ void Window::pump()
             }
         }
     auto *tab = current();
+    run_->tooltip(tr(tab && tab->planSelected() ? (tab->analyze->value() ? "Explain Analyze (Shift+F7)" : "Explain (F7)") : "Run statement (F5)"));
     const bool busy=tab && tab->session && tab->session->busy();
     if(busy || !tab) execution_menu_->deactivate(); else execution_menu_->activate();
     execution_menu_->mode(1,tab && tab->sql.selected() ? 0 : FL_MENU_INACTIVE);

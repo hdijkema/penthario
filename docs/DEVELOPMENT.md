@@ -263,7 +263,8 @@ The native GUI resolves `QueryAction` through `executionRange` in core before
 submitting any work. The editor context menu, main menu and toolbar use that same
 entrypoint. F5 runs the cursor statement; Shift+F5 the selection; Ctrl+F5 the whole
 script; F7/Shift+F7 Explain/Explain Analyze a selection or current statement. The
-output page never changes execution meaning. Full CSV/XLSX reruns the entire script
+explicit commands keep fixed meanings; toolbar Play follows the output page and
+its editable ANALYZE option, with a matching tooltip and inline warning. Full CSV/XLSX reruns the entire script
 only after explicit confirmation; retained export never reruns it.
 
 `Session` owns libpq on its worker. Structured `SqlError` events carry SQLSTATE,
@@ -289,3 +290,12 @@ older recovery copies. Restart restores SQL/active tab/cursor/dirty state withou
 creating sessions or replaying SQL. Use one process per settings path. See
 [crash test](../tests/check-sql-recovery.py.design.md) and
 [worker design](../src/fltk/recovery.cpp.design.md) for limits and failure handling.
+
+## Query save/edit interaction
+
+Window::queryDetails composes native inputs, editable categories, inline validation
+and explicit replacement consent in one themed modal. Save-as and metadata editing
+share the form. Cancel publishes nothing; bindings change only after persistence.
+Ctrl+S for a bound library query is direct. QueryLibrary::edit updates name/category
+together; save restores SQL on a reported metadata failure. File designs document
+cross-file crash/concurrent-writer limits; no database/dependency is introduced.

@@ -17,6 +17,9 @@ class QueryLibrary
     void save(const std::string &, const std::string &, const std::string &category,
               const std::vector<int> &widths = {});
     void rename(const std::string &, const std::string &);
+    // Rename and update category as one validated operation; collisions never
+    // overwrite another query. A metadata failure attempts to restore the old name.
+    void edit(const std::string &from, const std::string &to, const std::string &category);
     void remove(const std::string &);
     void categorize(const std::string &, const std::string &);
     void widths(const std::string &, const std::vector<int> &);

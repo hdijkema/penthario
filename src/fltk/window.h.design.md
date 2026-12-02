@@ -15,3 +15,9 @@ source/prefix mapping and a diagnostic cursor, separate from mutable editor text
 control_request distinguishes transaction responses from ordinary result batches.
 Filter/search and error-jump widgets are owned by native groups. Window owns the
 background WorkspaceRecovery; only immutable value snapshots cross that boundary.
+
+Play is a distinct contextual toolbar entrypoint: the plan output page and its
+editable ANALYZE checkbox select Explain/Explain Analyze. Explicit F5/F7/Shift+F7
+commands retain fixed meanings. planOptionsChanged displays the execution warning
+and updates timing availability/layout. queryDetails composes the shared native
+save/edit form and updates its caller's draft only after persistence succeeds.

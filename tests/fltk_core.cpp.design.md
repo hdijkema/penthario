@@ -10,3 +10,8 @@ directory. They verify the actual data_directory before mutations. Readiness cas
 add failed-transaction/Rollback transitions and a structured second-statement
 SQLSTATE/UTF-8 position diagnostic. Existing cancellation, independent sessions,
 rollback-safe Explain, exports, administration and backup/restore remain covered.
+
+Storage cases cover combined name/category editing with retained SQL/widths and
+case-insensitive collision rejection. On Windows, a real metadata sharing lock
+permits reads while denying replacement; save/edit must report failure and restore
+original SQL/name. This lock test is platform-specific, not POSIX validation.

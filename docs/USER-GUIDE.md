@@ -54,8 +54,9 @@ search objects and system-schema navigation are not yet separate browser section
 
 F5 runs the SQL statement containing the cursor. Shift+F5 runs only selected SQL
 (and does nothing without a selection); Ctrl+F5 runs the entire script. The same
-commands are in Query, the toolbar Execution actions dropdown and the editor context menu. The selected
-output tab never changes what Run means. Execution stops at the first SQL error. Ctrl+Space offers keyword/catalog completion;
+commands are in Query, the toolbar Execution actions dropdown and the editor context menu. The explicit keyboard/menu commands keep fixed meanings. Toolbar Play follows
+the selected output page: on Execution plan it requests a plan, with actual
+execution when ANALYZE is checked. Its tooltip names the selected action. Execution stops at the first SQL error. Ctrl+Space offers keyword/catalog completion;
 Ctrl+F searches and Ctrl+H opens replacement. Tab/Shift+Tab indent a selection,
 Ctrl+/ toggles line comments. Ctrl+S saves the SQL file or named query. F2 renames
 the tab; Ctrl+W closes it with a prompt for unsaved changes.
@@ -103,8 +104,8 @@ formula evaluation. Read the limits in [FLTK implementation](FLTK.md).
 Use Explain (F7) or Explain Analyze (Shift+F7), from Query, the toolbar or the
 editor context menu. They use the selection, or the cursor statement if none.
 Choose TEXT/JSON/XML/YAML and other options on the Execution plan page; opening
-that page alone does not request a plan. The ANALYZE indicator reflects the action
-just used. SQL already containing EXPLAIN uses Run statement instead.
+that page alone does not request a plan. The ANALYZE checkbox is editable; checking it shows an inline warning that
+SQL will actually execute. Play on this page follows that option. SQL already containing EXPLAIN uses Run statement instead.
 Explain Analyze actually executes SQL;
 the application rolls back the plan transaction or uses a savepoint inside an
 existing transaction. Sequences and external effects are not reversible.
@@ -186,3 +187,13 @@ explicit interface language. Technical/server messages may remain English.
 
 See [development](DEVELOPMENT.md) for building and tests, and
 [CI](CI.md) for package/release generation.
+
+
+### Saving library queries
+
+Save as named query (Ctrl+Shift+S) opens one Save query form with Name and Category.
+Category offers existing values and accepts new text; leave it blank for none.
+Invalid names/collisions appear inline. Replacement requires explicit checkbox
+consent; rename never replaces another query. Cancel changes no files or bindings.
+Ctrl+S on an existing library query saves directly and shows Query saved. Rename /
+category reuses the same themed form, preserving SQL and widths.

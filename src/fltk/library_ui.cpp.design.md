@@ -7,3 +7,15 @@ is inert; deletion retains its explicit confirmation and keeps open editor buffe
 libraryAction changes only local named query files/metadata and refreshes the map.
 Search/replace remains a local editor workflow; its modal now receives the current
 host theme before show, independently of when the main window was themed.
+
+
+## Combined save/edit form
+
+queryDetails builds one native modal with Name, editable Fl_Input_Choice Category,
+inline validation, explicit replacement consent and Save/Cancel. Literal menu
+items preserve slashes in category names. New categories and an empty category
+are accepted. Save-as replaces a collision only after the checkbox is checked;
+rename never replaces another query. IO errors stay inline with the form open.
+Cancel changes no files/bindings/dirty flags. saveNamed binds the editor only after
+publication. libraryAction reuses the form and updates open bindings after success.
+Ctrl+S of an existing library query remains direct with a translated saved status.

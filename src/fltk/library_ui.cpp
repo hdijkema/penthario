@@ -7,6 +7,9 @@
 #include <algorithm>
 #include <cctype>
 #include <set>
+#include <cstdlib>
+#include <FL/Fl_Input_Choice.H>
+#include <FL/Fl_Return_Button.H>
 namespace pgjr
 {
 void Window::importWorkspace()
@@ -182,26 +185,21 @@ void Window::libraryAction(int action)
         return;
     }
     auto entry = item->second;
-    if (!action) action = chooseAction(entry.name.c_str(), "Cancel", "Rename / category", "Delete");
+    if (!action) action = 1;
     try
     {
         QueryLibrary library(settings_.parent_path() / "queries");
         if (action == 1)
         {
-            auto *value = safeInput("Query name:", entry.name.c_str());
-            if (!value)
-                return;
-            std::string name = value;
-            auto *category = safeInput("Category:", entry.category.c_str());
-            if (!category)
-                return;
-            std::string group = category;
-            if (name != entry.name)
-                library.rename(entry.name, name);
-            library.categorize(name, group);
-            for (auto &tab : queries_)
-                if (tab->saved_name == entry.name)
-                    tab->saved_name = name;
+            auto draft=entry;
+            if(!queryDetails(draft,true)) return;
+            for(auto &tab : queries_)
+                if(tab->saved_name==entry.name)
+                {
+                    tab->saved_name=draft.name;
+                    if(tab->name==entry.name) tab->rename(draft.name);
+                }
+            status_->copy_label(tr("Query updated"));
         }
         if (action == 2 &&
             chooseAction("Delete the selected saved query file? Open editor tabs are retained.", "Cancel",
@@ -218,6 +216,106 @@ void Window::libraryAction(int action)
     {
         fl_alert("%s", e.what());
     }
+}
+// Save-as binds the editor only after the combined name/category form publishes
+// successfully. Existing named queries use saveSql for direct Ctrl+S updates.
+void Window::saveNamed()
+{
+    auto *tab=current();
+    if(!tab) return;
+    try
+    {
+        SavedQuery draft;
+        draft.name=tab->saved_name.empty() ? tab->name : tab->saved_name;
+        draft.widths=tab->result->widths();
+        for(const auto &entry : QueryLibrary(settings_.parent_path()/"queries").entries())
+            if(entry.name==tab->saved_name) draft.category=entry.category;
+        if(!queryDetails(draft,false)) return;
+        tab->saved_name=draft.name; tab->path.clear(); tab->bom=false; tab->dirty=false;
+        tab->rename(draft.name);
+        status_->copy_label(tr("Query saved"));
+        refreshLibrary();
+    }
+    catch(const std::exception &ex) { fl_alert("%s",ex.what()); }
+}
+// Compose ordinary FLTK controls; validation and publication remain application
+// policy. Native menu items keep category slashes literal, not submenu separators.
+bool Window::queryDetails(SavedQuery &draft,bool editing)
+{
+    QueryLibrary library(settings_.parent_path()/"queries");
+    const auto entries=library.entries();
+    auto *tab=editing ? nullptr : current();
+    if(!editing && !tab) return false;
+    std::string sql;
+    if(tab) { char *raw=tab->sql.text(); sql=raw; std::free(raw); }
+    Fl_Double_Window dialog(520,265,editing ? "Edit saved query" : "Save query");
+    Fl_Css_Input name(css,112,22,384,30,"Name"); name.value(draft.name.c_str());
+    Fl_Input_Choice category(112,68,384,30,"Category");
+    std::set<std::string> categories;
+    for(const auto &entry : entries) if(!entry.category.empty()) categories.insert(entry.category);
+    std::vector<Fl_Menu_Item> choices;
+    for(const auto &value : categories) { Fl_Menu_Item item{}; item.label(value.c_str()); choices.push_back(item); }
+    choices.push_back(Fl_Menu_Item{});
+    category.menubutton()->copy(choices.data()); category.value(draft.category.c_str());
+    Fl_Box hint(112,102,384,22,"Choose a category or type a new one. Blank means no category.");
+    hint.align(FL_ALIGN_LEFT|FL_ALIGN_INSIDE|FL_ALIGN_WRAP); hint.labelsize(11);
+    Fl_Check_Button replace(112,132,384,26,"Replace the existing query"); replace.hide();
+    Fl_Box feedback(24,166,472,40); feedback.align(FL_ALIGN_LEFT|FL_ALIGN_INSIDE|FL_ALIGN_WRAP);
+    Fl_Button cancel(274,222,105,30,"Cancel");
+    Fl_Return_Button accept(391,222,105,30,"Save");
+    bool submit=false,valid=false;
+    std::string last_name=name.value(),canonical;
+    std::function<void()> validate=[&] {
+        if(last_name!=name.value()) { replace.value(0); last_name=name.value(); }
+        valid=false; canonical.clear();
+        replace.hide(); accept.copy_label(tr("Save"));
+        try
+        {
+            QueryLibrary::validate(name.value());
+            canonical=library.existingName(name.value());
+            const bool collision=!canonical.empty() && (!editing || canonical!=draft.name);
+            if(collision)
+            {
+                if(!editing) replace.show();
+                if(editing || !replace.value())
+                {
+                    feedback.copy_label(tr(editing ? "A query with this name exists. Choose another name." : "A query with this name exists. Choose another name or explicitly allow replacement."));
+                    accept.deactivate(); dialog.redraw(); return;
+                }
+                accept.copy_label(tr("Replace"));
+            }
+            feedback.copy_label(""); valid=true; accept.activate();
+        }
+        catch(const std::exception &ex) { feedback.copy_label(tr(ex.what())); accept.deactivate(); }
+        dialog.redraw();
+    };
+    auto changed=[](Fl_Widget *,void *data) { (*static_cast<std::function<void()> *>(data))(); };
+    name.when(FL_WHEN_CHANGED); name.callback(changed,&validate);
+    category.callback(changed,&validate); replace.callback(changed,&validate);
+    accept.callback([](Fl_Widget *,void *data) { *static_cast<bool *>(data)=true; },&submit);
+    cancel.callback([](Fl_Widget *,void *data) { static_cast<Fl_Window *>(data)->hide(); },&dialog);
+    dialog.end(); dialog.set_modal();
+    localize(dialog); theme_.apply(dialog);
+    DialogPlacement placement(dialog,dialogs_,editing ? "edit-query" : "save-query",*this);
+    validate();
+    name.insert_position(name.size(),0); name.take_focus(); dialog.show(); name.take_focus();
+    while(dialog.shown())
+    {
+        Fl::wait();
+        if(!submit) continue;
+        submit=false; validate();
+        if(!valid) continue;
+        try
+        {
+            const auto target=canonical.empty() ? std::string(name.value()) : canonical;
+            if(editing) library.edit(draft.name,target,category.value());
+            else library.save(target,sql,category.value(),draft.widths);
+            draft.name=target; draft.category=category.value();
+            dialog.hide(); return true;
+        }
+        catch(const std::exception &ex) { feedback.copy_label(tr(ex.what())); dialog.redraw(); }
+    }
+    return false;
 }
 void Window::searchReplace()
 {

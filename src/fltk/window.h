@@ -49,6 +49,7 @@ struct QueryTab : Fl_Group
     fltk_dock::Tabs *output;
     ResultTable *result;
     Fl_Check_Button *all, *analyze, *buffers, *verbose, *costs, *timing;
+    Fl_Box *plan_warning;
     Fl_Choice *format;
     Fl_Group *result_panel, *message_panel, *plan_panel;
     QueryTab(Window &, FLTK_Css &, int, int, int, int);
@@ -64,6 +65,7 @@ struct QueryTab : Fl_Group
     void highlight();
     void rename(std::string);
     bool planSelected() const;
+    void planOptionsChanged();
     void log(const std::string &);
 
   private:
@@ -83,6 +85,7 @@ class Window : public Fl_Css_Window
     void newQuery(std::string profile = {}, std::string database = {}, std::string text = {},
                   std::string name = {});
     void execute(QueryAction action = QueryAction::Statement, bool full_csv = false, bool excel = false);
+    void play(); // Toolbar follows the active output page and its ANALYZE option.
     // Queue transaction control on the current connected, idle tab, independently of editor text.
     void transaction(const char *command);
     void jumpToError();
@@ -198,5 +201,8 @@ class Window : public Fl_Css_Window
     // Apply a successful server rename to this profile and its tabs, then save targets.
     void databaseRenamed(const std::string &profile, const std::string &from, const std::string &to);
     void updateTarget(QueryTab &);
+    // Shared native form; commits only after inline validation/overwrite consent.
+    // On cancel, leaves draft, query files, editor bindings and dirty state unchanged.
+    bool queryDetails(SavedQuery &draft, bool editing);
 };
 } // namespace pgjr

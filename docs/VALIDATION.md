@@ -191,3 +191,24 @@ filtered-out rows. Matching is ASCII case-insensitive, not Unicode collation.
 No server-side result filter or implicit SQL rewriting is introduced. Existing
 preview limits and explicit whole-script full-export confirmation remain visible.
 This does not qualify macOS/Linux packages, physical power loss or a user study.
+
+
+## 2 December 2026: query forms and contextual plan execution
+
+The combined native save/edit form is exercised for Cancel, invalid names, literal
+category dropdown choices, new category text, direct save, case-insensitive
+collisions, explicit replacement and rename/category with preserved SQL/bindings.
+The real form is rendered as query-save-form.png in the UI fixture. Windows core
+cases use a real metadata sharing lock to verify SQL/name rollback after a failed
+atomic metadata publication. This is not a two-file power-loss transaction test.
+
+ANALYZE is again an editable native checkbox, with an inline execution warning.
+Toolbar Play follows the plan page/option; fixed F5/F7/Shift+F7 remain available.
+The disposable PostgreSQL workflow checks contextual Play/tooltip, rollback after
+ANALYZE UPDATE, and preserved plan mode after an error so retry cannot become an
+ordinary SQL execution. Five CTests include native forms and crash/restart recovery.
+All fixture state and server ownership remain isolated from user settings/databases.
+
+The open user test executable was kept running. This iteration's native binaries
+are built under build/interaction/usability; the earlier Release binaries remain
+separate. No clean-machine packaging or other-platform qualification is implied.

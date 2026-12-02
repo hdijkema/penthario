@@ -11,3 +11,7 @@ Explicit execution, transaction state, loaded-row exploration, error navigation,
 export rerun confirmation and recovery messages have Dutch and German entries.
 SQLSTATE, identifiers and query text remain unmodified. Dynamic status fragments
 are translated separately from server text.
+
+The combined Save/Edit query form, replacement consent, inline validation and saved
+status messages have Dutch/German entries. Contextual Play has F7/Shift+F7 tooltips;
+the editable ANALYZE warning explains actual execution beneath the options.

@@ -91,9 +91,44 @@ void QueryLibrary::save(const std::string &name, const std::string &sql, const s
     auto path = file(name);
     auto meta = metadata();
     std::filesystem::create_directories(directory_);
+    const bool existed=std::filesystem::exists(path);
+    const auto previous=existed ? readFile(path) : std::string();
     writeFile(path, sql);
     meta[name] = {{"category", category}, {"widths", widths}};
-    metadata(meta);
+    try { metadata(meta); }
+    catch(...)
+    {
+        // Keep text and metadata together on ordinary IO failure; report a failed
+        // rollback explicitly rather than claiming the original query is intact.
+        try { if(existed) writeFile(path,previous); else std::filesystem::remove(path); }
+        catch(...) { throw std::runtime_error("Query metadata and SQL rollback failed; inspect the query files before retrying."); }
+        throw;
+    }
+}
+void QueryLibrary::edit(const std::string &from,const std::string &to,const std::string &category)
+{
+    auto source=file(from),target=file(to);
+    if(!std::filesystem::exists(source)) throw std::runtime_error("Query file does not exist");
+    const auto existing=existingName(to);
+    if(!existing.empty() && existing!=from) throw std::runtime_error("A query with that name already exists");
+    const auto name=existing.empty() ? to : existing;
+    target=file(name);
+    auto next=metadata();
+    auto info=next.value(from,Json::object());
+    info["category"]=category;
+    next.erase(from); next[name]=std::move(info);
+    const bool renamed=source!=target;
+    if(renamed) std::filesystem::rename(source,target);
+    try { metadata(next); }
+    catch(...)
+    {
+        if(renamed)
+        {
+            std::error_code error; std::filesystem::rename(target,source,error);
+            if(error) throw std::runtime_error("Query metadata and rename rollback failed; inspect the query files before retrying.");
+        }
+        throw;
+    }
 }
 void QueryLibrary::rename(const std::string &from, const std::string &to)
 {

@@ -129,3 +129,9 @@ rows only; all-loaded exports never rerun SQL, whereas full export confirms a
 whole-script rerun. Unsaved SQL has periodic background recovery without automatic
 query replay. See the [workflow design](docs/DEVELOPMENT.md#explicit-sql-actions-and-background-recovery)
 and [readiness checklist](docs/PRODUCT-READINESS.md).
+
+
+Library save-as uses a single Name/Category form with inline validation and explicit
+replacement consent. Existing library queries save directly with Ctrl+S. Toolbar
+Play on Execution plan follows the editable ANALYZE option; a visible warning
+explains actual execution. F7 and Shift+F7 remain the explicit plan shortcuts.
