@@ -155,7 +155,15 @@ class ReleaseAssetsTest(unittest.TestCase):
             with self.subTest(library=library):
                 source = next(item for item in application["sources"]
                               if item.get("dest") == f"vendor/{library}")
-                self.assertEqual(source["tag"], "v0.1.1" if library in ("fltk-css", "fltk-toolbar") else "v0.1.0")
+                if library in ("fltk-css", "fltk-dock"):
+                    # The offline package must include the same fixes as CMake's
+                    # direct build, rather than silently staging an older tag.
+                    commit = source["commit"]
+                    self.assertRegex(commit, r"^[0-9a-f]{40}$")
+                    cmake = (ROOT / "cmake/FltkApplication.cmake").read_text(encoding="utf-8")
+                    self.assertIn(f"{library}.git GIT_TAG {commit}", cmake)
+                else:
+                    self.assertEqual(source["tag"], "v0.1.1" if library == "fltk-toolbar" else "v0.1.0")
                 self.assertIn(f"-D{option}=/run/build/penthario/vendor/{library}",
                               application["config-opts"])
         prepare("", output)

@@ -1,11 +1,13 @@
 # Review: local macOS signing/notarization changes
 
+Current status: keychain routing is corrected in source; real macOS signing/service validation remains open.
+
 Reviewed 2026-12-02 against Penthario HEAD 7e694bb. Scope: the local unstaged
 macOS workflow/build/package/tests/documentation changes identified by Hans as
 Copilot work. No newer origin/main commit was found by fetch. This review does
 not claim to identify authorship from the local working tree.
 
-## Finding: P1 - the notary profile is read from the wrong keychain
+## Original finding: P1 - the notary profile was read from the wrong keychain
 
 .github/workflows/macos.yml stores penthario-notarization in the temporary
 file-based keychain using store-credentials --keychain. It exports only the
@@ -48,3 +50,11 @@ changes are separate from the native Windows UI interaction implementation.
 An additional release-asset publisher test attempt could not execute its Bash
 subprocesses in the current Windows/Python environment (WinError 2: bash missing
 from PATH). It is not counted as passed evidence for release publishing.
+
+## Resolution: 2 December 2026
+
+The user authorized the fix. The workflow now exports the file-based keychain path;
+the shell forwards it without splitting spaces; CLI/environment parsing retains it;
+notarytool submit explicitly uses it. Fourteen tests pass without skips, including
+real wrapper execution with synthetic tools and failure/override cases. The source
+finding is resolved. Actual Apple notarization remains pending a macOS CI run.

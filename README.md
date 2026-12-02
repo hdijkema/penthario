@@ -101,9 +101,10 @@ Build the root `CMakeLists.txt` with CMake and a C++17 compiler. Windows is
 the local validation baseline; the hosted workflows build the other platforms.
 Documentation and source comments are written in English.
 
-Dependency versions are selected by release tags. The widget libraries
-`fltk-css` and `fltk-toolbar` are selected at **v0.1.1**; `fltk-cell` and
-`fltk-dock` are selected at **v0.1.0**.
+Dependency versions are selected by explicit tags or source commits. Native styling
+requires **fltk-css 0.1.4** and docking **fltk-dock 0.2.2**, with matching pinned
+source commits for direct and Flatpak builds. `fltk-cell` remains at **v0.1.0**
+and `fltk-toolbar` at **v0.1.1**.
 Local development can use explicit sibling source paths instead. See
 [dependencies and release order](docs/DEPENDENCIES.md).
 
@@ -115,3 +116,6 @@ Classic themes support local CSS overrides; see [themes](docs/THEMES.md).
 
 The [native interaction follow-up](docs/INTERACTION.md) documents result/query
 context menus, saved-query actions, nested tab input and current theme behavior.
+
+See the [functional and usability assessment](docs/PRODUCT-READINESS.md) for the
+current release judgment, comparison with other SQL tools and remaining gates.

@@ -146,3 +146,22 @@ hero artwork. The homepage with the new brand, slogan and mascot title was
 visually inspected. Native macOS/Linux packages with the new name still require
 their respective platform workflows; the earlier M1 report applies to the build
 tested by Hans before this rename.
+
+## 2 December 2026: current PostgreSQL and release wiring checks
+
+The current Windows/MSVC native binaries passed the existing isolated PostgreSQL
+18.6 integration runner again, including its server ownership guard, session/
+cancellation, EXPLAIN rollback/savepoint, export and administrative/backup/restore
+cases. Its private server was stopped. Existing user databases/workspaces/keys
+were not used. Core/translation/XLSX/native UI checks remain 4/4 passed.
+
+The custom macOS notary keychain now travels from the workflow through the real
+Bash wrapper and CLI/environment parsing to notarytool submit. Fourteen portable
+packaging tests pass without skips, including spaced arguments and failed-submit
+propagation; signing/service calls remain mocked. Bash syntax and actionlint pass.
+Two Flatpak manifest checks pass with CSS/dock pins matching direct CMake builds.
+Actual current Apple signing/Gatekeeper and Linux/Flatpak runtime remain open.
+
+The [functional and usability assessment](PRODUCT-READINESS.md) records the current
+pilot-readiness judgment and the remaining task-based user/release qualification.
+No end-user usability trial or comparative performance benchmark was conducted.

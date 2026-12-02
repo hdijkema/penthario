@@ -11,9 +11,9 @@ For the public APIs and C++ usage examples of the four widget libraries, see
 | Component | Selected release | Purpose |
 | --- | --- | --- |
 | [FLTK](https://www.fltk.org/) | 1.4.5 (`release-1.4.5`) | Native widgets, drawing, SVG |
-| [fltk-css](https://github.com/hdijkema/fltk-css) | 0.1.1 (`v0.1.1`) | Styles and native widget property mapping |
+| [fltk-css](https://github.com/hdijkema/fltk-css) | 0.1.4 (`b4b56ae6f01db1b2d03c13db0f4ff9ad7f0ac33e`) | Styles and native widget property mapping |
 | [fltk-cell](https://github.com/hdijkema/fltk-cell) | 0.1.0 (`v0.1.0`) | Typed cell drawers/editors |
-| [fltk-dock](https://github.com/hdijkema/fltk-dock) | 0.1.0 (`v0.1.0`) | Dockable tool windows and rectangular tabs |
+| [fltk-dock](https://github.com/hdijkema/fltk-dock) | 0.2.2 (`11a24a22865039d3b5133d030b6dbd98f837d321`) | Dockable tool windows and rectangular tabs |
 | [fltk-toolbar](https://github.com/hdijkema/fltk-toolbar) | 0.1.1 (`v0.1.1`) | Toolbar layout and SVG buttons |
 | [nlohmann/json](https://github.com/nlohmann/json) | 3.12.0 | Workspace and metadata |
 | [hrantzsch/keychain](https://github.com/hrantzsch/keychain) | 1.3.1 | Windows Credential Manager, macOS Keychain, Linux Secret Service |
@@ -27,12 +27,21 @@ For the public APIs and C++ usage examples of the four widget libraries, see
 at version 0.1.0, also targeting FLTK 1.4.5.
 It is not a dependency of penthario, which has no tray workflow.
 
-Dependencies use explicit release tags or checksummed release archives rather
-than moving branches or arbitrary development commits. An installed FLTK package
+Dependencies use explicit release tags, qualified source commits or checksummed
+release archives rather than moving branches. An installed FLTK package
 must satisfy the minimum supported release. Upgrades are deliberate, tested
 changes; builds do not silently choose whatever happens to be newest that day.
 
-## Published library tags
+## Current native widget correction pins
+
+Direct CMake and offline Flatpak builds both select CSS 0.1.4 at
+`b4b56ae6f01db1b2d03c13db0f4ff9ad7f0ac33e` and dock 0.2.2 at
+`11a24a22865039d3b5133d030b6dbd98f837d321`. The manifest regression checks their
+agreement. Installed packages must meet these minima. Native source and independent
+installed-consumer tests passed on Windows; local checkout overrides remain available.
+The following tag verification is historical evidence for earlier releases.
+
+## Earlier published library tags
 
 The selected releases are fltk-css and fltk-toolbar `v0.1.1`, with fltk-cell
 and fltk-dock at `v0.1.0`. The fltk-dock tag identifies commit

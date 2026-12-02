@@ -16,6 +16,31 @@ def run(arguments, **options):
     return subprocess.run([str(arg) for arg in arguments], check=True, **options)
 
 
+def sign_code(path: Path, identity: str, deep: bool = False,
+              hardened_runtime: bool = True) -> None:
+    """Sign code ad hoc for local builds or with hardened runtime for distribution."""
+    arguments = ['codesign', '--force']
+    if identity and hardened_runtime:
+        arguments.extend(['--options', 'runtime', '--timestamp'])
+    elif identity:
+        arguments.append('--timestamp')
+    if deep:
+        arguments.append('--deep')
+    arguments.extend(['--sign', identity or '-', path])
+    run(arguments)
+
+
+def notarize_image(image: Path, profile: str, keychain: Path | None = None) -> None:
+    """Submit a signed distribution image, wait for Apple's result and staple its ticket."""
+    arguments = ['xcrun', 'notarytool', 'submit', image, '--keychain-profile', profile]
+    if keychain is not None:
+        arguments.extend(['--keychain', keychain])
+    arguments.append('--wait')
+    run(arguments)
+    run(['xcrun', 'stapler', 'staple', image])
+    run(['xcrun', 'stapler', 'validate', image])
+
+
 def check_dependencies(file: Path, load_commands: str) -> None:
     """Reject non-system absolute library imports in otool -l output.
 
@@ -41,10 +66,15 @@ def move_license_notices(app: Path) -> None:
             shutil.move(notice, resources / notice.name)
 
 
-def package(build: Path, pg: Path, requested_version: str) -> None:
+def package(build: Path, pg: Path, requested_version: str, identity: str, notary_profile: str,
+            notary_keychain: Path | None = None) -> None:
     """Bundle the native app and client tools, sign and verify an arm64 DMG."""
     if sys.platform != 'darwin' or os.uname().machine != 'arm64':
         raise ValueError('This initial DMG package requires native Apple Silicon macOS.')
+    if bool(identity) != bool(notary_profile):
+        raise ValueError('Developer ID signing and a notarization profile must be configured together.')
+    if notary_keychain is not None and not notary_profile:
+        raise ValueError('A notarization keychain requires a signing identity and profile.')
     project = Path(__file__).resolve().parents[1]
     work = Path(tempfile.mkdtemp(prefix='packaging-', dir=build))
     reports = work / 'reports'
@@ -114,8 +144,8 @@ def package(build: Path, pg: Path, requested_version: str) -> None:
         (reports / 'dependencies.txt').write_text('\n'.join(audit))
         check_dependencies(file, load_commands)
     for file in linked_binaries:
-        run(['codesign', '--force', '--sign', '-', file])
-    run(['codesign', '--force', '--deep', '--sign', '-', app])
+        sign_code(file, identity)
+    sign_code(app, identity, deep=not identity)
     run(['codesign', '--verify', '--deep', '--strict', app])
     (image_root / 'Applications').symlink_to('/Applications', target_is_directory=True)
     suffix = '-' + version if requested_version else ''
@@ -123,6 +153,9 @@ def package(build: Path, pg: Path, requested_version: str) -> None:
     run(['hdiutil', 'create', '-volname', 'Penthario', '-srcfolder', image_root,
          '-format', 'UDZO', image])
     run(['hdiutil', 'verify', image])
+    if identity:
+        sign_code(image, identity, hardened_runtime=False)
+        notarize_image(image, notary_profile, notary_keychain)
     mount = work / 'mounted'
     mount.mkdir()
     run(['hdiutil', 'attach', '-readonly', '-nobrowse', '-mountpoint', mount, image])
@@ -150,10 +183,20 @@ def package(build: Path, pg: Path, requested_version: str) -> None:
     print(f'Created and checked {output / image.name}')
 
 
-if __name__ == '__main__':
+def main(argv: list[str] | None = None) -> None:
+    """Keep the custom keychain with its profile from CLI/environment to submission."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--build-dir', type=Path, required=True)
     parser.add_argument('--pg-root', type=Path, required=True)
     parser.add_argument('--version', default='')
-    args = parser.parse_args()
-    package(args.build_dir.resolve(), args.pg_root.resolve(), args.version)
+    parser.add_argument('--signing-identity', default=os.environ.get('PENTHARIO_SIGNING_IDENTITY', ''))
+    parser.add_argument('--notary-profile', default=os.environ.get('PENTHARIO_NOTARY_PROFILE', ''))
+    parser.add_argument('--notary-keychain', default=os.environ.get('PENTHARIO_NOTARY_KEYCHAIN', ''))
+    args = parser.parse_args(argv)
+    package(args.build_dir.resolve(), args.pg_root.resolve(), args.version,
+            args.signing_identity, args.notary_profile,
+            Path(args.notary_keychain) if args.notary_keychain else None)
+
+
+if __name__ == '__main__':
+    main()

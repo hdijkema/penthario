@@ -9,7 +9,8 @@ The main `.github/workflows/build.yml` builds the native FLTK application in
 Release mode. Windows uses MSVC, Debian uses GCC, and macOS uses Apple Clang.
 Native build dependencies and the first source-release order are in
 [DEPENDENCIES.md](DEPENDENCIES.md). Clean application builds require published
-fltk-css and fltk-toolbar `v0.1.1` and `v0.1.0` tags for fltk-cell and fltk-dock.
+the qualified CSS 0.1.4/dock 0.2.2 source commits and the selected cell/toolbar tags.
+Direct and offline Flatpak source pins agree; see the dependency guide.
 A local source override can
 hide a missing remote tag; it does not establish that a hosted build can fetch it.
 
@@ -24,7 +25,9 @@ hide a missing remote tag; it does not establish that a hosted build can fetch i
   X11 FLTK and Secret Service, packaged PostgreSQL 18 tools. Direct flatpak-builder
   commands create and smoke-test the bundle.
 - macOS Apple Silicon: Homebrew libpq@18 and dylibbundler, native arm64 Release,
-  tests, dependency audit, ad-hoc signing and a mounted-DMG startup check.
+  tests, dependency audit, signing and a mounted-DMG startup check. Versioned
+  releases require the Apple signing/notarization secrets documented in
+  [macOS packaging](MACOS-PACKAGING.md); development builds use ad-hoc signing.
 
 Actions run the fast core, translation and XLSX tests, plus package/startup checks.
 Interactive UI tests are reserved for local testing:

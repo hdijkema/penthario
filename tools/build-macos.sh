@@ -20,4 +20,7 @@ cmake -S . -B "$build_dir" -G Ninja -DCMAKE_BUILD_TYPE=Release \
     -DPGADM_FLTK_TESTS=ON -DPGADM_FLTK_UI_TESTS=OFF "-DPGADM_RELEASE_VERSION=$version"
 cmake --build "$build_dir" --parallel "${CMAKE_BUILD_PARALLEL_LEVEL:-2}"
 ctest --test-dir "$build_dir" --output-on-failure
-python3 tools/package-macos.py --build-dir "$build_dir" --pg-root "$pg_root" --version "$version"
+python3 tools/package-macos.py --build-dir "$build_dir" --pg-root "$pg_root" --version "$version" \
+    --signing-identity "${PENTHARIO_SIGNING_IDENTITY:-}" \
+    --notary-profile "${PENTHARIO_NOTARY_PROFILE:-}" \
+    --notary-keychain "${PENTHARIO_NOTARY_KEYCHAIN:-}"

@@ -1,17 +1,147 @@
 #!/usr/bin/env python3
 """Check Mach-O dependency auditing without requiring macOS commands or signing."""
 from pathlib import Path
+import os
 import runpy
+import shutil
+import subprocess
 import tempfile
 import unittest
+from unittest.mock import Mock, call, patch
 
 ROOT = Path(__file__).resolve().parents[1]
 packaging = runpy.run_path(str(ROOT / 'tools/package-macos.py'))
 check_dependencies = packaging['check_dependencies']
 move_license_notices = packaging['move_license_notices']
+sign_code = packaging['sign_code']
+notarize_image = packaging['notarize_image']
+main = packaging['main']
 
 
 class MacPackagingTest(unittest.TestCase):
+    def test_custom_keychain_is_used_for_submission(self):
+        keychain = Path('temporary signing.keychain-db')
+        mocked_run = Mock()
+        with patch.dict(notarize_image.__globals__, {'run': mocked_run}):
+            notarize_image(Path('penthario.dmg'), 'penthario-notarization', keychain)
+        self.assertEqual(mocked_run.call_args_list[0], call([
+            'xcrun', 'notarytool', 'submit', Path('penthario.dmg'),
+            '--keychain-profile', 'penthario-notarization', '--keychain', keychain, '--wait',
+        ]))
+
+    def test_failed_submission_does_not_staple(self):
+        mocked_run = Mock(side_effect=subprocess.CalledProcessError(1, 'notarytool'))
+        with patch.dict(notarize_image.__globals__, {'run': mocked_run}):
+            with self.assertRaises(subprocess.CalledProcessError):
+                notarize_image(Path('penthario.dmg'), 'profile', Path('signing.keychain-db'))
+        self.assertEqual(mocked_run.call_count, 1)
+
+    def test_cli_preserves_keychain_from_environment_and_override(self):
+        environment = {'PENTHARIO_SIGNING_IDENTITY': 'Developer ID: synthetic',
+                       'PENTHARIO_NOTARY_PROFILE': 'synthetic-profile',
+                       'PENTHARIO_NOTARY_KEYCHAIN': 'temporary keychain-db'}
+        mocked_package = Mock()
+        arguments = ['--build-dir', '.', '--pg-root', '.']
+        with patch.dict(os.environ, environment), patch.dict(main.__globals__, {'package': mocked_package}):
+            main(arguments)
+            self.assertEqual(mocked_package.call_args.args[3:], (
+                environment['PENTHARIO_SIGNING_IDENTITY'], 'synthetic-profile', Path('temporary keychain-db')))
+            main(arguments + ['--notary-keychain', 'explicit keychain-db'])
+            self.assertEqual(mocked_package.call_args.args[-1], Path('explicit keychain-db'))
+            main(arguments + ['--notary-keychain', ''])
+            self.assertIsNone(mocked_package.call_args.args[-1])
+
+    def test_workflow_exports_its_temporary_keychain(self):
+        workflow = (ROOT / '.github/workflows/macos.yml').read_text(encoding='utf-8')
+        self.assertIn('--password "$APPLE_APP_SPECIFIC_PASSWORD" --keychain "$keychain"', workflow)
+        self.assertIn('echo "PENTHARIO_NOTARY_KEYCHAIN=$keychain"', workflow)
+
+    def test_build_script_forwards_keychain_without_splitting_spaces(self):
+        # Execute the real shell wrapper with synthetic tools: no build, credential
+        # access or Apple request. Git Bash permits the same check on Windows.
+        bash = shutil.which('bash')
+        if not bash:
+            git = shutil.which('git')
+            candidate = Path(git).parent.parent / 'bin/bash.exe' if git else None
+            if candidate and candidate.is_file():
+                bash = str(candidate)
+        if not bash:
+            self.skipTest('Bash is required for the wrapper forwarding test')
+        with tempfile.TemporaryDirectory() as temporary:
+            directory = Path(temporary)
+            binaries = directory / 'bin'
+            binaries.mkdir()
+            scripts = {
+                'uname': '#!/bin/sh\nif [ "$1" = "-s" ]; then echo Darwin; else echo arm64; fi\n',
+                'brew': '#!/bin/sh\necho /synthetic-postgresql\n',
+                'cmake': '#!/bin/sh\nexit 0\n',
+                'ctest': '#!/bin/sh\nexit 0\n',
+                'python3': '#!/bin/sh\nprintf "%s\\0" "$@" > "$SIGNING_CHAIN_LOG"\n',
+            }
+            for name, script in scripts.items():
+                file = binaries / name
+                file.write_bytes(script.encode('utf-8'))
+                file.chmod(0o755)
+            output = directory / 'arguments.bin'
+            environment = dict(os.environ, PATH=str(binaries) + os.pathsep + os.environ['PATH'],
+                               PGADM_RELEASE_VERSION='', SIGNING_CHAIN_LOG=output.as_posix(),
+                               PENTHARIO_SIGNING_IDENTITY='synthetic identity',
+                               PENTHARIO_NOTARY_PROFILE='synthetic profile',
+                               PENTHARIO_NOTARY_KEYCHAIN='temporary directory/signing keychain-db')
+            invocation = [bash, str(ROOT / 'tools/build-macos.sh')]
+            if os.name == 'nt':
+                # Git's launcher prepends its own tools; prepend fixtures inside
+                # Bash after that initialization, with paths passed as arguments.
+                invocation = [bash, '-c', 'export PATH="$(cygpath -u "$1"):$PATH"; exec /usr/bin/bash "$2"',
+                              'signing-chain', str(binaries), str(ROOT / 'tools/build-macos.sh')]
+            result = subprocess.run(invocation, env=environment,
+                                    capture_output=True, text=True, timeout=15)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            arguments = output.read_bytes().decode('utf-8').rstrip('\0').split('\0')
+            index = arguments.index('--notary-keychain')
+            self.assertEqual(arguments[index + 1], environment['PENTHARIO_NOTARY_KEYCHAIN'])
+
+    def test_distribution_signing_uses_hardened_runtime_and_timestamp(self):
+        mocked_run = Mock()
+        with patch.dict(sign_code.__globals__, {'run': mocked_run}):
+            sign_code(Path('penthario.app'), 'Developer ID Application: Penthario', deep=False)
+
+        mocked_run.assert_called_once_with([
+            'codesign', '--force', '--options', 'runtime', '--timestamp',
+            '--sign', 'Developer ID Application: Penthario', Path('penthario.app'),
+        ])
+
+    def test_local_signing_remains_ad_hoc(self):
+        mocked_run = Mock()
+        with patch.dict(sign_code.__globals__, {'run': mocked_run}):
+            sign_code(Path('penthario'), '', deep=True)
+
+        mocked_run.assert_called_once_with(
+            ['codesign', '--force', '--deep', '--sign', '-', Path('penthario')])
+
+    def test_disk_image_signature_uses_timestamp_without_runtime_option(self):
+        mocked_run = Mock()
+        with patch.dict(sign_code.__globals__, {'run': mocked_run}):
+            sign_code(Path('penthario.dmg'), 'Developer ID Application: Penthario',
+                      hardened_runtime=False)
+
+        mocked_run.assert_called_once_with([
+            'codesign', '--force', '--timestamp', '--sign',
+            'Developer ID Application: Penthario', Path('penthario.dmg'),
+        ])
+
+    def test_notarization_staples_and_validates_the_image(self):
+        mocked_run = Mock()
+        with patch.dict(notarize_image.__globals__, {'run': mocked_run}):
+            notarize_image(Path('penthario.dmg'), 'penthario-notarization')
+
+        self.assertEqual(mocked_run.call_args_list, [
+            call(['xcrun', 'notarytool', 'submit', Path('penthario.dmg'),
+                  '--keychain-profile', 'penthario-notarization', '--wait']),
+            call(['xcrun', 'stapler', 'staple', Path('penthario.dmg')]),
+            call(['xcrun', 'stapler', 'validate', Path('penthario.dmg')]),
+        ])
+
     def test_license_notices_are_moved_out_of_macos_directory(self):
         with tempfile.TemporaryDirectory() as temporary_directory:
             app = Path(temporary_directory) / 'penthario.app'
