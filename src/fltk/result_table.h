@@ -18,6 +18,10 @@ class ResultTable : public Fl_Table
         return sections_;
     }
     std::function<void(const Cell &)> inspect;
+    // Host exports retained results; the table never re-executes SQL for export.
+    std::function<void(bool excel)> export_results;
+    void selectAll();
+    std::string selectionText(); // FLTK's selection query itself is non-const.
     std::string copyText() const;
     std::string columnLabel(int) const;
     std::vector<int> widths();

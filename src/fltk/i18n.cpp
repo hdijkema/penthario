@@ -5,6 +5,7 @@
 #include <FL/Fl_Group.H>
 #include <FL/Fl_Menu_.H>
 #include <FL/fl_ask.H>
+#include <FL/Fl_Input.H>
 #include <map>
 #include <stdexcept>
 namespace pgjr
@@ -36,6 +37,9 @@ void language(std::string value)
     fl_yes = tr("Yes");
     fl_no = tr("No");
     fl_close = tr("Close");
+    Fl_Input::cut_menu_text=tr("Cut");
+    Fl_Input::copy_menu_text=tr("Copy");
+    Fl_Input::paste_menu_text=tr("Paste");
 }
 const std::string &language()
 {

@@ -112,3 +112,6 @@ licence notices are included with the source and distribution packages.
 
 Appearance can be changed under **View > Theme**. Built-in Light, Dark and
 Classic themes support local CSS overrides; see [themes](docs/THEMES.md).
+
+The [native interaction follow-up](docs/INTERACTION.md) documents result/query
+context menus, saved-query actions, nested tab input and current theme behavior.

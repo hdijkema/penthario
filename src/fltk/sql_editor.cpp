@@ -1,4 +1,6 @@
 #include "sql_editor.h"
+#include "i18n.h"
+#include <FL/Fl_Menu_Button.H>
 #include <FL/Fl.H>
 #include <FL/Fl_Menu_Item.H>
 #include <algorithm>
@@ -37,6 +39,27 @@ SqlEditor::SqlEditor(int x, int y, int w, int h) : Fl_Text_Editor(x, y, w, h)
 }
 int SqlEditor::handle(int event)
 {
+    // Reuse FLTK editing commands, but supply a localized, host-aware context menu.
+    // Opening/dismissing the menu retains the user's selection and undo history.
+    if (event == FL_PUSH && Fl::event_button() == FL_RIGHT_MOUSE && buffer())
+    {
+        take_focus();
+        Fl_Menu_Button menu(Fl::event_x(),Fl::event_y(),0,0);
+        menu.add(tr("Cut"),0,nullptr,nullptr,buffer()->selected() ? 0 : FL_MENU_INACTIVE);
+        menu.add(tr("Copy"),0,nullptr,nullptr,buffer()->selected() ? 0 : FL_MENU_INACTIVE);
+        menu.add(tr("Paste"));
+        menu.add(tr("Select all"),FL_CTRL+'a',nullptr,nullptr,FL_MENU_DIVIDER);
+        menu.add(tr("Save as named query..."),FL_CTRL+FL_SHIFT+'s',nullptr,nullptr,save_query ? 0 : FL_MENU_INACTIVE);
+        const auto *chosen=menu.popup();
+        if (!chosen) return 1;
+        const auto action=chosen-menu.menu();
+        if (action==0) kf_cut(0,this);
+        if (action==1) kf_copy(0,this);
+        if (action==2) kf_paste(0,this);
+        if (action==3) kf_select_all(0,this);
+        if (action==4 && save_query) save_query();
+        return 1;
+    }
     if (event == FL_KEYDOWN)
     {
         auto key = Fl::event_key();

@@ -82,9 +82,11 @@ class Window : public Fl_Css_Window
     void openSql();
     void saveSql();
     void saveNamed();
-    void openNamed();
+    // New tab by default; copy-to-current retains its target/name and confirms dirty edits.
+    void openNamed(bool in_current = false);
+    void libraryMenu();
     void refreshLibrary(bool reload = true);
-    void libraryAction();
+    void libraryAction(int action = 0);
     void searchReplace();
     void changeLanguage(const char *);
     void changeTheme(const char *);

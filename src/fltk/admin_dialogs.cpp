@@ -18,11 +18,11 @@ class Form
     int next_ = 16;
     bool accepted_ = false;
     Json &dialogs_;
-    const Fl_Window &parent_;
+    const Window &parent_;
     std::string id_;
 
   public:
-    Form(const char *title, Json &dialogs, const Fl_Window &parent)
+    Form(const char *title, Json &dialogs, const Window &parent)
         : window_(680, 500, title), dialogs_(dialogs), parent_(parent), id_(title)
     {
     }
@@ -68,6 +68,7 @@ class Form
         window_.size(680, next_ + 52);
         window_.set_modal();
         localize(window_);
+        parent_.theme().apply(window_);
         DialogPlacement placement(window_, dialogs_, id_, parent_);
         window_.show();
         while (window_.shown())
@@ -80,7 +81,7 @@ struct Answer
     bool success = false, clipped = false;
     std::vector<Section> sections;
 };
-Answer sessionDialog(Json &dialogs, const Fl_Window &parent, const Profile &profile,
+Answer sessionDialog(Json &dialogs, const Window &parent, const Profile &profile,
                      const std::string &database, const std::string &secret, const std::string &sql,
                      const char *title)
 {
@@ -117,6 +118,7 @@ Answer sessionDialog(Json &dialogs, const Fl_Window &parent, const Profile &prof
     dialog.callback(callback, &control);
     dialog.resizable(view);
     localize(dialog);
+    parent.theme().apply(dialog);
     DialogPlacement placement(dialog, dialogs, std::string("session-") + title, parent);
     dialog.show();
     session.connect(profile, database, secret);
@@ -211,7 +213,7 @@ bool forgetPassword(const Profile &profile)
     }
     return true;
 }
-void exportDialog(const std::function<void(const std::atomic_bool &)> &write)
+void exportDialog(const Theme &theme, const std::function<void(const std::atomic_bool &)> &write)
 {
     Fl_Double_Window dialog(480, 125, "Export results");
     Fl_Box status(12, 12, 456, 45);
@@ -237,6 +239,7 @@ void exportDialog(const std::function<void(const std::atomic_bool &)> &write)
     cancel.callback(callback, &cancelled);
     dialog.callback(callback, &cancelled);
     localize(dialog);
+    theme.apply(dialog);
     dialog.show();
     auto start = std::chrono::steady_clock::now();
     while (!done)
@@ -269,7 +272,7 @@ void Window::exportExcel()
     auto path = std::filesystem::u8path(chooser.filename());
     auto sections = tab->result->sections();
     auto widths = tab->result->widths();
-    exportDialog([&](const std::atomic_bool &cancelled) { exportXlsx(path, sections, widths, &cancelled); });
+    exportDialog(theme_, [&](const std::atomic_bool &cancelled) { exportXlsx(path, sections, widths, &cancelled); });
 }
 void Window::exportCsv()
 {
@@ -284,7 +287,7 @@ void Window::exportCsv()
         return;
     auto path = std::filesystem::u8path(chooser.filename());
     auto sections = tab->result->sections();
-    exportDialog(
+    exportDialog(theme_,
         [&](const std::atomic_bool &cancelled)
         {
             auto temporary = path;
@@ -777,6 +780,7 @@ void Window::databaseTask(int operation)
         cancel.callback(callback, &control);
         dialog.callback(callback, &control);
         localize(dialog);
+        theme_.apply(dialog);
         DialogPlacement placement(dialog, dialogs_, std::string("tool-") + titles[operation], *this);
         dialog.show();
         auto started = std::chrono::steady_clock::now();
@@ -1115,6 +1119,7 @@ void Window::inspectObject()
     copy.deactivate();
     save_sql.deactivate();
     localize(dialog);
+    theme_.apply(dialog);
     DialogPlacement placement(dialog, dialogs_, "object-properties", *this);
     auto &saved = dialogs_["object-properties"];
     if (saved.is_object())

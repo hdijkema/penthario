@@ -2,6 +2,7 @@
 #include "i18n.h"
 #include <FL/Fl.H>
 #include <FL/Fl_Window.H>
+#include <FL/Fl_Menu_Button.H>
 #include <algorithm>
 #include <cstdlib>
 
@@ -72,6 +73,39 @@ int ResultTable::resizeColumnAt(int px, int py)
 }
 int ResultTable::handle(int event)
 {
+    if (event==FL_PUSH && Fl::event_button()==FL_RIGHT_MOUSE)
+    {
+        take_focus();
+        Fl_Menu_Button menu(Fl::event_x(),Fl::event_y(),0,0);
+        const auto text=selectionText();
+        menu.add(tr("Select all"),FL_CTRL+'a',nullptr,nullptr,rows() ? 0 : FL_MENU_INACTIVE);
+        menu.add(tr("Copy selection"),FL_CTRL+'c',nullptr,nullptr,text.empty() ? FL_MENU_INACTIVE : 0);
+        menu.add(tr("Copy all"),0,nullptr,nullptr,FL_MENU_DIVIDER|(sections_.empty() ? FL_MENU_INACTIVE : 0));
+        const int disabled=sections_.empty() || !export_results ? FL_MENU_INACTIVE : 0;
+        menu.add(tr("Export CSV..."),0,nullptr,nullptr,disabled);
+        menu.add(tr("Export Excel..."),0,nullptr,nullptr,disabled);
+        const auto *chosen=menu.popup();
+        if (!chosen) return 1;
+        const auto action=chosen-menu.menu();
+        if (action==0) selectAll();
+        if (action==1 || action==2)
+        {
+            const auto value=action==1 ? text : copyText();
+            if (!value.empty()) Fl::copy(value.c_str(),static_cast<int>(value.size()),1);
+        }
+        if (action>=3 && export_results) export_results(action==4);
+        return 1;
+    }
+    if (event==FL_KEYDOWN && (Fl::event_state()&FL_CTRL))
+    {
+        if (Fl::event_key()=='a') { selectAll(); return 1; }
+        if (Fl::event_key()=='c')
+        {
+            const auto value=selectionText();
+            if (!value.empty()) Fl::copy(value.c_str(),static_cast<int>(value.size()),1);
+            return 1;
+        }
+    }
     if (resizing_column_ >= 0)
     {
         if (event == FL_DRAG)
@@ -110,6 +144,39 @@ int ResultTable::handle(int event)
         }
     }
     return Fl_Table::handle(event);
+}
+// Select the current bounded preview. Status/title rows are ignored when copied.
+void ResultTable::selectAll()
+{
+    if (rows() && cols()) set_selection(0,0,rows()-1,cols()-1);
+    redraw();
+}
+// Copy only selected data cells as TSV, preserving exact retained text and NULL.
+// Per-section column headers accompany data; no status strings enter the rectangle.
+std::string ResultTable::selectionText()
+{
+    std::string out;
+    std::size_t section=static_cast<std::size_t>(-1);
+    for (std::size_t row=0;row<rows_.size();++row)
+    {
+        const auto &ref=rows_[row];
+        if (ref.kind!=Row::Data) continue;
+        std::string line,header; bool any=false;
+        const auto &data=sections_[ref.section];
+        for (std::size_t col=0;col<data.rows[ref.row].size();++col)
+        {
+            if (!is_selected(static_cast<int>(row),static_cast<int>(col))) continue;
+            if (any) { line+='\t'; header+='\t'; }
+            auto field=cellText(data.rows[ref.row][col]);
+            line+=field.find_first_of("\t\r\n\"")==std::string::npos ? field : csvField(field);
+            if (col<data.columns.size()) header+=data.columns[col];
+            any=true;
+        }
+        if (!any) continue;
+        if (section!=ref.section) { out+=header+'\n'; section=ref.section; }
+        out+=line+'\n';
+    }
+    return out;
 }
 void ResultTable::clear(bool all)
 {

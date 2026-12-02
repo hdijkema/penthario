@@ -56,6 +56,7 @@ QueryTab::QueryTab(Window &owner, FLTK_Css &css, int x, int y, int w, int h)
     target->align(FL_ALIGN_LEFT | FL_ALIGN_INSIDE);
     editor = new SqlEditor(x, y + 30, w, h / 2 - 30);
     editor->buffer(&sql);
+    editor->save_query=[this] { app.saveNamed(); };
     syntax_ = {{{FL_FOREGROUND_COLOR, FL_COURIER, 14},
                 {FL_BLUE, FL_COURIER_BOLD, 14},
                 {FL_GREEN, FL_COURIER, 14},
@@ -71,6 +72,7 @@ QueryTab::QueryTab(Window &owner, FLTK_Css &css, int x, int y, int w, int h)
     all->value(1);
     result = new ResultTable(x, y + h / 2 + 60, w, h / 2 - 60, css);
     result->inspect = [this](const Cell &cell) { app.detail(cell); };
+    result->export_results=[this](bool excel) { if (excel) app.exportExcel(); else app.exportCsv(); };
     result_panel->end();
     message_panel = new Fl_Group(x, y + h / 2 + 25, w, h / 2 - 25, "Messages");
     message_view = new Fl_Text_Display(x, y + h / 2 + 25, w, h / 2 - 25);
@@ -531,13 +533,15 @@ Window::Window(FLTK_Css &stylesheet, std::filesystem::path settings, bool smoke)
                               this);
     library_tree_ = new ContextTree(w() - 234, 141, 222, h() - 175);
     library_tree_->showroot(0);
+    library_tree_->item_reselect_mode(FL_TREE_SELECTABLE_ALWAYS);
     library_tree_->callback(
         [](Fl_Widget *, void *p)
         {
             auto *app = static_cast<Window *>(p);
-            if (Fl::event_button() == FL_RIGHT_MOUSE)
-                app->libraryAction();
-            else if (Fl::event_clicks())
+            if (!app->library_items_.count(app->library_tree_->callback_item())) return;
+            if (Fl::event() == FL_PUSH && Fl::event_button() == FL_RIGHT_MOUSE)
+                app->libraryMenu();
+            else if (Fl::event() == FL_PUSH && Fl::event_button() == FL_LEFT_MOUSE && Fl::event_clicks())
                 app->openNamed();
         },
         this);
@@ -994,6 +998,7 @@ void Window::editProfile()
     dialog.end();
     dialog.set_modal();
     localize(dialog);
+    theme_.apply(dialog);
     DialogPlacement placement(dialog, dialogs_, "new-profile", *this);
     dialog.show();
     while (dialog.shown())
@@ -1612,7 +1617,7 @@ void Window::saveNamed()
         error(ex);
     }
 }
-void Window::openNamed()
+void Window::openNamed(bool in_current)
 {
     try
     {
@@ -1624,7 +1629,17 @@ void Window::openNamed()
         }
         auto entry = found->second;
         QueryLibrary library(settings_.parent_path() / "queries");
-        newQuery("", "", library.read(entry.name), entry.name);
+        const auto sql=library.read(entry.name);
+        if (in_current && current())
+        {
+            auto *tab=current();
+            if (tab->session && tab->session->busy()) throw std::runtime_error("Wait for the running query before replacing its text.");
+            if (tab->dirty && tab->sql.length() && chooseAction("Replace current query text?", "Cancel", "Replace", nullptr)!=1) return;
+            tab->sql.replace(0,tab->sql.length(),sql.c_str());
+            tab->editor->insert_position(0); tab->editor->take_focus();
+            return;
+        }
+        newQuery("", "", sql, entry.name);
         current()->saved_name = entry.name;
         current()->dirty = false;
         current()->rename(current()->name);
@@ -1841,6 +1856,7 @@ void Window::detail(const Cell &cell)
     dialog.end();
     dialog.set_modal();
     localize(dialog);
+    theme_.apply(dialog);
     DialogPlacement placement(dialog, dialogs_, "cell-details", *this);
     dialog.show();
     while (dialog.shown())

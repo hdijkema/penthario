@@ -3,6 +3,7 @@
 #include <FL/Fl_Native_File_Chooser.H>
 #include <FL/Fl.H>
 #include <FL/fl_ask.H>
+#include <FL/Fl_Menu_Button.H>
 #include <algorithm>
 #include <cctype>
 #include <set>
@@ -157,7 +158,22 @@ void Window::refreshLibrary(bool reload)
     library_tree_->redraw();
     history_tree_->redraw();
 }
-void Window::libraryAction()
+// Context commands use the clicked, selected query; category rows never execute actions.
+void Window::libraryMenu()
+{
+    if (!library_items_.count(library_tree_->first_selected_item())) return;
+    Fl_Menu_Button menu(Fl::event_x(),Fl::event_y(),0,0);
+    menu.add(tr("Copy to current query window"));
+    menu.add(tr("Open as new query"),0,nullptr,nullptr,FL_MENU_DIVIDER);
+    menu.add(tr("Rename / category"));
+    menu.add(tr("Delete query"));
+    const auto *chosen=menu.popup();
+    if (!chosen) return;
+    const auto action=chosen-menu.menu();
+    if (action<2) openNamed(action==0);
+    else libraryAction(action==2 ? 1 : 2);
+}
+void Window::libraryAction(int action)
 {
     auto item = library_items_.find(library_tree_->first_selected_item());
     if (item == library_items_.end())
@@ -166,7 +182,7 @@ void Window::libraryAction()
         return;
     }
     auto entry = item->second;
-    int action = chooseAction(entry.name.c_str(), "Cancel", "Rename / category", "Delete");
+    if (!action) action = chooseAction(entry.name.c_str(), "Cancel", "Rename / category", "Delete");
     try
     {
         QueryLibrary library(settings_.parent_path() / "queries");
@@ -265,6 +281,7 @@ void Window::searchReplace()
     dialog.end();
     dialog.set_modal();
     localize(dialog);
+    theme_.apply(dialog);
     DialogPlacement placement(dialog, dialogs_, "find-replace", *this);
     dialog.show();
     while (dialog.shown())

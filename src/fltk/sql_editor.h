@@ -2,6 +2,7 @@
 #include <FL/Fl_Text_Editor.H>
 #include <string>
 #include <vector>
+#include <functional>
 namespace pgjr
 {
 class SqlEditor : public Fl_Text_Editor
@@ -14,6 +15,8 @@ class SqlEditor : public Fl_Text_Editor
         words_ = std::move(words);
     }
     void complete();
+    // Host-owned action; empty for a standalone editor. Invoked only by the menu.
+    std::function<void()> save_query;
     void indent(bool remove = false);
     void toggleComment();
     bool find(const std::string &, bool backwards = false, bool match_case = false, bool whole = false);

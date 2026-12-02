@@ -730,5 +730,57 @@
   "Save stylesheet": {
     "nl": "Stylesheet opslaan",
     "de": "Stylesheet speichern"
+  },
+  "Select all": {
+    "nl": "Alles selecteren",
+    "de": "Alles auswählen"
+  },
+  "Copy selection": {
+    "nl": "Selectie kopiëren",
+    "de": "Auswahl kopieren"
+  },
+  "Save as named query...": {
+    "nl": "Opslaan als query...",
+    "de": "Als benannte Abfrage speichern..."
+  },
+  "Copy to current query window": {
+    "nl": "Kopiëren naar huidig queryvenster",
+    "de": "In aktuelles Abfragefenster kopieren"
+  },
+  "Open as new query": {
+    "nl": "Openen als nieuwe query",
+    "de": "Als neue Abfrage öffnen"
+  },
+  "Delete query": {
+    "nl": "Query verwijderen",
+    "de": "Abfrage löschen"
+  },
+  "Replace current query text?": {
+    "nl": "De tekst in het huidige queryvenster vervangen?",
+    "de": "Text im aktuellen Abfragefenster ersetzen?"
+  },
+  "Wait for the running query before replacing its text.": {
+    "nl": "Wacht tot de query klaar is voordat je de tekst vervangt.",
+    "de": "Warten Sie, bis die Abfrage beendet ist, bevor Sie den Text ersetzen."
+  },
+  "Cut": {
+    "nl": "Knippen",
+    "de": "Ausschneiden"
+  },
+  "Copy": {
+    "nl": "Kopiëren",
+    "de": "Kopieren"
+  },
+  "Paste": {
+    "nl": "Plakken",
+    "de": "Einfügen"
+  },
+  "Export CSV...": {
+    "nl": "Exporteren als CSV...",
+    "de": "Als CSV exportieren..."
+  },
+  "Export Excel...": {
+    "nl": "Exporteren als Excel...",
+    "de": "Als Excel exportieren..."
   }
 }

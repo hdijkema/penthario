@@ -164,6 +164,96 @@ struct CatalogTest
         renamed->dirty = false;
         window.closeQuery();
     }
+    // Exercise actual nested tab input and host/library actions on isolated files.
+    // The test never executes SQL and never invokes the OS clipboard commands.
+    static void interactions(Window &window,QueryTab &tab,const std::filesystem::path &directory)
+    {
+        tab.output->value(tab.plan_panel); Fl::check();
+        for(auto *option : {tab.analyze,tab.buffers,tab.verbose,tab.costs,tab.timing})
+        {
+            if(!option->active()) continue;
+            const int before=option->value();
+            mouse(window,FL_PUSH,option->x()+9,option->y()+12);
+            mouse(window,FL_RELEASE,option->x()+9,option->y()+12);
+            require(option->value()!=before,"Execution plan checkbox responds through nested native tabs");
+        }
+        require(bool(tab.timing->active())==bool(tab.analyze->value()),"Timing follows ANALYZE policy");
+        snapshot(window,directory/"interaction-plan.png");
+        const auto first=tab.result_panel->x();
+        Fl::e_x=tab.output->x()+18; Fl::e_y=tab.output->y()+12; Fl::e_dx=0; Fl::e_dy=1;
+        Fl::handle(FL_MOUSEWHEEL,&window); Fl::e_dy=0;
+        require(tab.result_panel->x()==first,"Wheel over fitting result tabs preserves page bounds");
+        tab.output->value(tab.result_panel); Fl::check();
+        struct Key { int key,state; bool invoked=false; };
+        auto choose=[](void *data) {
+            auto &key=*static_cast<Key*>(data); auto *popup=Fl::grab();
+            if(!popup) throw std::runtime_error("Context menu did not grab input");
+            const auto old_key=Fl::e_keysym,old_state=Fl::e_state;
+            Fl::e_keysym=key.key; Fl::e_state=key.state;
+            key.invoked=true; Fl::handle(FL_KEYDOWN,popup);
+            Fl::e_keysym=old_key; Fl::e_state=old_state;
+        };
+        Key select{'a',FL_CTRL};
+        Fl::add_timeout(.05,choose,&select);
+        mouse(window,FL_PUSH,tab.result->x()+25,tab.result->y()+50,FL_RIGHT_MOUSE);
+        Fl::remove_timeout(choose,&select);
+        require(select.invoked && !tab.result->selectionText().empty(),"Result context Select all selects actual data");
+        require(tab.result->selectionText().find("9007199254740993.125")!=std::string::npos,"Selected TSV preserves exact numeric text");
+        int saved=0; const auto original_save=tab.editor->save_query;
+        tab.editor->save_query=[&] { ++saved; };
+        language("nl");
+        require(std::string(Fl_Input::copy_menu_text)=="Kopi\u00ebren","Native FLTK context captions follow Dutch");
+        Key save{'s',FL_CTRL|FL_SHIFT};
+        Fl::add_timeout(.05,choose,&save);
+        mouse(window,FL_PUSH,tab.editor->x()+60,tab.editor->y()+30,FL_RIGHT_MOUSE);
+        Fl::remove_timeout(choose,&save); tab.editor->save_query=original_save;
+        require(save.invoked && saved==1,"Localized SQL context Save as named query reaches the host once");
+        language("en");
+        Key cancel{FL_Escape,0};
+        Fl::add_timeout(.05,choose,&cancel);
+        mouse(window,FL_PUSH,tab.editor->x()+60,tab.editor->y()+30,FL_RIGHT_MOUSE);
+        Fl::remove_timeout(choose,&cancel);
+        window.refreshLibrary();
+        Fl_Tree_Item *item=nullptr;
+        for(const auto &[node,value] : window.library_items_) if(value.name=="Regression query") item=node;
+        require(item,"Isolated saved query exists");
+        window.library_tree_->select_only(item,0);
+        char *raw=tab.sql.text(); const std::string old_sql=raw; std::free(raw);
+        const auto name=tab.name,profile=tab.profile_id,database=tab.database;
+        tab.dirty=false; window.openNamed(true);
+        raw=tab.sql.text(); const std::string copied=raw; std::free(raw);
+        require(copied=="select 1;" && tab.name==name && tab.profile_id==profile && tab.database==database && tab.dirty && !tab.session,
+                "Copy saved query keeps current target and creates dirty text without executing SQL");
+        tab.sql.text(old_sql.c_str()); tab.dirty=false;
+        window.library_tree_->show_item(item); window.redraw(); Fl::check();
+        const auto count=window.queries_.size();
+        mouse(window,FL_PUSH,item->x()+25,item->y()+item->h()/2,FL_LEFT_MOUSE,1);
+        mouse(window,FL_RELEASE,item->x()+25,item->y()+item->h()/2,FL_LEFT_MOUSE,1);
+        require(window.queries_.size()==count+1 && window.current()->saved_name=="Regression query" && !window.current()->session,
+                "Double-click on an already selected saved query opens exactly one new tab without SQL");
+        window.closeQuery();
+        Key library_cancel{FL_Escape,0};
+        Fl::add_timeout(.05,choose,&library_cancel);
+        mouse(window,FL_PUSH,item->x()+25,item->y()+item->h()/2,FL_RIGHT_MOUSE);
+        Fl::remove_timeout(choose,&library_cancel);
+        require(library_cancel.invoked && window.queries_.size()==count,"Saved-query context menu cancels without opening or deleting");
+        for(const char *palette : {"dark","light"})
+        {
+            window.useTheme(palette);
+            struct Alert { const Theme *theme; bool valid=false; } alert{&window.theme()};
+            auto inspect=[](void *data) {
+                auto &state=*static_cast<Alert*>(data); auto *dialog=Fl::modal();
+                if(!dialog) throw std::runtime_error("Native input dialog is missing");
+                state.valid=Fl::get_color(dialog->color())==Fl::get_color(state.theme->style("window").background);
+                dialog->hide();
+            };
+            Fl::add_timeout(.05,inspect,&alert); safeInput("Query name:","synthetic"); Fl::remove_timeout(inspect,&alert);
+            require(alert.valid,"Native input dialog follows current dark/light palette");
+            alert.valid=false;
+            Fl::add_timeout(.05,inspect,&alert); window.searchReplace(); Fl::remove_timeout(inspect,&alert);
+            require(alert.valid,"Application dialog follows current dark/light theme");
+        }
+    }
 };
 } // namespace pgjr
 
@@ -503,6 +593,7 @@ int main(int argc, char **argv)
         require(tab->plan_view->y() > tab->format->y() + tab->format->h(),
                 "Plan output does not overlap the options");
         snapshot(window, directory / "fltk-plan.png");
+        pgjr::CatalogTest::interactions(window,*tab,directory);
         tab->output->value(tab->result_panel);
         snapshot(window, directory / "fltk-single-result.png");
         tab->result->append(1, section);
