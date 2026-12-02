@@ -369,9 +369,10 @@ void Window::updateTarget(QueryTab &tab)
         if (tab.session->busy())
             state = "Working";
         else if (tab.session->connected())
-            state = tab.session->inTransaction() ? "Transaction open" : "Autocommit";
+            state = tab.session->failedTransaction() ? "Transaction failed - Rollback required" :
+                    tab.session->inTransaction() ? "Transaction open" : "Autocommit";
     }
-    auto label = (p ? p->name + " | " + p->host + ":" + p->port + " | " + p->user : "No connection profile") +
+    auto label = (p ? p->name + " | " + p->host + ":" + p->port + " | " + p->user : tr("No connection profile")) +
                  " / " + tab.database + " | " + tr(state.c_str());
     if (!tab.target->label() || label != tab.target->label())
         tab.target->copy_label(label.c_str());

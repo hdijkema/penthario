@@ -5,3 +5,9 @@ a generated header. Context actions and standard FLTK Cut/Copy/Paste captions no
 have current translations. Both language entries are required by the catalog test,
 including placeholder/newline consistency and duplicate-key rejection.
 CMake watches this JSON so changes become visible in incremental builds.
+# SQL readiness messages
+
+Explicit execution, transaction state, loaded-row exploration, error navigation,
+export rerun confirmation and recovery messages have Dutch and German entries.
+SQLSTATE, identifiers and query text remain unmodified. Dynamic status fragments
+are translated separately from server text.

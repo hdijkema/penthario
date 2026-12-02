@@ -1,4 +1,5 @@
 #pragma once
+#include "core.h"
 #include <FL/Fl_Text_Editor.H>
 #include <string>
 #include <vector>
@@ -17,6 +18,7 @@ class SqlEditor : public Fl_Text_Editor
     void complete();
     // Host-owned action; empty for a standalone editor. Invoked only by the menu.
     std::function<void()> save_query;
+    std::function<void(QueryAction)> run_query;
     void indent(bool remove = false);
     void toggleComment();
     bool find(const std::string &, bool backwards = false, bool match_case = false, bool whole = false);

@@ -1,0 +1,12 @@
+# SQL and persistence contracts
+
+Core owns the value types shared by the GUI and session worker. Statement retains
+the exact SQL and UTF-8 byte offset from splitSql, including leading comments.
+executionRange resolves current-statement, selection or whole-script scope without
+executing SQL. Explain uses selected SQL when present, otherwise the cursor's
+statement. Empty selection is an error, never an implicit whole-script fallback.
+sqlBytePosition converts libpq's one-based character positions to FLTK byte offsets.
+Profile serialization excludes passwords; Cell/Section retain exact server values.
+
+File IO uses explicit paths and atomic replacement. No widget or database connection
+is owned here. Parser, Unicode position and scope tests live in fltk_core.cpp.

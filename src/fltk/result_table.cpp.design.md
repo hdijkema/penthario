@@ -13,3 +13,17 @@ embedded tabs/newlines. copyText retains the existing complete-result representa
 
 Native UI tests use the real popup shortcut for Select all and inspect returned
 TSV without invoking OS clipboard commands; core CSV/XLSX tests qualify export.
+# Local exploration
+
+rebuild filters folded cell text and stable-sorts per-section row indices. Exact
+finite numerics normalize decimal/scientific text instead of losing precision in
+double; infinities/NaN have explicit ordering, with textual fallback only for
+unrecognized numeric text. NULL sorts before non-NULL
+ascending. Filtering folds ASCII case; it is not Unicode collation. A changed
+view clears selection/find coordinates rather than reusing stale row positions.
+
+The context menu captures the clicked column before its popup loop. Search walks
+visible data cells only, selects one match and scrolls it into view. Retained
+batches/export remain untouched. copyText uses visible order. Status keeps total
+server row counts and clipping visible even during local exploration. An empty
+table paints a translated connect/run hint.

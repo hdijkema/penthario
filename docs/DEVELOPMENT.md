@@ -256,3 +256,36 @@ the keyboard-accessible header button. The preference uses the site's own
 `data-theme-key` in local storage; storage failures do not prevent switching.
 The default is dark even when the operating system prefers light. Without
 JavaScript, the pages retain their default dark appearance.
+
+## Explicit SQL actions and background recovery
+
+The native GUI resolves `QueryAction` through `executionRange` in core before
+submitting any work. The editor context menu, main menu and toolbar use that same
+entrypoint. F5 runs the cursor statement; Shift+F5 the selection; Ctrl+F5 the whole
+script; F7/Shift+F7 Explain/Explain Analyze a selection or current statement. The
+output page never changes execution meaning. Full CSV/XLSX reruns the entire script
+only after explicit confirmation; retained export never reruns it.
+
+`Session` owns libpq on its worker. Structured `SqlError` events carry SQLSTATE,
+statement index and UTF-8 byte position. `QueryTab` maps EXPLAIN prefixes and selected
+ranges back to an immutable editor snapshot. Go to SQL error refuses stale offsets
+if that text has since changed. Commit/Rollback use the same idle tab session;
+transaction-control batches preserve the result preview and failed transactions
+expose Rollback instead of an apparently successful Commit.
+
+`ResultTable` retains source batches separately from filtered/sorted visual row
+references. Find follows visible data cells; Copy follows the visible order.
+CSV/XLSX export explicitly includes **all retained loaded rows**, irrespective of
+a local filter. Server-wide filtering/sorting remains explicit SQL (`WHERE` /
+`ORDER BY`), not an implicit re-execution. Clipping and server counts remain visible.
+Local matching folds ASCII case; it is not language-aware Unicode collation.
+
+`Window::workspace` copies the current workspace without persistence IO. Every five
+seconds `pump` submits a value snapshot to
+[WorkspaceRecovery](../src/fltk/recovery.h.design.md). The worker coalesces snapshots,
+serializes/writes them atomically, and retains one validated previous generation.
+A normal save flushes outstanding work before publishing settings, invalidating
+older recovery copies. Restart restores SQL/active tab/cursor/dirty state without
+creating sessions or replaying SQL. Use one process per settings path. See
+[crash test](../tests/check-sql-recovery.py.design.md) and
+[worker design](../src/fltk/recovery.cpp.design.md) for limits and failure handling.

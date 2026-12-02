@@ -13,3 +13,9 @@ Native styling now requires 0.1.4 and docking 0.2.2 when consuming installed
 packages. Fetch fallback pins the corresponding published source commits; it does
 not refer to missing release tags or quietly select an older unfixed package.
 Local checkout overrides remain available and are used for offline verification.
+# SQL readiness additions
+
+penthario-core includes recovery.cpp, sharing existing atomic-file and JSON code
+without an additional dependency. With Python and native UI tests enabled,
+fltk-sql-recovery launches the owned crash/restart fixture with a 60-second timeout.
+The existing isolated PostgreSQL runner remains separate from ordinary CTest.

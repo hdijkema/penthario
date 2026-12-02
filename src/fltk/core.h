@@ -21,7 +21,16 @@ void from_json(const Json &, Profile &);
 struct Statement
 {
     std::string sql, title, keyword;
+    std::size_t offset = 0; // Original UTF-8 byte offset, including leading comments/space.
 };
+enum class QueryAction { Statement, Selection, Script, Explain, ExplainAnalyze };
+struct SqlRange { std::size_t first = 0, last = 0; };
+// Resolve explicit editor scope using the PostgreSQL-aware splitter. Empty selections
+// never fall back to a script. Explain uses a selection or the current statement.
+SqlRange executionRange(const std::string &, std::size_t cursor, SqlRange selection,
+                        QueryAction, std::string &error);
+// Convert a PostgreSQL one-based character position to a bounded UTF-8 byte offset.
+std::size_t sqlBytePosition(const std::string &, std::size_t character);
 // Split PostgreSQL statements outside strings, dollar bodies and nested comments; preserve result
 // annotations.
 std::vector<Statement> splitSql(const std::string &, std::string &error);

@@ -782,5 +782,157 @@
   "Export Excel...": {
     "nl": "Exporteren als Excel...",
     "de": "Als Excel exportieren..."
+  },
+  "Run statement": {
+    "nl": "Opdracht uitvoeren",
+    "de": "Anweisung ausführen"
+  },
+  "Run selection": {
+    "nl": "Selectie uitvoeren",
+    "de": "Auswahl ausführen"
+  },
+  "Run script": {
+    "nl": "Script uitvoeren",
+    "de": "Skript ausführen"
+  },
+  "Explain": {
+    "nl": "Plan opvragen",
+    "de": "Plan abfragen"
+  },
+  "Explain Analyze": {
+    "nl": "Uitvoeren + plan",
+    "de": "Ausführen + Plan"
+  },
+  "Begin": {
+    "nl": "Begin",
+    "de": "Beginnen"
+  },
+  "Begin transaction": {
+    "nl": "Transactie beginnen",
+    "de": "Transaktion beginnen"
+  },
+  "Commit": {
+    "nl": "Vastleggen",
+    "de": "Bestätigen"
+  },
+  "Rollback": {
+    "nl": "Terugdraaien",
+    "de": "Zurückrollen"
+  },
+  "Run statement (F5)": {
+    "nl": "Huidige opdracht uitvoeren (F5)",
+    "de": "Aktuelle Anweisung ausführen (F5)"
+  },
+  "Filter loaded rows": {
+    "nl": "Filter geladen rijen",
+    "de": "Geladene Zeilen filtern"
+  },
+  "Find loaded cells": {
+    "nl": "Zoek geladen cellen",
+    "de": "Geladene Zellen suchen"
+  },
+  "Go to SQL error": {
+    "nl": "Ga naar SQL-fout",
+    "de": "Zum SQL-Fehler"
+  },
+  "Transaction failed - Rollback required": {
+    "nl": "Transactie mislukt - terugdraaien vereist",
+    "de": "Transaktion fehlgeschlagen - Rollback erforderlich"
+  },
+  "Transaction controls require an idle connected tab.": {
+    "nl": "Transactiebediening vereist een verbonden tabblad zonder lopende opdracht.",
+    "de": "Transaktionsaktionen benötigen eine verbundene, untätige Registerkarte."
+  },
+  "Select SQL to execute first.": {
+    "nl": "Selecteer eerst de uit te voeren SQL.",
+    "de": "Wählen Sie zuerst die auszuführende SQL aus."
+  },
+  "No SQL in the requested execution scope.": {
+    "nl": "Geen SQL binnen het gekozen uitvoerbereik.",
+    "de": "Keine SQL im gewählten Ausführungsbereich."
+  },
+  "Use Run statement for SQL that already contains EXPLAIN.": {
+    "nl": "Gebruik Opdracht uitvoeren voor SQL die al EXPLAIN bevat.",
+    "de": "Verwenden Sie Anweisung ausführen für SQL, die bereits EXPLAIN enthält."
+  },
+  "This runs the entire script again, including any writes. Export all server rows?": {
+    "nl": "Dit voert het volledige script opnieuw uit, inclusief eventuele wijzigingen. Alle serverrijen exporteren?",
+    "de": "Das gesamte Skript wird erneut ausgeführt, einschließlich Schreibvorgängen. Alle Serverzeilen exportieren?"
+  },
+  "Execute and export": {
+    "nl": "Uitvoeren en exporteren",
+    "de": "Ausführen und exportieren"
+  },
+  "Export all loaded rows as CSV...": {
+    "nl": "Alle geladen rijen exporteren als CSV...",
+    "de": "Alle geladenen Zeilen als CSV exportieren..."
+  },
+  "Export all loaded rows as XLSX...": {
+    "nl": "Alle geladen rijen exporteren als XLSX...",
+    "de": "Alle geladenen Zeilen als XLSX exportieren..."
+  },
+  "Run script to full CSV...": {
+    "nl": "Script opnieuw uitvoeren naar volledige CSV...",
+    "de": "Skript erneut in vollständige CSV ausführen..."
+  },
+  "Run script to full XLSX...": {
+    "nl": "Script opnieuw uitvoeren naar volledige XLSX...",
+    "de": "Skript erneut in vollständige XLSX ausführen..."
+  },
+  "Sort ascending (loaded rows)": {
+    "nl": "Oplopend sorteren (geladen rijen)",
+    "de": "Aufsteigend sortieren (geladene Zeilen)"
+  },
+  "Sort descending (loaded rows)": {
+    "nl": "Aflopend sorteren (geladen rijen)",
+    "de": "Absteigend sortieren (geladene Zeilen)"
+  },
+  "Clear loaded-row sorting": {
+    "nl": "Sortering geladen rijen wissen",
+    "de": "Sortierung geladener Zeilen aufheben"
+  },
+  "Loaded rows only: filtered/sorted": {
+    "nl": "Alleen geladen rijen: gefilterd/gesorteerd",
+    "de": "Nur geladene Zeilen: gefiltert/sortiert"
+  },
+  "No match in loaded result cells.": {
+    "nl": "Geen overeenkomst in geladen resultaatcellen.",
+    "de": "Kein Treffer in geladenen Ergebniszellen."
+  },
+  "No results yet. Connect and run SQL.": {
+    "nl": "Nog geen resultaten. Maak verbinding en voer SQL uit.",
+    "de": "Noch keine Ergebnisse. Verbinden und SQL ausführen."
+  },
+  "SQL changed since execution; the error position belongs to the executed snapshot.": {
+    "nl": "SQL is na uitvoering gewijzigd; de foutpositie hoort bij de uitgevoerde versie.",
+    "de": "SQL wurde seit der Ausführung geändert; die Fehlerposition gehört zur ausgeführten Version."
+  },
+  "Statement": {
+    "nl": "Opdracht",
+    "de": "Anweisung"
+  },
+  "SQL error at line": {
+    "nl": "SQL-fout op regel",
+    "de": "SQL-Fehler in Zeile"
+  },
+  "Recovered SQL workspace. No SQL was executed.": {
+    "nl": "SQL-werkruimte hersteld. Er is geen SQL uitgevoerd.",
+    "de": "SQL-Arbeitsbereich wiederhergestellt. Es wurde keine SQL ausgeführt."
+  },
+  "SQL recovery failed:": {
+    "nl": "SQL-herstelopslag mislukt:",
+    "de": "SQL-Wiederherstellung fehlgeschlagen:"
+  },
+  "Execution actions": {
+    "nl": "Uitvoeren",
+    "de": "Ausführen"
+  },
+  "No connection profile": {
+    "nl": "Geen verbindingsprofiel",
+    "de": "Kein Verbindungsprofil"
+  },
+  "Ready - no network connections at startup": {
+    "nl": "Gereed - geen netwerkverbindingen bij het starten",
+    "de": "Bereit - keine Netzwerkverbindungen beim Start"
   }
 }

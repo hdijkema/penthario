@@ -7,8 +7,11 @@
 #include "query_library.h"
 #include "i18n.h"
 #include "theme.h"
+#include "recovery.h"
+#include <chrono>
 #include <fltk_css_widgets.h>
 #include <FL/Fl_Menu_Bar.H>
+#include <FL/Fl_Menu_Button.H>
 #include <FL/Fl_Tree.H>
 #include <FL/Fl_Tabs.H>
 #include <fltk_dock.h>
@@ -32,10 +35,16 @@ struct QueryTab : Fl_Group
     bool dirty = false, bom = false;
     std::filesystem::path pending_export;
     bool pending_plan = false;
+    bool control_request = false;
+    std::string execution_snapshot;
+    std::vector<std::pair<std::size_t, std::size_t>> execution_map; // Source start and EXPLAIN prefix bytes.
+    int error_position = -1;
     std::unique_ptr<Session> session;
     Fl_Text_Buffer sql, styles, messages, plan;
     SqlEditor *editor;
     Fl_Box *target, *splitter;
+    Fl_Input *result_filter, *result_search;
+    Fl_Button *error_jump;
     Fl_Text_Display *message_view, *plan_view;
     fltk_dock::Tabs *output;
     ResultTable *result;
@@ -73,7 +82,11 @@ class Window : public Fl_Css_Window
     void resize(int, int, int, int) override;
     void newQuery(std::string profile = {}, std::string database = {}, std::string text = {},
                   std::string name = {});
-    void execute(bool full_csv = false, bool excel = false);
+    void execute(QueryAction action = QueryAction::Statement, bool full_csv = false, bool excel = false);
+    // Queue transaction control on the current connected, idle tab, independently of editor text.
+    void transaction(const char *command);
+    void jumpToError();
+    void resultSearchMiss();
     void cancelQuery();
     void closeQuery();
     void renameQuery();
@@ -133,6 +146,7 @@ class Window : public Fl_Css_Window
     void connectedQuery(QueryTab &);
     void load();
     void save();
+    Json workspace();
     void browse(Fl_Tree_Item *);
     void catalog(std::string database, std::string sql, Fl_Tree_Item *parent, int next_kind);
     // Populate completed catalog rows beneath an existing node; group schema objects
@@ -154,7 +168,11 @@ class Window : public Fl_Css_Window
     std::vector<SavedQuery> library_cache_;
     Fl_Box *status_;
     ToolButton *connect_, *run_, *cancel_;
+    Fl_Menu_Button *execution_menu_;
+    Fl_Button *begin_, *commit_, *rollback_;
     std::filesystem::path settings_;
+    std::unique_ptr<WorkspaceRecovery> recovery_;
+    std::chrono::steady_clock::time_point checkpoint_due_;
     std::vector<Profile> profiles_;
     std::map<std::string, std::string> secrets_;
     std::vector<std::unique_ptr<QueryTab>> queries_;

@@ -73,6 +73,166 @@ namespace pgjr
 // a database connection. Verify overload identity, group navigation and refresh cleanup.
 struct CatalogTest
 {
+    // Actual app timer + background writer probe. The parent test terminates only
+    // this child process after its checkpoint is published; no normal save runs.
+    static void settle(Window &window,Session &session)
+    {
+        const auto deadline=std::chrono::steady_clock::now()+std::chrono::seconds(15);
+        while(session.busy() && std::chrono::steady_clock::now()<deadline)
+        { window.pump(); std::this_thread::sleep_for(std::chrono::milliseconds(5)); }
+        require(!session.busy(),"Native SQL workflow timed out");
+        for(int i=0;i<5;++i) { std::this_thread::sleep_for(std::chrono::milliseconds(10)); window.pump(); }
+    }
+    // Invoked only by the owned PostgreSQL runner. Confirm the data_directory
+    // before creating any fixture or issuing transaction/write operations.
+    static int workflow(const std::filesystem::path &directory)
+    {
+        const char *port=std::getenv("PGADM_TEST_PORT"),*data=std::getenv("PGADM_TEST_DATA");
+        require(port && data,"An owned disposable PostgreSQL cluster is required");
+        Profile profile; profile.id="workflow-test"; profile.name="Disposable workflow";
+        profile.host="127.0.0.1"; profile.port=port;
+        std::filesystem::create_directories(directory);
+        writeFile(directory/"workspace.json",Json{{"profiles",std::vector<Profile>{profile}}}.dump());
+        FLTK_Css css; Window window(css,directory/"workspace.json",true);
+        auto *tab=window.current();
+        tab->session=std::make_unique<Session>(); tab->session->connect(profile,"postgres","");
+        const auto deadline=std::chrono::steady_clock::now()+std::chrono::seconds(15);
+        std::vector<Event> events;
+        auto collect=[&] {
+            events.clear(); bool done=false;
+            while(std::chrono::steady_clock::now()<deadline && !done)
+            {
+                for(auto &event : tab->session->poll())
+                { if(event.kind==Event::Connected || event.kind==Event::Finished || event.kind==Event::ConnectionError) done=true; events.push_back(std::move(event)); }
+                std::this_thread::sleep_for(std::chrono::milliseconds(5));
+            }
+            require(done,"Ownership validation timed out");
+        };
+        collect(); require(tab->session->connected(),"Disposable workflow connection");
+        tab->session->execute("SHOW data_directory;"); collect();
+        std::string actual;
+        for(const auto &event : events) for(const auto &row : event.section.rows) if(!row.empty()) actual=row[0].text;
+        require(!actual.empty() && std::filesystem::equivalent(std::filesystem::u8path(actual),std::filesystem::u8path(data)),
+                "Refusing workflow writes outside runner-owned data_directory");
+        auto run=[&](const std::string &text,QueryAction action) {
+            tab->sql.text(text.c_str()); tab->sql.unselect();
+            tab->editor->insert_position(static_cast<int>(text.size()));
+            window.execute(action); settle(window,*tab->session);
+        };
+        run("CREATE TEMP TABLE readiness_fixture(id int); INSERT INTO readiness_fixture VALUES(1);",QueryAction::Script);
+        require(tab->result->sections().size()==2,"Whole script executes all statements");
+        tab->sql.text("SELECT 10;\nSELECT 20;"); tab->editor->insert_position(16);
+        tab->sql.select(0,10); tab->output->value(tab->plan_panel);
+        window.execute(); settle(window,*tab->session);
+        require(tab->result->sections().size()==1 && tab->result->sections()[0].rows[0][0].text=="20" && !tab->pending_plan,
+                "Default execution uses cursor statement even with another selection and plan page open");
+        window.execute(QueryAction::Selection); settle(window,*tab->session);
+        require(tab->result->sections()[0].rows[0][0].text=="10","Explicit selection executes only selected SQL");
+        tab->sql.unselect(); const auto request=tab->session->request();
+        window.execute(QueryAction::Selection);
+        require(tab->session->request()==request,"Empty selection submits no request");
+        run("SELECT 42;",QueryAction::Explain);
+        require(tab->pending_plan && !tab->analyze->value() && tab->plan.length()>0,"Explicit Explain produces a plan without ANALYZE");
+        run("UPDATE readiness_fixture SET id=2 RETURNING id;",QueryAction::ExplainAnalyze);
+        require(tab->analyze->value() && !tab->session->inTransaction(),"Explicit Analyze completes rollback cleanup");
+        run("SELECT id FROM readiness_fixture;",QueryAction::Statement);
+        require(tab->result->sections()[0].rows[0][0].text=="1","Analyze did not commit fixture writes");
+        const auto retained=tab->result->copyText();
+        window.transaction("BEGIN;"); settle(window,*tab->session);
+        require(tab->session->inTransaction() && tab->result->copyText()==retained,"Begin preserves retained result cells and columns");
+        run("SELECT missing_column;",QueryAction::Statement);
+        require(tab->session->failedTransaction() && !window.commit_->active() && window.rollback_->active(),
+                "Failed transaction disables Commit and enables Rollback");
+        const auto failed_request=tab->session->request(); window.transaction("COMMIT;");
+        require(tab->session->request()==failed_request,"Commit cannot conceal a failed transaction");
+        window.transaction("ROLLBACK;"); settle(window,*tab->session);
+        require(!tab->session->inTransaction() && !tab->session->failedTransaction(),"Native Rollback recovers transaction");
+        const std::string bad="SELECT 10;\nSELECT 'caf\u00e9', missing_column;";
+        for(auto action : {QueryAction::Statement,QueryAction::Explain})
+        {
+            run(bad,action);
+            require(tab->error_position==static_cast<int>(bad.find("missing_column")),"SQL diagnostic maps Unicode source and any Explain prefix");
+            window.jumpToError(); require(tab->editor->insert_position()==tab->error_position,"Error action navigates to the exact byte position");
+        }
+        tab->sql.insert(0,"-- edited\n"); tab->editor->insert_position(0); window.jumpToError();
+        require(tab->editor->insert_position()==0,"Changed SQL never receives stale diagnostic navigation");
+        tab->session.reset();
+        std::cout<<"Native execution/transaction/error workflow passed on owned PostgreSQL\n";
+        return 0;
+    }
+    static int recoveryProbe(const std::filesystem::path &directory,bool write)
+    {
+        std::filesystem::create_directories(directory);
+        FLTK_Css css;
+        Window window(css,directory/"workspace.json",!write);
+        if(write)
+        {
+            window.current()->sql.text("SELECT 'caf\u00e9';");
+            window.current()->rename("Unsaved first");
+            window.newQuery({},"postgres","SELECT '\U0001f337';","Unsaved second");
+            window.current()->editor->insert_position(8);
+            window.show();
+            const auto deadline=std::chrono::steady_clock::now()+std::chrono::seconds(30);
+            bool ready=false;
+            while(std::chrono::steady_clock::now()<deadline)
+            {
+                Fl::wait(.02);
+                if(!ready && std::filesystem::exists(directory/"workspace.json.recovery"))
+                { writeFile(directory/"ready","published"); ready=true; }
+            }
+            throw std::runtime_error("Recovery probe was not terminated by its owning parent");
+        }
+        require(window.queries_.size()==2,"Crash restores all unsaved tabs without a normal settings file");
+        char *raw=window.current()->sql.text(); const std::string restored=raw; std::free(raw);
+        require(restored=="SELECT '\U0001f337';" && window.current()->editor->insert_position()==8,
+                "Crash restores active Unicode SQL and its cursor");
+        for(const auto &tab : window.queries_)
+            require(tab->dirty && !tab->session,"Recovered SQL is dirty and does not reconnect or execute");
+        writeFile(directory/"verified","restored without SQL execution");
+        return 0;
+    }
+    static void resultTools(Window &window)
+    {
+        auto *parent=Fl_Group::current(); Fl_Group::current(nullptr);
+        ResultTable table(0,0,500,250,window.css); Fl_Group::current(parent);
+        Section section; section.columns={"exact numeric","name"}; section.count=4;
+        for(const auto &pair : std::vector<std::pair<std::string,std::string>>{{"9007199254740994","pear"},{"9007199254740993","apple"},{"-2","Apple pie"},{"10","plum"}})
+        {
+            Cell number,name; number.text=pair.first; number.type=1700; name.text=pair.second;
+            section.rows.push_back({number,name});
+        }
+        table.append(0,section); table.sort(0,false);
+        auto visible=table.visibleSections();
+        require(visible[0].rows[0][0].text=="-2" && visible[0].rows[2][0].text=="9007199254740993",
+                "Loaded numeric sorting preserves exact values beyond double precision");
+        table.filter("APPLE"); visible=table.visibleSections();
+        require(visible[0].rows.size()==2 && table.sections()[0].rows.size()==4,
+                "Local filtering changes view references without dropping retained export data");
+        require(table.findNext("apple") && table.selectionText().find("Apple pie")!=std::string::npos,
+                "Find selects matching visible cell");
+        require(table.findNext("apple") && table.selectionText().find("apple")!=std::string::npos,
+                "Repeated find advances in visible sort order");
+        require(!table.findNext("pear"),"Find never searches filtered-out retained rows");
+        table.sort(0,true); visible=table.visibleSections();
+        require(visible[0].rows[0][0].text=="9007199254740993","Descending sort applies to filtered rows");
+        table.filter("");
+        require(table.visibleSections()[0].rows.size()==4,"Clearing a local filter restores all retained rows without SQL");
+        table.clear(true); section.rows.clear();
+        for(const auto &value : {"NaN","0","-Infinity","-0","Infinity"})
+        { Cell cell; cell.text=value; cell.type=701; section.rows.push_back({cell}); }
+        table.append(0,section); table.sort(0,false); visible=table.visibleSections();
+        require(visible[0].rows.front()[0].text=="-Infinity" && visible[0].rows.back()[0].text=="NaN" &&
+                visible[0].rows[3][0].text=="Infinity","Numeric special values and signed zero have consistent sort ordering");
+        const auto blocked=window.settings_.parent_path()/"blocked-recovery";
+        writeFile(blocked,"not a directory");
+        auto original=std::move(window.recovery_);
+        window.recovery_=std::make_unique<WorkspaceRecovery>(blocked/"workspace.json");
+        window.recovery_->submit(window.workspace());
+        window.save();
+        require(Json::parse(readFile(window.settings_)).contains("tabs"),"A recovery IO failure never blocks normal workspace saving");
+        window.recovery_=std::move(original);
+        std::filesystem::remove(blocked);
+    }
     static void run(Window &window, const Profile &profile)
     {
         auto *server = window.tree_->find_item(profile.name.c_str());
@@ -208,7 +368,29 @@ struct CatalogTest
         mouse(window,FL_PUSH,tab.editor->x()+60,tab.editor->y()+30,FL_RIGHT_MOUSE);
         Fl::remove_timeout(choose,&save); tab.editor->save_query=original_save;
         require(save.invoked && saved==1,"Localized SQL context Save as named query reaches the host once");
-        language("en");
+        window.changeLanguage("nl");
+        require(window.execution_menu_->size()>=6 && (window.execution_menu_->menu()[1].flags&FL_MENU_INACTIVE),
+                "Native toolbar execution menu exposes explicit actions and disables empty selection");
+        snapshot(window,directory/"readiness-nl.png");
+        window.changeLanguage("en");
+        require(std::string(tab.plan_panel->label())=="Execution plan","Language round-trip distinguishes Explain action from its output page");
+        const auto original_run=tab.editor->run_query;
+        std::vector<QueryAction> dispatched;
+        tab.editor->run_query=[&](QueryAction action) { dispatched.push_back(action); };
+        tab.sql.select(0,6);
+        const int run_keys[]={FL_F+5,FL_F+5,FL_F+5,FL_F+7,FL_F+7};
+        const int states[]={0,FL_SHIFT,FL_CTRL,0,FL_SHIFT};
+        for(int i=0;i<5;++i)
+        {
+            Key command{run_keys[i],states[i]};
+            Fl::add_timeout(.05,choose,&command);
+            mouse(window,FL_PUSH,tab.editor->x()+60,tab.editor->y()+30,FL_RIGHT_MOUSE);
+            Fl::remove_timeout(choose,&command);
+            require(command.invoked && dispatched.size()==static_cast<std::size_t>(i+1) && dispatched.back()==static_cast<QueryAction>(i),
+                    "SQL context shortcuts dispatch their explicit execution action once");
+        }
+        tab.editor->run_query=original_run; tab.sql.unselect();
+        resultTools(window);
         Key cancel{FL_Escape,0};
         Fl::add_timeout(.05,choose,&cancel);
         mouse(window,FL_PUSH,tab.editor->x()+60,tab.editor->y()+30,FL_RIGHT_MOUSE);
@@ -262,6 +444,10 @@ int main(int argc, char **argv)
     try
     {
         Fl::lock();
+        if(argc==3 && std::string(argv[1])=="--workflow-integration")
+            return pgjr::CatalogTest::workflow(std::filesystem::u8path(argv[2]));
+        if(argc==4 && std::string(argv[1])=="--recovery-probe")
+            return pgjr::CatalogTest::recoveryProbe(std::filesystem::u8path(argv[2]),std::string(argv[3])=="write");
         auto directory = argc > 1 ? std::filesystem::u8path(argv[1])
                                   : std::filesystem::temp_directory_path() / pgjr::newId();
         std::filesystem::create_directories(directory);

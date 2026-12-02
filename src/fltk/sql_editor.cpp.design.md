@@ -9,3 +9,9 @@ The Save action delegates persistence/naming/category validation to Window.
 
 Native tests choose the actual localized Save popup item with Ctrl+Shift+S through
 a test-owned callback, then cancel a second menu. No clipboard commands run in tests.
+# Explicit execution actions
+
+The native context menu dispatches Statement/Selection/Script/Explain/ExplainAnalyze
+through the optional run_query callback. F5, Shift+F5, Ctrl+F5, F7 and Shift+F7 match
+the host menu. Selecting/dismissing actions preserves normal editing/undo state;
+execution scope is resolved by core, not by the context menu.

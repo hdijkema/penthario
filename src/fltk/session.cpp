@@ -106,6 +106,10 @@ void Session::run()
         }
         catch (const std::exception &error)
         {
+            connected_ = connection_ && PQstatus(connection_) == CONNECTION_OK;
+            transaction_ = connected_ && (PQtransactionStatus(connection_) == PQTRANS_INTRANS ||
+                                          PQtransactionStatus(connection_) == PQTRANS_INERROR);
+            failed_transaction_ = connected_ && PQtransactionStatus(connection_) == PQTRANS_INERROR;
             Event event;
             event.kind = Event::Finished;
             event.success = false;
@@ -123,6 +127,7 @@ void Session::open(const Work &work)
 {
     connected_ = false;
     transaction_ = false;
+    failed_transaction_ = false;
     if (connection_)
     {
         PQfinish(connection_);
@@ -473,6 +478,15 @@ void Session::script(const Work &work)
                 {
                     event.section.error = true;
                     event.section.status = PQresultErrorMessage(result);
+                    Event diagnostic;
+                    diagnostic.kind = Event::SqlError;
+                    diagnostic.statement = index;
+                    diagnostic.text = event.section.status;
+                    if (const char *state = PQresultErrorField(result, PG_DIAG_SQLSTATE))
+                        diagnostic.sqlstate = state;
+                    if (const char *position = PQresultErrorField(result, PG_DIAG_STATEMENT_POSITION))
+                        diagnostic.position = sqlBytePosition(statements[index].sql, std::strtoull(position, nullptr, 10));
+                    post(std::move(diagnostic));
                 }
                 else if (status != PGRES_SINGLE_TUPLE)
                     event.section.status = PQcmdStatus(result);
@@ -571,6 +585,7 @@ void Session::script(const Work &work)
     connected_ = connection_ && PQstatus(connection_) == CONNECTION_OK;
     transaction_ = connection_ && (PQtransactionStatus(connection_) == PQTRANS_INTRANS ||
                                    PQtransactionStatus(connection_) == PQTRANS_INERROR);
+    failed_transaction_ = connected_ && PQtransactionStatus(connection_) == PQTRANS_INERROR;
     Event done;
     done.kind = Event::Finished;
     done.success = success;

@@ -12,3 +12,17 @@ Context cancellation opens/deletes nothing. Standard input and application searc
 dialogs are checked after both dark and light changes using resolved palette RGB
 (the native window can store an indexed color). No OS clipboard operation, live
 database mutation, user workspace or secrets are used by these scenarios.
+# Readiness interaction coverage
+
+Context-menu shortcuts dispatch each of the five execution actions once through
+the real native popup loop. Isolated result tests exercise exact numeric ordering,
+local filter/view versus retained export separation, repeated find and hidden rows.
+The recovery probe uses actual Window construction/timer/writer and is terminated
+by check-sql-recovery.py before normal save; restart verifies Unicode, cursor,
+active tab and absence of live sessions. Existing theme/dock/menu tests remain.
+
+--workflow-integration is separate from ordinary CTest. The owned PostgreSQL runner
+sets an explicit port/data directory; the probe verifies SHOW data_directory before
+any writes. It exercises host execution scope despite selection/plan page, plan
+rollback, transaction controls preserving results, failed-state controls and exact
+Unicode/EXPLAIN error navigation including refusal after editor changes.

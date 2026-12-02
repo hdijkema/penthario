@@ -50,6 +50,11 @@ int SqlEditor::handle(int event)
         menu.add(tr("Paste"));
         menu.add(tr("Select all"),FL_CTRL+'a',nullptr,nullptr,FL_MENU_DIVIDER);
         menu.add(tr("Save as named query..."),FL_CTRL+FL_SHIFT+'s',nullptr,nullptr,save_query ? 0 : FL_MENU_INACTIVE);
+        const char *actions[] = {"Run statement", "Run selection", "Run script", "Explain", "Explain Analyze"};
+        const int keys[] = {FL_F+5, FL_SHIFT+FL_F+5, FL_CTRL+FL_F+5, FL_F+7, FL_SHIFT+FL_F+7};
+        for (int i=0; i<5; ++i)
+            menu.add(tr(actions[i]),keys[i],nullptr,nullptr,
+                     !run_query || (i==1 && !buffer()->selected()) ? FL_MENU_INACTIVE : 0);
         const auto *chosen=menu.popup();
         if (!chosen) return 1;
         const auto action=chosen-menu.menu();
@@ -58,6 +63,7 @@ int SqlEditor::handle(int event)
         if (action==2) kf_paste(0,this);
         if (action==3) kf_select_all(0,this);
         if (action==4 && save_query) save_query();
+        if (action>=5 && action<=9 && run_query) run_query(static_cast<QueryAction>(action-5));
         return 1;
     }
     if (event == FL_KEYDOWN)

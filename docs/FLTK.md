@@ -21,7 +21,14 @@ sessions and a small libxlsxwriter wrapper for XLSX output.
   completion, named queries/categories, history and workspace restoration.
 - Continuous result sections, column widths, wrapped/paged text and binary cell
   details, clipboard, preview and streaming full CSV/XLSX export.
-- EXPLAIN options including ANALYZE, with rollback or savepoint protection.
+- Explicit statement/selection/script execution (F5/Shift+F5/Ctrl+F5), independent
+  of the result page. Explain/Explain Analyze (F7/Shift+F7) uses the selection or
+  current statement, with rollback/savepoint protection. SQL already containing
+  EXPLAIN uses Run statement instead.
+- Active-tab Begin/Commit/Rollback controls and failed-transaction indication.
+- Loaded-row filter/sort, visible-cell find and structured SQL error navigation.
+- Five-second background SQL checkpoints with a previous generation; restart
+  restores unsaved text without connecting or executing.
 - Backup/restore with elapsed time, logs and cancellation; maintenance;
   role attributes/memberships and database privileges.
 - Native password vault, Dutch/English/German interface, SVG icons and About logo.
@@ -29,7 +36,8 @@ sessions and a small libxlsxwriter wrapper for XLSX output.
 ## Deliberate limits
 
 Preview limits are 50,000 rows, approximately 32 MiB and 2 MiB per cell.
-Clipping is marked. Full exports execute the SQL again and stream independently
+Clipping is marked. Local filter/sort/find covers loaded data only; all-loaded
+CSV/XLSX exports include retained rows even if locally filtered. Full exports execute the SQL again and stream independently
 of these limits. Exporting again can repeat writes in the script. Failed or
 cancelled exports preserve an existing destination. XLSX cells are written as
 strings to preserve exact PostgreSQL values and avoid spreadsheet formulas;
@@ -37,7 +45,7 @@ Excel's 32,767-character cell limit still applies.
 
 At most eight query sessions are opened, plus catalog/administration sessions.
 Scripts are limited to 8 MiB and 2,000 statements; execution stops at the first
-error. Use explicit BEGIN/COMMIT for transactional scripts. Results are read-only.
+error. Use SQL BEGIN/COMMIT or the tab transaction controls. Results are read-only.
 COPY protocol streaming is not supported by the editor; use PostgreSQL tools.
 Large values must still be transferred by libpq before clipping the preview.
 

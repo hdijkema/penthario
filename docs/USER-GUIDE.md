@@ -52,8 +52,10 @@ search objects and system-schema navigation are not yet separate browser section
 
 ## Editing and saved queries
 
-F5 runs the selection, or the entire script when there is no selection. Execution
-stops at the first SQL error. Ctrl+Space offers keyword/catalog completion;
+F5 runs the SQL statement containing the cursor. Shift+F5 runs only selected SQL
+(and does nothing without a selection); Ctrl+F5 runs the entire script. The same
+commands are in Query, the toolbar Execution actions dropdown and the editor context menu. The selected
+output tab never changes what Run means. Execution stops at the first SQL error. Ctrl+Space offers keyword/catalog completion;
 Ctrl+F searches and Ctrl+H opens replacement. Tab/Shift+Tab indent a selection,
 Ctrl+/ toggles line comments. Ctrl+S saves the SQL file or named query. F2 renames
 the tab; Ctrl+W closes it with a prompt for unsaved changes.
@@ -64,7 +66,8 @@ Use Query > Saved queries > Refresh after changing SQL files outside the applica
 Closing the application normally restores tab SQL, names, database targets,
 cursors and widths on the next launch. Open connections are not persisted.
 
-The icon toolbar provides connection/profile, new query, run and cancel actions.
+The toolbar provides connection/profile, new query, explicit execution and cancel
+actions, plus Begin/Commit/Rollback for the active tab connection.
 Hover for translated tooltips. Search and editing commands are under Edit; named
 query operations are grouped under Query > Saved queries. Language is under
 View > Language, with Help as the final main menu.
@@ -81,19 +84,44 @@ result, the fixed column header contains the actual column names. Double-click
 a cell for wrapped text or paged binary/hex details; copy/save accesses the retained
 value, with a warning if it was clipped.
 
-Clipboard and preview CSV/XLSX export use the retained results. Full CSV/XLSX
-export executes the selection/script again and streams to a file, beyond preview
-limits. This can repeat writes: choose your script accordingly. A failed/cancelled
+Filter loaded rows narrows the local view; Find loaded cells advances with Enter
+and wraps through visible cells. Right-click a column/cell to sort ascending or
+descending within each loaded result section. These operations never rerun SQL,
+search server rows outside the preview, or imply the server's collation. Numeric
+sorting preserves exact decimal values. Local text matching folds ASCII case.
+
+Copy follows the visible rows/order. Export all loaded rows as CSV/XLSX includes
+all retained rows, even if a local filter hides some. Run script to full CSV/XLSX
+confirms re-execution of the **entire script**, then streams to a file beyond preview
+limits. This can repeat writes and can return newer data than the displayed rows. A failed/cancelled
 export leaves an existing destination intact. Multiple results get headings and
 completion information. XLSX values are strings to preserve precision and prevent
 formula evaluation. Read the limits in [FLTK implementation](FLTK.md).
 
 ## Execution plans
 
-Select Execution plan before running to request EXPLAIN, choosing format and
-options such as ANALYZE, BUFFERS and TIMING. ANALYZE actually executes SQL;
+Use Explain (F7) or Explain Analyze (Shift+F7), from Query, the toolbar or the
+editor context menu. They use the selection, or the cursor statement if none.
+Choose TEXT/JSON/XML/YAML and other options on the Execution plan page; opening
+that page alone does not request a plan. The ANALYZE indicator reflects the action
+just used. SQL already containing EXPLAIN uses Run statement instead.
+Explain Analyze actually executes SQL;
 the application rolls back the plan transaction or uses a savepoint inside an
 existing transaction. Sequences and external effects are not reversible.
+
+## Transactions and SQL errors
+
+Begin opens a transaction on the active tab's connected, idle session. Commit
+makes its changes permanent; Rollback discards them. These actions preserve the
+result preview. The target strip shows Autocommit, Transaction open or Transaction
+failed - Rollback required. Commit is blocked in the failed state; Rollback recovers
+it. SQL BEGIN/COMMIT/ROLLBACK remains available. Closing a tab/connection ends its
+session, so do not expect an uncommitted transaction to survive restarting.
+
+Messages show SQLSTATE and the failing statement/line when the server reports an
+SQL error. Go to SQL error moves the editor cursor to that location. If you have
+edited the SQL since execution, Penthario keeps the diagnostic associated with the
+executed version and refuses to navigate using stale positions.
 
 ## Administration
 
@@ -139,10 +167,16 @@ column widths and its selected page. Native file pickers and standard message
 boxes retain their platform behavior; brief credential/export progress indicators
 do not save geometry. Query splits, column widths and the selected result page
 are restored with each tab. Settings are written on normal exit and existing
-workspace-save actions; forced process termination can lose recent changes.
+workspace-save actions. Every five seconds, background recovery also captures
+unsaved SQL and its tab/cursor state. Restart can restore these checkpoints without
+connecting or replaying SQL. Edits since the last checkpoint can still be lost.
 
 All of this uses the existing JSON workspace; no additional preferences library
-or separate settings file is needed. Dialog rectangles are checked against the
+is needed. Recovery uses adjacent .recovery and .recovery.previous files, with
+atomic publication and a validated previous generation if the newest is damaged.
+A newer normal settings save takes precedence. Recovery IO failures are reported
+without blocking an independent normal save. Use one process per settings path.
+Dialog rectangles are checked against the
 current screens before display, including after a monitor is disconnected.
 
 See [workspace migration](FLTK.md#workspace-migration) for locations and import

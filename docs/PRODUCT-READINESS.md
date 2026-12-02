@@ -21,14 +21,17 @@ complete database IDE. Comparable startup/performance superiority is not measure
 
 ## Current evidence
 
-- Windows/MSVC Release application tests passed 4/4, covering core contracts,
-  translations, XLSX and synthetic native UI/editor/workspace interactions.
+- Windows/MSVC Release application tests passed 5/5, covering core contracts,
+  translations, XLSX, native UI/editor/workspace interactions and an actual
+  owned-process crash/restart of periodic SQL recovery.
 - The current native binaries passed the existing isolated PostgreSQL 18.6 runner
   again on 2026-12-02. Its ownership guard checks the server data directory before
   mutation. The fixture covers independent sessions, stalled-handshake/query
   cancellation, EXPLAIN rollback/savepoints, exports, database/role/privilege and
   maintenance operations, and actual backup/restore. The runner stopped its own
-  temporary server. No user database or credentials were used.
+  temporary server. The added native host workflow also verifies explicit scope,
+  transaction controls, failed-transaction recovery and Unicode/stale error
+  navigation. No user database or credentials were used.
 - Fourteen macOS helper/routing tests pass, including the real Bash wrapper with
   synthetic tools. Developer ID signing, credential lookup at Apple, notarization
   and Gatekeeper are still untested on a real Mac for this correction.
@@ -42,13 +45,13 @@ complete database IDE. Comparable startup/performance superiority is not measure
 
 | Area | Penthario now | Established reference behavior | Assessment |
 | --- | --- | --- | --- |
-| Execute SQL | F5 runs selected text or the entire script. | DataGrip distinguishes the current statement, selection and script through explicit execution controls. | Add a clear current-statement action and make execution scope visible. pgAdmin also supports whole-script execution, so F5 itself is not a defect. |
-| Explain | The selected output page determines whether the next Run/F5 becomes EXPLAIN; ANALYZE is an option there. | pgAdmin provides explicit Explain/Explain Analyze actions and a graphical plan view. | Separate the execution command from the output page being inspected. A graph can remain later work. |
-| Transactions | The target strip shows Autocommit or Transaction open; users issue BEGIN/COMMIT/ROLLBACK in SQL. Open-transaction close/exit prompts exist. | DBeaver exposes mode, Commit/Rollback and pending-transaction controls. | Add discoverable transaction actions and distinguish an aborted transaction needing rollback. The underlying SQL support already exists. |
-| Results | Read-only typed grid, selection/copy, cell details and retained/full CSV/XLSX exports. No grid search/sort/filter workflow in ResultTable. | DBeaver provides column/cell context actions for ordering, filtering, navigation and export. | Search, filtering/sorting and clear result-limit/export scope are daily-use priorities. Editing result cells is a separate scope decision. |
+| Execute SQL | Explicit statement (F5), selection (Shift+F5), script (Ctrl+F5), Explain (F7) and Analyze (Shift+F7), shared by menu/toolbar/context. | DataGrip distinguishes the current statement, selection and script through explicit execution controls. | Implemented; lexical scope and host routing tested. No semantic SQL parser is claimed. |
+| Explain | Explicit Explain/Analyze actions, independent of the output page, with existing rollback/savepoint cleanup. | pgAdmin provides explicit Explain/Explain Analyze actions and a graphical plan view. | Execution ambiguity corrected. A graphical plan remains later work. |
+| Transactions | Begin/Commit/Rollback controls on the active tab session; failed state explicitly requests Rollback and blocks Commit. SQL transaction commands and close/exit prompts remain. | DBeaver exposes mode, Commit/Rollback and pending-transaction controls. | Basic discoverable controls implemented and tested. A full transaction inspector is outside this increment. |
+| Results | Read-only typed grid with loaded-row filter/sort, visible-cell find, selection/copy, details and explicit retained/full exports. | DBeaver provides column/cell context actions for ordering, filtering, navigation and export. | Local scope is explicit; full export confirms whole-script re-execution. Server-wide filtering/sorting is explicit SQL. Editing cells is a separate scope decision. |
 | Editor assistance | Syntax coloring, indent/comment/search/replace and prefix completion from keywords, text and loaded catalog names. | DataGrip integrates code assistance, history and statement-oriented execution in its editor. | Basic editing works; semantic completion/error navigation is less developed. |
-| SQL errors | Worker messages reach the Messages page; no structured statement-position field is exposed in Event. | pgAdmin underlines failing syntax in the editor and displays server messages. | Preserve statement identity/SQLSTATE/error position and offer navigation to the failed SQL. |
-| Workspace | SQL/tabs/targets/layout restore after normal exit; saves also occur for some settings/profile actions. No periodic SQL checkpoint in the 50ms pump. | This assessment does not infer a competitor crash-recovery guarantee. | Add qualified crash recovery for unsaved SQL; distinguish this from ordinary workspace restoration. |
+| SQL errors | Structured SQLSTATE, statement identity and source position; Go to SQL error navigates only while the original editor snapshot still matches. | pgAdmin underlines failing syntax in the editor and displays server messages. | Exact navigation including Unicode/Explain prefixes is tested. Inline squiggles remain optional refinement. |
+| Workspace | Ordinary restoration plus five-second background checkpoints with previous-copy fallback, atomic publication and no session/query replay. | This assessment does not infer a competitor crash-recovery guarantee. | Forced termination/restart is tested. Physical power loss, competing processes on one settings path and filesystem durability are not qualified. |
 | Administration | PostgreSQL browsing, definitions, roles/privileges, maintenance and backup/restore. | pgAdmin exposes a broader PostgreSQL administration environment. | Keep monitoring, ERD/debugging and other documented non-goals outside the release gate. Validate the promised everyday tasks. |
 
 Primary references, checked 2026-12-02:
@@ -72,14 +75,14 @@ components should be incorporated into Penthario.
 
 - [x] Repair result/editor/saved-query context actions and nested tab input.
 - [x] Correct inactive tabs, palette changes and incremental translation embedding.
-- [ ] Make Run statement / Run selection / Run script / Explain / Explain Analyze
+- [x] Make Run statement / Run selection / Run script / Explain / Explain Analyze
   explicit and consistent across menu, toolbar, shortcuts and context menu.
-- [ ] Add discoverable Commit/Rollback and a clear failed-transaction state.
-- [ ] Add result search and sorting/filtering with an explicit retained-preview
+- [x] Add discoverable Commit/Rollback and a clear failed-transaction state.
+- [x] Add result search and sorting/filtering with an explicit retained-preview
   versus server/full-result scope. Clearly distinguish exporting retained results
   from executing SQL again for a full export.
-- [ ] Link errors to the exact statement/line and improve empty/disconnected states.
-- [ ] Qualify periodic recovery of unsaved SQL, including crash/restart tests.
+- [x] Link errors to the exact statement/line and improve empty/disconnected states.
+- [x] Qualify periodic recovery of unsaved SQL, including crash/restart tests.
 
 ### 2. Representative user check
 
@@ -106,6 +109,7 @@ or the number of successful automated assertions.
 - [ ] Add target server/authentication/TLS/failure and large-result endurance cases
   appropriate to the supported user environments; document exact supported limits.
 
-The release wiring and source-pin corrections are implemented in this increment.
-The unchecked items describe the remaining path from the current pilot to
-production quality.
+The five predictable-operation items are implemented. The implementation and
+exact user-visible scope are documented in [DEVELOPMENT.md](DEVELOPMENT.md).
+The unchecked user/platform acceptance tasks remain release gates; passing native
+contract tests is not evidence that a representative usability trial has happened.

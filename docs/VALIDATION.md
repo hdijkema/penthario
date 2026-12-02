@@ -165,3 +165,29 @@ Actual current Apple signing/Gatekeeper and Linux/Flatpak runtime remain open.
 The [functional and usability assessment](PRODUCT-READINESS.md) records the current
 pilot-readiness judgment and the remaining task-based user/release qualification.
 No end-user usability trial or comparative performance benchmark was conducted.
+
+
+## 2 December 2026: predictable SQL workflow increment
+
+The Windows/MSVC Release build passes 5/5 CTests: core, translations, XLSX,
+native UI and periodic SQL recovery. The recovery test terminates only its owned
+probe process after the actual Window timer/background writer publishes two
+unsaved Unicode tabs. A fresh process restores active SQL/cursor/dirty state
+without connecting or executing. Core cases cover previous-generation fallback,
+stale normal-save baselines, preserved corruption, oversized-snapshot rejection
+and writer failure reporting. A failed recovery write does not block normal saving.
+
+The disposable PostgreSQL 18.6 runner passes the expanded core suite plus the
+native Window workflow probe. Both validate data_directory ownership before
+mutations. The probe verifies current-statement/selection/script scope despite
+an open plan page, plain Explain versus Analyze rollback, result preservation
+across Begin, blocked Commit after failure, Rollback, and exact Unicode/Explain
+error positions with refusal after edits. The runner stops its private cluster.
+No normal settings, user databases or stored passwords participate.
+
+Local result tests verify exact numeric ordering beyond double precision, numeric
+special values, filter/view versus retained-export separation, repeated find and
+filtered-out rows. Matching is ASCII case-insensitive, not Unicode collation.
+No server-side result filter or implicit SQL rewriting is introduced. Existing
+preview limits and explicit whole-script full-export confirmation remain visible.
+This does not qualify macOS/Linux packages, physical power loss or a user study.

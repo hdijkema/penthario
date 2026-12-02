@@ -57,6 +57,7 @@ QueryTab::QueryTab(Window &owner, FLTK_Css &css, int x, int y, int w, int h)
     editor = new SqlEditor(x, y + 30, w, h / 2 - 30);
     editor->buffer(&sql);
     editor->save_query=[this] { app.saveNamed(); };
+    editor->run_query=[this](QueryAction action) { app.execute(action); };
     syntax_ = {{{FL_FOREGROUND_COLOR, FL_COURIER, 14},
                 {FL_BLUE, FL_COURIER_BOLD, 14},
                 {FL_GREEN, FL_COURIER, 14},
@@ -70,6 +71,19 @@ QueryTab::QueryTab(Window &owner, FLTK_Css &css, int x, int y, int w, int h)
     result_panel = new Fl_Group(x, y + h / 2 + 25, w, h / 2 - 25, "Results");
     all = new Fl_Check_Button(x + 5, y + h / 2 + 30, 180, 25, "Intermediate results");
     all->value(1);
+    result_filter = new Fl_Css_Input(css, x+80,y+ h/2+60,180,25,"Filter loaded rows");
+    result_search = new Fl_Css_Input(css, x+380,y+ h/2+60,180,25,"Find loaded cells");
+    result_filter->when(FL_WHEN_CHANGED);
+    result_filter->callback([](Fl_Widget *,void *data) {
+        auto *tab=static_cast<QueryTab *>(data);
+        tab->result->filter(tab->result_filter->value());
+    },this);
+    result_search->when(FL_WHEN_ENTER_KEY_ALWAYS);
+    result_search->callback([](Fl_Widget *,void *data) {
+        auto *tab=static_cast<QueryTab *>(data);
+        if(!tab->result->findNext(tab->result_search->value()))
+            tab->app.resultSearchMiss();
+    },this);
     result = new ResultTable(x, y + h / 2 + 60, w, h / 2 - 60, css);
     result->inspect = [this](const Cell &cell) { app.detail(cell); };
     result->export_results=[this](bool excel) { if (excel) app.exportExcel(); else app.exportCsv(); };
@@ -78,6 +92,9 @@ QueryTab::QueryTab(Window &owner, FLTK_Css &css, int x, int y, int w, int h)
     message_view = new Fl_Text_Display(x, y + h / 2 + 25, w, h / 2 - 25);
     message_view->buffer(&messages);
     message_view->textfont(FL_COURIER);
+    error_jump = new Fl_Css_Button(css,x,y+h/2+25,145,26,"Go to SQL error");
+    error_jump->callback([](Fl_Widget *,void *data) { static_cast<QueryTab *>(data)->app.jumpToError(); },this);
+    error_jump->deactivate();
     message_panel->end();
     plan_panel = new Fl_Group(x, y + h / 2 + 25, w, h / 2 - 25, "Execution plan");
     analyze = new Fl_Check_Button(x, y + h / 2 + 28, 105, 26, "ANALYZE");
@@ -103,6 +120,7 @@ QueryTab::QueryTab(Window &owner, FLTK_Css &css, int x, int y, int w, int h)
                 timing->deactivate();
         },
         timing);
+    analyze->deactivate(); // The explicit execution action determines ANALYZE, never the displayed page.
     buffers->tooltip("Include buffer usage statistics");
     verbose->tooltip("Include additional plan details");
     costs->tooltip("Show planner cost estimates");
@@ -231,10 +249,15 @@ void QueryTab::resize(int x, int y, int w, int h)
     output->resize(x, output_y, w, output_h);
     // Use the actual page rectangle reserved by Tabs, keeping controls below its 30px strip.
     const int px = plan_panel->x(), py = plan_panel->y(), pw = plan_panel->w(), ph = plan_panel->h();
-    all->resize(result_panel->x() + 8, result_panel->y() + 4, std::max(1, result_panel->w() - 16), 28);
-    result->resize(result_panel->x(), result_panel->y() + 36, result_panel->w(),
-                   std::max(1, result_panel->h() - 36));
-    message_view->resize(message_panel->x(), message_panel->y(), message_panel->w(), message_panel->h());
+    all->resize(result_panel->x() + 8, result_panel->y() + 4, std::max(1, result_panel->w() - 16), 25);
+    const int field_width=std::max(40,(result_panel->w()-270)/2);
+    result_filter->resize(result_panel->x()+125,result_panel->y()+33,field_width,25);
+    result_search->resize(result_panel->x()+255+field_width,result_panel->y()+33,field_width,25);
+    result_filter->labelsize(11); result_search->labelsize(11);
+    result->resize(result_panel->x(), result_panel->y() + 64, result_panel->w(),
+                   std::max(1, result_panel->h() - 64));
+    error_jump->resize(message_panel->x()+6,message_panel->y()+3,160,26);
+    message_view->resize(message_panel->x(), message_panel->y()+32, message_panel->w(), std::max(1,message_panel->h()-32));
     int left = px + 8, top = py + 8;
     for (auto *option : {analyze, buffers, verbose, costs, timing})
     {
@@ -376,8 +399,14 @@ Window::Window(FLTK_Css &stylesheet, std::filesystem::path settings, bool smoke)
                if (t)
                    t->editor->toggleComment();
            });
-    action("Query/Run selection or script", FL_F + 5,
-           [](Fl_Widget *, void *p) { static_cast<Window *>(p)->execute(); });
+    action("Query/Run statement",FL_F+5,[](Fl_Widget *,void *p) { static_cast<Window *>(p)->execute(QueryAction::Statement); });
+    action("Query/Run selection",FL_SHIFT+FL_F+5,[](Fl_Widget *,void *p) { static_cast<Window *>(p)->execute(QueryAction::Selection); });
+    action("Query/Run script",FL_CTRL+FL_F+5,[](Fl_Widget *,void *p) { static_cast<Window *>(p)->execute(QueryAction::Script); });
+    action("Query/Explain",FL_F+7,[](Fl_Widget *,void *p) { static_cast<Window *>(p)->execute(QueryAction::Explain); });
+    action("Query/Explain Analyze",FL_SHIFT+FL_F+7,[](Fl_Widget *,void *p) { static_cast<Window *>(p)->execute(QueryAction::ExplainAnalyze); });
+    action("Query/Begin transaction", FL_CTRL+FL_SHIFT+'b', [](Fl_Widget *,void *p) { static_cast<Window *>(p)->transaction("BEGIN;"); });
+    action("Query/Commit", FL_CTRL+FL_SHIFT+'c', [](Fl_Widget *,void *p) { static_cast<Window *>(p)->transaction("COMMIT;"); });
+    action("Query/Rollback", FL_CTRL+FL_SHIFT+'r', [](Fl_Widget *,void *p) { static_cast<Window *>(p)->transaction("ROLLBACK;"); });
     action(
         "Query/Cancel", 0, [](Fl_Widget *, void *p) { static_cast<Window *>(p)->cancelQuery(); },
         FL_MENU_DIVIDER);
@@ -395,15 +424,15 @@ Window::Window(FLTK_Css &stylesheet, std::filesystem::path settings, bool smoke)
     action(
         "Results/Copy all", 0, [](Fl_Widget *, void *p) { static_cast<Window *>(p)->copyAll(); },
         FL_MENU_DIVIDER);
-    action("Results/Save preview as CSV...", 0,
+    action("Results/Export all loaded rows as CSV...", 0,
            [](Fl_Widget *, void *p) { static_cast<Window *>(p)->exportCsv(); });
     action(
-        "Results/Save preview as XLSX...", 0,
+        "Results/Export all loaded rows as XLSX...", 0,
         [](Fl_Widget *, void *p) { static_cast<Window *>(p)->exportExcel(); }, FL_MENU_DIVIDER);
-    action("Results/Execute to full CSV...", 0,
-           [](Fl_Widget *, void *p) { static_cast<Window *>(p)->execute(true); });
-    action("Results/Execute to full XLSX...", 0,
-           [](Fl_Widget *, void *p) { static_cast<Window *>(p)->execute(true, true); });
+    action("Results/Run script to full CSV...", 0,
+           [](Fl_Widget *, void *p) { static_cast<Window *>(p)->execute(QueryAction::Script, true); });
+    action("Results/Run script to full XLSX...", 0,
+           [](Fl_Widget *, void *p) { static_cast<Window *>(p)->execute(QueryAction::Script, true, true); });
     action("Connection/Connect", 0, [](Fl_Widget *, void *p) { static_cast<Window *>(p)->connectProfile(); });
     action(
         "Connection/Disconnect", 0, [](Fl_Widget *, void *p) { static_cast<Window *>(p)->disconnect(); },
@@ -508,7 +537,7 @@ Window::Window(FLTK_Css &stylesheet, std::filesystem::path settings, bool smoke)
     connect_->tooltip("Connect");
     profileButton->tooltip("New profile");
     newButton->tooltip("New query (Ctrl+N)");
-    run_->tooltip("Run selection or script (F5)");
+    run_->tooltip("Run statement (F5)");
     cancel_->tooltip("Cancel query");
     Fl_Tooltip::delay(0.4f);
     Fl_Tooltip::hoverdelay(0.1f);
@@ -519,6 +548,22 @@ Window::Window(FLTK_Css &stylesheet, std::filesystem::path settings, bool smoke)
     toolbar_->separator();
     toolbar_->add_button(*run_);
     toolbar_->add_button(*cancel_);
+    execution_menu_=new Fl_Css_Widget<Fl_Menu_Button>(css,0,0,130,34,"Execution actions");
+    execution_menu_->add("Run statement",FL_F+5,[](Fl_Widget *,void *p) { static_cast<Window *>(p)->execute(QueryAction::Statement); },this);
+    execution_menu_->add("Run selection",FL_SHIFT+FL_F+5,[](Fl_Widget *,void *p) { static_cast<Window *>(p)->execute(QueryAction::Selection); },this);
+    execution_menu_->add("Run script",FL_CTRL+FL_F+5,[](Fl_Widget *,void *p) { static_cast<Window *>(p)->execute(QueryAction::Script); },this);
+    execution_menu_->add("Explain",FL_F+7,[](Fl_Widget *,void *p) { static_cast<Window *>(p)->execute(QueryAction::Explain); },this);
+    execution_menu_->add("Explain Analyze",FL_SHIFT+FL_F+7,[](Fl_Widget *,void *p) { static_cast<Window *>(p)->execute(QueryAction::ExplainAnalyze); },this);
+    toolbar_->add(*execution_menu_);
+    toolbar_->layout();
+    toolbar_->separator();
+    begin_=new Fl_Css_Button(css,0,0,70,34,"Begin");
+    commit_=new Fl_Css_Button(css,0,0,100,34,"Commit");
+    rollback_=new Fl_Css_Button(css,0,0,115,34,"Rollback");
+    begin_->callback([](Fl_Widget *,void *p) { static_cast<Window *>(p)->transaction("BEGIN;"); },this);
+    commit_->callback([](Fl_Widget *,void *p) { static_cast<Window *>(p)->transaction("COMMIT;"); },this);
+    rollback_->callback([](Fl_Widget *,void *p) { static_cast<Window *>(p)->transaction("ROLLBACK;"); },this);
+    for (auto *button : {begin_,commit_,rollback_}) toolbar_->add_button(*button);
     dock_ = new fltk_dock::Host(8, 74, w() - 16, h() - 104);
     tree_ = new ContextTree(8, 74, 260, h() - 104);
     tree_->showroot(0);
@@ -597,6 +642,8 @@ Window::Window(FLTK_Css &stylesheet, std::filesystem::path settings, bool smoke)
     refreshLibrary();
     localize(*this);
     applyTheme();
+    recovery_=std::make_unique<WorkspaceRecovery>(settings_);
+    checkpoint_due_=std::chrono::steady_clock::now()+std::chrono::seconds(5);
     Fl::add_timeout(0.05, tick, this);
 }
 Window::~Window()
@@ -790,11 +837,15 @@ void Window::newQuery(std::string id, std::string database, std::string text, st
 }
 void Window::load()
 {
-    if (!std::filesystem::exists(settings_))
-        return;
     try
     {
-        auto state = Json::parse(readFile(settings_));
+        auto state=std::filesystem::exists(settings_) ? Json::parse(readFile(settings_)) : Json::object();
+        if(auto recovered=WorkspaceRecovery::restore(settings_))
+        {
+            state=std::move(*recovered);
+            status_->copy_label(tr("Recovered SQL workspace. No SQL was executed."));
+        }
+        if(state.empty()) return;
         layouts_ = state.value("layouts", Json::object());
         if (!layouts_.is_object())
             layouts_ = Json::object();
@@ -894,7 +945,7 @@ void Window::load()
                                  std::string(ex.what()));
     }
 }
-void Window::save()
+Json Window::workspace()
 {
     Json state;
     state["profiles"] = profiles_;
@@ -950,9 +1001,26 @@ void Window::save()
                                  {"dirty", tab->dirty},
                                  {"bom", tab->bom},
                                  {"cursor", tab->editor->insert_position()}});
-        if (!tab->saved_name.empty())
-            QueryLibrary(settings_.parent_path() / "queries").widths(tab->saved_name, tab->result->widths());
     }
+    return state;
+}
+void Window::save()
+{
+    // Drain queued recovery before publishing normal settings. Its timestamp then
+    // invalidates old checkpoints, so restart cannot resurrect a closed tab.
+    if(recovery_)
+    {
+        try { recovery_->flush(); }
+        catch(const std::exception &ex)
+        {
+            // A locked recovery file must not prevent saving the complete normal workspace.
+            status_->copy_label((std::string(tr("SQL recovery failed:"))+" "+ex.what()).c_str());
+        }
+    }
+    const auto state=workspace();
+    for(const auto &tab : queries_)
+        if(!tab->saved_name.empty())
+            QueryLibrary(settings_.parent_path()/"queries").widths(tab->saved_name,tab->result->widths());
     if (!settings_.parent_path().empty())
         std::filesystem::create_directories(settings_.parent_path());
     auto serialized = state.dump(2);
@@ -1379,6 +1447,8 @@ void Window::connectedQuery(QueryTab &tab)
 {
     if (tab.pending_sql.empty())
         return;
+    tab.control_request=false;
+    tab.result_filter->value("");
     tab.result->clear(tab.all->value() != 0);
     tab.messages.text("");
     tab.plan.text("");
@@ -1396,7 +1466,7 @@ void Window::connectedQuery(QueryTab &tab)
     tab.pending_sql.clear();
     tab.pending_export.clear();
 }
-void Window::execute(bool full_csv, bool excel)
+void Window::execute(QueryAction action, bool full_csv, bool excel)
 {
     auto *tab = current();
     if (!tab)
@@ -1407,11 +1477,27 @@ void Window::execute(bool full_csv, bool excel)
         return;
     }
     tab->pending_export.clear();
-    auto sql = selected(tab->sql);
+    const auto snapshot=contents(tab->sql);
+    int first=0,last=0;
+    tab->sql.selection_position(&first,&last);
+    std::string scope_error;
+    const auto range=executionRange(snapshot,tab->editor->insert_position(),
+                                   {static_cast<std::size_t>(first),static_cast<std::size_t>(last)},action,scope_error);
+    if (!scope_error.empty())
+    {
+        tab->log(tr(scope_error.c_str()));
+        tab->output->value(tab->message_panel);
+        return;
+    }
+    auto sql=snapshot.substr(range.first,range.last-range.first);
     if (sql.empty())
         sql = contents(tab->sql);
     if (sql.empty())
+    {
+        tab->log(tr("No SQL in the requested execution scope."));
+        tab->output->value(tab->message_panel);
         return;
+    }
     if (sql.size() > 8 * 1024 * 1024)
     {
         fl_alert("At most 8 MiB SQL per execution.");
@@ -1419,6 +1505,7 @@ void Window::execute(bool full_csv, bool excel)
     }
     if (full_csv)
     {
+        if (chooseAction("This runs the entire script again, including any writes. Export all server rows?", "Cancel", "Execute and export", nullptr)!=1) return;
         auto path = chooseFile(true, excel ? "Execute to full XLSX" : "Execute to full CSV",
                                excel ? "Excel\t*.xlsx" : "CSV\t*.csv");
         if (path.empty())
@@ -1427,7 +1514,20 @@ void Window::execute(bool full_csv, bool excel)
             path += excel ? ".xlsx" : ".csv";
         tab->pending_export = std::filesystem::u8path(path);
     }
-    tab->pending_plan = tab->planSelected();
+    tab->pending_plan = action==QueryAction::Explain || action==QueryAction::ExplainAnalyze;
+    tab->execution_snapshot=snapshot;
+    tab->execution_map.clear();
+    tab->error_position=-1;
+    tab->error_jump->deactivate();
+    tab->analyze->value(action==QueryAction::ExplainAnalyze);
+    if (action==QueryAction::ExplainAnalyze) tab->timing->activate(); else tab->timing->deactivate();
+    std::string split_error;
+    const auto source_statements=splitSql(sql,split_error);
+    if(!split_error.empty()) { tab->log(split_error); tab->output->value(tab->message_panel); return; }
+    if(source_statements.empty())
+    { tab->log(tr("No SQL in the requested execution scope.")); tab->output->value(tab->message_panel); return; }
+    for(const auto &statement : source_statements)
+        tab->execution_map.push_back({range.first+statement.offset,0});
     if (tab->pending_plan)
     {
         std::string error;
@@ -1438,10 +1538,16 @@ void Window::execute(bool full_csv, bool excel)
             return;
         }
         std::string output;
+        std::size_t statement_index=0;
         for (const auto &statement : statements)
         {
+            const auto before=output.size();
             if (statement.keyword == "EXPLAIN")
-                output += statement.sql + '\n';
+            {
+                tab->log(tr("Use Run statement for SQL that already contains EXPLAIN."));
+                tab->output->value(tab->message_panel);
+                return;
+            }
             else
             {
                 if (!statement.title.empty())
@@ -1455,6 +1561,10 @@ void Window::execute(bool full_csv, bool excel)
                                : "") +
                           ", FORMAT " + tab->format->text() + ")\n" + statement.sql + '\n';
             }
+            // The extra newline between wrapped statements belongs to the next split range.
+            const auto prefix=output.size()-before-statement.sql.size()-1;
+            tab->execution_map[statement_index].second=prefix+(statement_index ? 1 : 0);
+            ++statement_index;
         }
         sql = std::move(output);
     }
@@ -1471,6 +1581,45 @@ void Window::execute(bool full_csv, bool excel)
     }
     if (ensureSession(*tab))
         connectedQuery(*tab);
+}
+// Transaction commands use the same session queue, without clearing results or
+// changing editor text. A failed transaction cannot be accidentally committed.
+void Window::transaction(const char *command)
+{
+    auto *tab=current();
+    if(!tab) return;
+    if(!tab->session || !tab->session->connected() || tab->session->busy())
+    { tab->log(tr("Transaction controls require an idle connected tab.")); tab->output->value(tab->message_panel); return; }
+    const bool begin=std::string(command)=="BEGIN;";
+    if(begin && tab->session->inTransaction()) return;
+    if(!begin && !tab->session->inTransaction()) return;
+    if(std::string(command)=="COMMIT;" && tab->session->failedTransaction()) return;
+    tab->execution_map.clear();
+    tab->execution_snapshot.clear();
+    tab->error_position=-1;
+    tab->error_jump->deactivate();
+    tab->control_request=true;
+    tab->session->execute(command);
+}
+void Window::resultSearchMiss()
+{
+    status_->copy_label(tr("No match in loaded result cells."));
+}
+// Diagnostics are bound to an immutable execution snapshot. Never move a cursor
+// using stale offsets after the user edits SQL while a request is running.
+void Window::jumpToError()
+{
+    auto *tab=current();
+    if(!tab || tab->error_position<0) return;
+    if(contents(tab->sql)!=tab->execution_snapshot)
+    {
+        tab->log(tr("SQL changed since execution; the error position belongs to the executed snapshot."));
+        return;
+    }
+    tab->sql.unselect();
+    tab->editor->insert_position(tab->error_position);
+    tab->editor->show_insert_position();
+    tab->editor->take_focus();
 }
 void Window::closeQuery()
 {
@@ -1677,6 +1826,7 @@ void Window::changeLanguage(const char *value)
         localize(*library_panel_);
         localize(*history_panel_);
         localizeCatalog();
+        for(auto &tab : queries_) updateTarget(*tab);
         save();
     }
     catch (const std::exception &ex)
@@ -1900,6 +2050,17 @@ void Window::tick(void *owner)
 }
 void Window::pump()
 {
+    if(!smoke_ && recovery_ && std::chrono::steady_clock::now()>=checkpoint_due_)
+    {
+        checkpoint_due_=std::chrono::steady_clock::now()+std::chrono::seconds(5);
+        try
+        {
+            recovery_->submit(workspace());
+            const auto failure=recovery_->error();
+            if(!failure.empty()) status_->copy_label((std::string(tr("SQL recovery failed:"))+" "+failure).c_str());
+        }
+        catch(const std::exception &ex) { status_->copy_label(ex.what()); }
+    }
     for (auto &tab : queries_)
         updateTarget(*tab);
     for (auto &tab : queries_)
@@ -1917,6 +2078,7 @@ void Window::pump()
                 {
                     if (!event.section.status.empty())
                         tab->log(event.section.status);
+                    if(tab->control_request) continue; // Transaction control preserves the result preview.
                     bool is_plan =
                         event.section.columns.size() == 1 && event.section.columns.front() == "QUERY PLAN";
                     if (is_plan)
@@ -1924,6 +2086,19 @@ void Window::pump()
                             if (!row.empty())
                                 tab->plan.append((row.front().text + '\n').c_str());
                     tab->result->append(event.index, std::move(event.section));
+                }
+                else if(event.kind==Event::SqlError)
+                {
+                    tab->log("SQLSTATE "+event.sqlstate+" | "+tr("Statement")+" "+std::to_string(event.statement+1));
+                    if(event.statement<tab->execution_map.size())
+                    {
+                        const auto [start,prefix]=tab->execution_map[event.statement];
+                        const auto position=start+(event.position>prefix ? event.position-prefix : 0);
+                        tab->error_position=static_cast<int>(std::min(position,tab->execution_snapshot.size()));
+                        tab->error_jump->activate();
+                        const auto line=1+std::count(tab->execution_snapshot.begin(),tab->execution_snapshot.begin()+tab->error_position,'\n');
+                        tab->log(std::string(tr("SQL error at line"))+" "+std::to_string(line));
+                    }
                 }
                 else if (event.kind == Event::ConnectionError)
                 {
@@ -1989,6 +2164,14 @@ void Window::pump()
             }
         }
     auto *tab = current();
+    const bool busy=tab && tab->session && tab->session->busy();
+    if(busy || !tab) execution_menu_->deactivate(); else execution_menu_->activate();
+    execution_menu_->mode(1,tab && tab->sql.selected() ? 0 : FL_MENU_INACTIVE);
+    const bool connected=tab && tab->session && tab->session->connected() && !busy;
+    const bool in_transaction=connected && tab->session->inTransaction();
+    if(connected && !in_transaction) begin_->activate(); else begin_->deactivate();
+    if(in_transaction && !tab->session->failedTransaction()) commit_->activate(); else commit_->deactivate();
+    if(in_transaction) rollback_->activate(); else rollback_->deactivate();
     if (tab && tab->session && tab->session->busy())
     {
         run_->deactivate();

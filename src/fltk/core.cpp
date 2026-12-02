@@ -126,7 +126,7 @@ std::vector<Statement> splitSql(const std::string &sql, std::string &error)
         if (c == ';')
         {
             if (content)
-                result.push_back({sql.substr(start, i - start + 1), title, keyword});
+                result.push_back({sql.substr(start, i - start + 1), title, keyword, start});
             start = ++i;
             content = false;
             title.clear();
@@ -201,8 +201,46 @@ std::vector<Statement> splitSql(const std::string &sql, std::string &error)
         ++i;
     }
     if (content)
-        result.push_back({sql.substr(start), title, keyword});
+        result.push_back({sql.substr(start), title, keyword, start});
     return result;
+}
+// Retain the splitter's exact byte ranges; semicolons in strings/bodies/comments
+// must never select or execute a neighbouring statement.
+SqlRange executionRange(const std::string &sql, std::size_t cursor, SqlRange selection,
+                        QueryAction action, std::string &error)
+{
+    error.clear();
+    selection.first = std::min(selection.first, sql.size());
+    selection.last = std::clamp(selection.last, selection.first, sql.size());
+    if (action == QueryAction::Script)
+        return {0, sql.size()};
+    if (action == QueryAction::Selection ||
+        ((action == QueryAction::Explain || action == QueryAction::ExplainAnalyze) &&
+         selection.first != selection.last))
+    {
+        if (selection.first == selection.last) error = "Select SQL to execute first.";
+        return selection;
+    }
+    const auto statements = splitSql(sql, error);
+    if (!error.empty()) return {};
+    cursor = std::min(cursor, sql.size());
+    for (const auto &statement : statements)
+        if (cursor >= statement.offset && cursor < statement.offset + statement.sql.size())
+            return {statement.offset, statement.offset + statement.sql.size()};
+    if (!statements.empty() && cursor >= statements.back().offset + statements.back().sql.size())
+        return {statements.back().offset, statements.back().offset + statements.back().sql.size()};
+    return {};
+}
+std::size_t sqlBytePosition(const std::string &sql, std::size_t character)
+{
+    // libpq positions count characters; FLTK buffer positions count UTF-8 bytes.
+    std::size_t offset = 0;
+    for (std::size_t count = 1; count < character && offset < sql.size(); ++count)
+    {
+        ++offset;
+        while (offset < sql.size() && (static_cast<unsigned char>(sql[offset]) & 0xc0) == 0x80) ++offset;
+    }
+    return offset;
 }
 std::string quoteIdentifier(const std::string &value)
 {

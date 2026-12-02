@@ -4,6 +4,7 @@
 #include "query_library.h"
 #include "xlsx_writer.h"
 #include "legacy_workspace.h"
+#include "recovery.h"
 #include <chrono>
 #include <cstdlib>
 #include <iostream>
@@ -83,6 +84,21 @@ int main(int argc, char **argv)
                 "SQL splitter/annotation");
         pgjr::splitSql("SELECT 'open", error);
         require(!error.empty(), "Unterminated SQL must fail");
+        const std::string script="-- before\nSELECT ';';\n/* nested /* ; */ */ SELECT $$a;b$$;\nSELECT 3;";
+        const auto parts=pgjr::splitSql(script,error);
+        auto range=pgjr::executionRange(script,script.find("$$a"),{},pgjr::QueryAction::Statement,error);
+        require(error.empty() && script.substr(range.first,range.last-range.first)==parts[1].sql,
+                "Current statement respects quoted semicolons and nested comments");
+        range=pgjr::executionRange(script,script.size(),{0,6},pgjr::QueryAction::Statement,error);
+        require(range.first==parts[2].offset,"Statement scope ignores a selection in another statement");
+        range=pgjr::executionRange(script,0,{},pgjr::QueryAction::Selection,error);
+        require(!error.empty() && range.first==range.last,"Empty selection never executes the script");
+        range=pgjr::executionRange(script,0,{3,9},pgjr::QueryAction::Script,error);
+        require(range.first==0 && range.last==script.size(),"Script scope ignores cursor and selection");
+        range=pgjr::executionRange(script,0,{3,9},pgjr::QueryAction::Explain,error);
+        require(range.first==3 && range.last==9,"Explain uses exactly the selected range");
+        require(pgjr::sqlBytePosition("a\xc3\xa9\xf0\x9f\x8c\xb7z",4)==7,
+                "PostgreSQL character positions map to UTF-8 bytes");
         require(pgjr::quoteIdentifier("a\"b") == "\"a\"\"b\"", "Identifier escaping");
         require(pgjr::csvField("a\"b") == "\"a\"\"b\"", "CSV escaping");
         auto temp =
@@ -91,6 +107,38 @@ int main(int argc, char **argv)
         pgjr::writeFile(temp / "data.json", "first");
         pgjr::writeFile(temp / "data.json", "second");
         require(pgjr::readFile(temp / "data.json") == "second", "Atomic file replacement");
+        const auto recovery_settings=temp/"recovery-workspace.json";
+        pgjr::Json snapshot={{"tabs",pgjr::Json::array({{{"sql","SELECT 'caf\u00e9';"},{"dirty",true}}})}};
+        {
+            pgjr::WorkspaceRecovery recovery(recovery_settings);
+            recovery.submit(snapshot); recovery.flush();
+            snapshot["tabs"][0]["sql"]="SELECT 2;";
+            recovery.submit(snapshot); recovery.flush();
+            auto oversized=snapshot; oversized["tabs"][0]["sql"]=std::string(8*1024*1024+1,'x');
+            recovery.submit(std::move(oversized));
+            bool rejected=false; try { recovery.flush(); } catch(...) { rejected=true; }
+            require(rejected,"Oversized editor text cannot replace the last recoverable checkpoint");
+        }
+        auto recovered=pgjr::WorkspaceRecovery::restore(recovery_settings);
+        require(recovered && (*recovered)["tabs"][0]["sql"]=="SELECT 2;","Latest background SQL snapshot restores");
+        auto recovery_file=recovery_settings; recovery_file+=".recovery";
+        pgjr::writeFile(recovery_file,"{interrupted");
+        recovered=pgjr::WorkspaceRecovery::restore(recovery_settings);
+        require(recovered && (*recovered)["tabs"][0]["sql"]=="SELECT 'caf\u00e9';","Damaged primary falls back to validated previous SQL");
+        pgjr::writeFile(recovery_settings,"{}");
+        require(!pgjr::WorkspaceRecovery::restore(recovery_settings),"Normal settings save supersedes crash snapshots");
+        auto previous=recovery_file; previous+=".previous";
+        pgjr::writeFile(previous,"broken");
+        bool damaged_rejected=false;
+        try { pgjr::WorkspaceRecovery::restore(recovery_settings); } catch(...) { damaged_rejected=true; }
+        require(damaged_rejected && pgjr::readFile(recovery_file)=="{interrupted","Unreadable checkpoints stay intact and are reported");
+        {
+            const auto blocked=temp/"blocked"; pgjr::writeFile(blocked,"not a directory");
+            pgjr::WorkspaceRecovery recovery(blocked/"workspace.json");
+            recovery.submit(snapshot);
+            bool failed=false; try { recovery.flush(); } catch(...) { failed=true; }
+            require(failed && !recovery.error().empty(),"Recovery write failures reach the owner without terminating its worker");
+        }
         pgjr::QueryLibrary library(temp / "queries");
         library.save("Exact numeric", "SELECT 1;", "Maintenance", {120, 300});
         require(library.entries().size() == 1 && library.entries()[0].category == "Maintenance",
@@ -163,6 +211,8 @@ int main(int argc, char **argv)
         std::filesystem::remove(temp / "queries/queries.json");
         std::filesystem::remove(temp / "queries");
         std::filesystem::remove(temp / "data.json");
+        for(const auto &file : {recovery_settings,recovery_file,previous,temp/"blocked"})
+            std::filesystem::remove(file);
         std::filesystem::remove(temp);
         if (auto port = std::getenv("PGADM_TEST_PORT"))
         {
@@ -229,6 +279,18 @@ int main(int argc, char **argv)
             require(original, "Earlier transaction work retained");
             session.execute("ROLLBACK;");
             wait(session);
+            session.execute("BEGIN; SELECT 1/0;");
+            events=wait(session);
+            require(!events.back().success && session.failedTransaction(),"Failed transaction is distinct from an open transaction");
+            session.execute("ROLLBACK;"); wait(session);
+            require(!session.failedTransaction() && !session.inTransaction(),"Rollback recovers failed transaction state");
+            session.execute("SELECT 1;\nSELECT 'caf\u00e9', missing_column;");
+            events=wait(session);
+            bool diagnostic=false;
+            for(const auto &event : events)
+                if(event.kind==pgjr::Event::SqlError)
+                    diagnostic=event.statement==1 && event.sqlstate=="42703" && event.position==std::string("\nSELECT 'caf\u00e9', ").size();
+            require(diagnostic,"Structured server error retains second-statement identity, SQLSTATE and UTF-8 byte position");
             session.execute("SELECT pg_sleep(10);");
             std::this_thread::sleep_for(std::chrono::milliseconds(100));
             session.cancel();

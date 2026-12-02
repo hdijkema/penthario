@@ -9,3 +9,9 @@ openNamed creates a new tab by default, without executing SQL. Copy-to-current
 retains its profile/database/name and source binding, confirms dirty text and rejects
 a busy session. libraryMenu uses the selected clicked entry; libraryAction retains
 the existing rename/category/delete confirmations. No category-row action executes.
+
+QueryAction is explicit across entrypoints. QueryTab retains execution_snapshot,
+source/prefix mapping and a diagnostic cursor, separate from mutable editor text.
+control_request distinguishes transaction responses from ordinary result batches.
+Filter/search and error-jump widgets are owned by native groups. Window owns the
+background WorkspaceRecovery; only immutable value snapshots cross that boundary.

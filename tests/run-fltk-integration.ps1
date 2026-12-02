@@ -36,6 +36,12 @@ try {
     $env:PGADM_TEST_STALL_PORT = [string]$stallListener.LocalEndpoint.Port
     & (Join-Path $BuildDirectory 'penthario-tests.exe')
     if ($LASTEXITCODE -ne 0) { throw 'FLTK integration tests failed' }
+    $uiProbe = Join-Path $BuildDirectory 'penthario-ui-tests.exe'
+    if (Test-Path -LiteralPath $uiProbe) {
+        & $uiProbe --workflow-integration (Join-Path $fixture 'ui-workflow')
+        if ($LASTEXITCODE -ne 0) { throw 'Native SQL workflow tests failed' }
+    }
+
     & (Join-Path $BuildDirectory 'penthario.exe') --settings-file (Join-Path $fixture 'workspace.json') --startup-check
     if ($LASTEXITCODE -ne 0) { throw 'FLTK startup check failed' }
 } finally {

@@ -10,3 +10,8 @@ Existing SQL validation, tool launch/confirmation and session worker policy rema
 unchanged. Retained CSV/XLSX exports keep their cancellation/temporary-file publish
 behavior and do not re-execute queries. Native SQL/server operations are not invoked
 by the new interaction tests; existing core/export tests remain separate evidence.
+# Transaction target state
+
+updateTarget distinguishes failed transactions from ordinary open transactions.
+The failure label explicitly directs the user to Rollback. All state queries read
+worker-published atomics; no GUI-thread libpq calls are introduced.

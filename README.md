@@ -37,17 +37,18 @@ still depends on the machine, server and query being executed.
   procedures and trigger functions have their own groups, with signatures for
   overloads. Inspect object properties and definition SQL.
 - **Work in SQL.** Use syntax highlighting, search/replace, completion, query
-  history and a named query library with categories. Run a selection or a whole
-  script. Independent tabs keep temporary tables and transactions separate.
+  history and a named query library with categories. Explicitly run the current
+  statement, a selection or the whole script. Independent tabs keep temporary tables and transactions separate.
 - **Keep your workspace.** Open tabs, unsaved SQL, database targets, cursor positions
-  and column widths are restored after a normal exit. Give tabs your own names.
+  and column widths are restored after a normal exit; unsaved SQL also has
+  five-second background crash recovery. Give tabs your own names.
   Connecting a server profile reconnects its restored tabs to their databases,
   without executing the saved SQL.
 - **Use the results.** View multiple statement results in one continuous overview,
   optionally label sections, inspect large text/binary cells and copy results to
   the clipboard. Export CSV or XLSX, including execution directly to a file for
   results larger than the bounded preview.
-- **Inspect execution plans.** Run EXPLAIN from the plan tab with selectable options
+- **Inspect execution plans.** Use explicit Explain/Explain Analyze actions, with options on the plan tab
   and TEXT, JSON, XML or YAML output. ANALYZE can collect real execution statistics;
   plan-mode database changes are rolled back afterwards. Existing transactions
   are protected with a savepoint. Sequence values and external effects may persist.
@@ -73,7 +74,8 @@ See the [validation report](docs/VALIDATION.md) for the scope of platform checks
    and PostgreSQL user. Usually use `postgres` as the maintenance database.
 2. Connect the profile, then expand **Databases** in the browser.
 3. Right-click the database you want and open a query tab.
-4. Write SQL and press **F5**. Selected text runs by itself; otherwise the script runs.
+4. Write SQL and press **F5** for the current statement, **Shift+F5** for a selection,
+   or **Ctrl+F5** for the entire script.
 5. Use the results, messages and execution-plan tabs below the editor.
 
 Connecting a maintenance database does not restrict query tabs to that database.
@@ -119,3 +121,11 @@ context menus, saved-query actions, nested tab input and current theme behavior.
 
 See the [functional and usability assessment](docs/PRODUCT-READINESS.md) for the
 current release judgment, comparison with other SQL tools and remaining gates.
+
+SQL execution is explicit: F5 runs the cursor statement, Shift+F5 the selection,
+Ctrl+F5 the script, and F7/Shift+F7 Explain/Explain Analyze. Begin/Commit/Rollback
+apply to the active tab connection. Result search/filter/sort operates on loaded
+rows only; all-loaded exports never rerun SQL, whereas full export confirms a
+whole-script rerun. Unsaved SQL has periodic background recovery without automatic
+query replay. See the [workflow design](docs/DEVELOPMENT.md#explicit-sql-actions-and-background-recovery)
+and [readiness checklist](docs/PRODUCT-READINESS.md).

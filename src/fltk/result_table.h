@@ -21,6 +21,11 @@ class ResultTable : public Fl_Table
     // Host exports retained results; the table never re-executes SQL for export.
     std::function<void(bool excel)> export_results;
     void selectAll();
+    // These operations affect only retained rows, never server SQL or export storage.
+    void filter(std::string);
+    void sort(int column, bool descending);
+    bool findNext(const std::string &);
+    std::vector<Section> visibleSections() const;
     std::string selectionText(); // FLTK's selection query itself is non-const.
     std::string copyText() const;
     std::string columnLabel(int) const;
@@ -30,6 +35,7 @@ class ResultTable : public Fl_Table
   protected:
     int handle(int) override;
     void draw_cell(TableContext, int, int, int, int, int, int) override;
+    void draw() override;
 
   private:
     struct Row
@@ -56,5 +62,8 @@ class ResultTable : public Fl_Table
     fltk_cell::TableCellCheckBoxDrawer check_;
     bool all_ = true;
     std::size_t last_ = 0;
+    std::string filter_, search_;
+    int sort_column_ = -1, search_row_ = -1, search_col_ = -1;
+    bool descending_ = false;
 };
 } // namespace pgjr

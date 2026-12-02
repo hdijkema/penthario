@@ -17,12 +17,15 @@ struct Event
         Connected,
         Batch,
         Message,
+        SqlError,
         Finished,
         ConnectionError
     } kind = Message;
     Section section;
     std::size_t index = 0;
     std::string text, database;
+    std::string sqlstate;
+    std::size_t statement = 0, position = 0; // Byte position within the submitted statement.
     bool success = true, transaction = false, needs_password = false;
     int backend = 0;
     std::uint64_t request = 0;
@@ -52,6 +55,7 @@ class Session
     {
         return transaction_;
     }
+    bool failedTransaction() const { return failed_transaction_; }
     std::vector<Event> poll();
     std::uint64_t request() const
     {
@@ -79,7 +83,7 @@ class Session
     std::deque<Event> events_;
     std::unique_ptr<Work> work_;
     std::atomic_bool stopping_{false}, cancelled_{false}, busy_{false}, connected_{false},
-        transaction_{false};
+        transaction_{false}, failed_transaction_{false};
     std::function<void()> wake_;
     pg_conn *connection_ = nullptr;
     std::atomic_uint64_t latest_{0};
