@@ -13,3 +13,6 @@ or run a Flatpak; native Linux packaging remains a release gate.
 CSS 0.1.5 and dock 0.2.3 immutable source pins match direct CMake builds. The CSS
 source includes canonical themes and its CMake embedding template, so the offline
 build needs no separately downloaded theme resources.
+
+The CSS pin now selects 0.2.0 for native menu-line spacing. Rebuild consumers of
+its enlarged style value; the source-only Flatpak graph does so automatically.

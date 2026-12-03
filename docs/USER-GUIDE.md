@@ -219,3 +219,11 @@ The shared standard themes are maintained in fltk-css, with Penthario-specific
 SQL/result/icon overlays. CSS-aware Name/Category fields retain visible frames in
 all themes, including the opened category list. Table wheels move rows according
 to the system setting; horizontal scrolling and selection stay independent.
+
+## About and library versions
+
+Help > About has an application tab and a Libraries tab with versions, license
+labels and clickable project/license references. Versions describe this build and
+its loaded PostgreSQL client library, independently of the server you connect to.
+The inventory is available offline; following external links opens your browser.
+Full bundled third-party notices are also shipped with the application.

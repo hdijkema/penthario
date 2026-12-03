@@ -11,7 +11,7 @@ For the public APIs and C++ usage examples of the four widget libraries, see
 | Component | Selected release | Purpose |
 | --- | --- | --- |
 | [FLTK](https://www.fltk.org/) | 1.4.5 (`release-1.4.5`) | Native widgets, drawing, SVG |
-| [fltk-css](https://github.com/hdijkema/fltk-css) | 0.1.5 (`335eb96c3eca7b8c97d5c7343d5140738b7ca82b`) | Styles and native widget property mapping |
+| [fltk-css](https://github.com/hdijkema/fltk-css) | 0.2.0 (`3073760181b66a4e4b07cbe4d9b8d7708f2f200d`) | Styles and native widget property mapping |
 | [fltk-cell](https://github.com/hdijkema/fltk-cell) | 0.1.0 (`v0.1.0`) | Typed cell drawers/editors |
 | [fltk-dock](https://github.com/hdijkema/fltk-dock) | 0.2.3 (`9461f2a0c3cbbb444e9bdc346eb252e5dc21c0c5`) | Dockable tool windows and rectangular tabs |
 | [fltk-toolbar](https://github.com/hdijkema/fltk-toolbar) | 0.1.1 (`v0.1.1`) | Toolbar layout and SVG buttons |
@@ -34,8 +34,8 @@ changes; builds do not silently choose whatever happens to be newest that day.
 
 ## Current native widget correction pins
 
-Direct CMake and offline Flatpak builds both select CSS 0.1.5 at
-`335eb96c3eca7b8c97d5c7343d5140738b7ca82b` and dock 0.2.3 at
+Direct CMake and offline Flatpak builds both select CSS 0.2.0 at
+`3073760181b66a4e4b07cbe4d9b8d7708f2f200d` and dock 0.2.3 at
 `9461f2a0c3cbbb444e9bdc346eb252e5dc21c0c5`. The manifest regression checks their
 agreement. Installed packages must meet these minima. Native source and independent
 installed-consumer tests passed on Windows; local checkout overrides remain available.

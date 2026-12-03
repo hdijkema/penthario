@@ -50,3 +50,9 @@ through an actual SqlEditor, verifies preserved text/cursor/selection, and check
 the English/Dutch Edit entries. Existing native context shortcuts still dispatch
 their original host actions after adding the copy item. The fixture never writes
 the system clipboard; publication uses the existing native Fl::copy mechanism.
+
+The About fixture now exercises the native two-tab dialog in light and dark.
+It checks the existing homepage, actual generated dependency/version pairs and
+both hyperlinks per library, plus loaded-libpq/JSON entries and themed surfaces.
+Rendered library-tab captures are retained; links are inspected without opening
+a browser. All state belongs to the synthetic test workspace.

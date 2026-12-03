@@ -83,3 +83,8 @@ with stronger field boundaries for this renderer. Office adapts neutral/light an
 brand colors from [Fluent](https://fluent2.microsoft.design/color-tokens).
 These adaptations share widget roles across applications, not whole Word/VS Code
 interfaces. Document canvas and application accents belong in local overlays.
+
+The shared standard themes now set `menu-line-spacing: 10px`, activated through
+apply_palette. User CSS can override the global menu rule with 0..32px; four is
+the native default. This is process-wide extra row spacing, not horizontal padding.
+Native left/right title/check/shortcut/submenu geometry is preserved.

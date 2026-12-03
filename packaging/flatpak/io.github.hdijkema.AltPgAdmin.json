@@ -115,7 +115,7 @@
         {
           "type": "git",
           "url": "https://github.com/hdijkema/fltk-css.git",
-          "commit": "335eb96c3eca7b8c97d5c7343d5140738b7ca82b",
+          "commit": "3073760181b66a4e4b07cbe4d9b8d7708f2f200d",
           "dest": "vendor/fltk-css"
         },
         {

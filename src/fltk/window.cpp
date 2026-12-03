@@ -5,7 +5,6 @@
 #include <FL/Fl.H>
 #include <FL/Fl_Native_File_Chooser.H>
 #include <FL/Fl_Help_View.H>
-#include <FL/Fl_SVG_Image.H>
 #include <FL/fl_ask.H>
 #include <FL/fl_draw.H>
 #include <algorithm>
@@ -1824,40 +1823,6 @@ void Window::explainOptions()
 {
     if (auto *tab = current())
         tab->output->value(tab->plan_panel);
-}
-void Window::about()
-{
-    Fl_SVG_Image svg(nullptr, appSvg);
-    std::unique_ptr<Fl_Image> icon(svg.copy(112, 112));
-    Fl_Double_Window dialog(620, 270, "About Penthario");
-    Fl_Box image(24, 40, 112, 112);
-    image.image(icon.get());
-    Fl_Box text(160, 24, 435, 135);
-    text.align(FL_ALIGN_LEFT | FL_ALIGN_INSIDE | FL_ALIGN_WRAP);
-    text.copy_label((std::string("Penthario ") + PGADM_APP_VERSION +
-                     "\nThe Master of Transactions\n\nNative PostgreSQL administration\nFLTK, fltk-css, fltk-cell, libpq and "
-                     "libxlsxwriter")
-                        .c_str());
-    Fl_Help_View homepage(160, 166, 435, 42);
-    homepage.box(FL_FLAT_BOX);
-    Fl_Button close(490, 225, 105, 30, "Close");
-    close.callback([](Fl_Widget *, void *p) { static_cast<Fl_Window *>(p)->hide(); }, &dialog);
-    dialog.end();
-    dialog.set_modal();
-    localize(dialog);
-    theme_.apply(dialog);
-    homepage.color(dialog.color());
-    homepage.textfont(text.labelfont());
-    homepage.textsize(text.labelsize());
-    homepage.textcolor(text.labelcolor());
-    // FLTK handles link hit-testing, the hand cursor and opening HTTPS in the browser.
-    homepage.value("<a href=\"https://hdijkema.github.io/penthario/\">"
-                   "https://hdijkema.github.io/penthario/</a>");
-    DialogPlacement placement(dialog, dialogs_, "about", *this);
-    dialog.show();
-    while (dialog.shown())
-        Fl::wait();
-    image.image(nullptr);
 }
 void Window::detail(const Cell &cell)
 {

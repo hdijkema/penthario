@@ -1,5 +1,6 @@
 #include "window.h"
 #include "widgets.h"
+#include "libraries.h"
 #include <fltk_cell_editor.h>
 #include <FL/Fl.H>
 #include <FL/Fl_Image_Surface.H>
@@ -792,27 +793,48 @@ int main(int argc, char **argv)
         {
             std::filesystem::path screenshot;
             bool valid = false;
-        } about_check{directory / "fltk-about.png"};
-        Fl::add_timeout(
-            0.05,
-            [](void *data)
+        };
+        for (const char *theme : {"light", "dark"})
+        {
+            window.useTheme(theme);
+            AboutCheck about_check{directory / (std::string("fltk-about-") + theme + ".png")};
+            Fl::add_timeout(0.05, [](void *data)
             {
                 auto &check = *static_cast<AboutCheck *>(data);
                 if (auto *dialog = Fl::modal())
                 {
+                    Fl_Tabs *tabs = nullptr;
                     for (int i = 0; i < dialog->children(); ++i)
-                        if (auto *link = dynamic_cast<Fl_Help_View *>(dialog->child(i)))
+                        if (auto *candidate = dynamic_cast<Fl_Tabs *>(dialog->child(i))) tabs = candidate;
+                    require(tabs && tabs->children() == 2, "About uses native application/library tabs");
+                    auto *general = tabs->child(0)->as_group();
+                    auto *libraries = tabs->child(1)->as_group();
+                    require(general && libraries, "Both About tab pages are real groups");
+                    for (int i = 0; i < general->children(); ++i)
+                        if (auto *link = dynamic_cast<Fl_Help_View *>(general->child(i)))
                             check.valid = link->value() &&
-                                std::string(link->value()).find(
-                                    "href=\"https://hdijkema.github.io/penthario/\"") != std::string::npos &&
+                                std::string(link->value()).find("href=\"https://hdijkema.github.io/penthario/\"") != std::string::npos &&
                                 !link->scrollbar()->visible() && !link->hscrollbar()->visible();
+                    tabs->value(libraries);
+                    for (int i = 0; i < libraries->children(); ++i)
+                        if (auto *view = dynamic_cast<Fl_Help_View *>(libraries->child(i)))
+                        {
+                            const std::string value = view->value() ? view->value() : "";
+                            for (const auto &item : pgjr::builtLibraries)
+                                require(value.find(std::string(item.name)+"</td><td>"+item.version)!=std::string::npos &&
+                                            value.find(item.license_url)!=std::string::npos && value.find(item.homepage)!=std::string::npos,
+                                        "About shows actual build versions and both library links");
+                            require(value.find("PostgreSQL libpq")!=std::string::npos && value.find("nlohmann/json")!=std::string::npos,
+                                    "About includes loaded libpq and JSON dependencies");
+                            require(Fl::get_color(view->color())==Fl::get_color(dialog->color()), "Library view follows the active dialog theme");
+                        }
                     snapshot(*dialog, check.screenshot);
                     dialog->hide();
                 }
-            },
-            &about_check);
-        window.about();
-        require(about_check.valid, "About contains the homepage hyperlink without scrollbars");
+            }, &about_check);
+            window.about();
+            require(about_check.valid, "About contains the homepage hyperlink without scrollbars");
+        }
         browser->select_only(browser->find_item(profile.name.c_str()), 0);
         window.newQuery({}, {}, {}, "Selected database");
         auto *selected_tab = findTab(window, "Selected database");

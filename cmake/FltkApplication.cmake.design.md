@@ -24,3 +24,8 @@ This increment requires CSS 0.1.5 standard themes/compound fields and dock 0.2.3
 single-click gesture routing. Direct source and offline Flatpak pins must match.
 App themes.h now embeds only Penthario overlays; base theme embedding belongs to
 the CSS library. No extra GUI framework or preference database is introduced.
+
+CSS 0.2.0 supplies shared ten-pixel native menu spacing; direct and Flatpak pins
+match. AboutLibraries.cmake generates actual target/package version metadata.
+about.cpp is part of both application and native UI tests. keychain version has
+one pinned variable shared by fetch and the inventory. No new dependency.

@@ -63,3 +63,6 @@ The theme menu includes Office and retains per-workspace selection. Generic base
 CSS lives in fltk-css; this app composes SQL/result/icon overlays. Native app tests
 alternate document/output tab clicks after editor/table/checkbox input and verify
 system-row wheel movement without changing settings or accessing user data.
+
+Window::about now lives in about.cpp, isolating the tabbed identity/dependency
+dialog and its generated build metadata from query orchestration.

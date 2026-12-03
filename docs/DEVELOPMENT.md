@@ -325,3 +325,16 @@ Only successful conversion publishes to native clipboard 1; errors are shown in
 a translated alert. No session, saved query, buffer, caret or undo state changes.
 Core tests prove exact LF-join reconstruction; native tests prove editor scope and
 translated menu discovery without changing the OS clipboard.
+
+## About inventory and release version
+
+Penthario 0.4.7 uses fltk-css 0.2.0 shared menu metrics: apply_palette activates
+the global ten-pixel extra row space without changing font size or hit testing.
+Horizontal menu geometry remains native. The CSS public style value has grown,
+so rebuild dependent source targets with its matching headers/library.
+
+Window::about is implemented in about.cpp. AboutLibraries.cmake resolves actual
+configured target/package versions into libraries.h; runtime libpq and compiled
+JSON/FLTK versions supplement it. Native Help views show translated table headings
+and homepage/license links under a second tab. No query or network request is
+needed to view it. Full third-party notices remain part of the existing packaging.

@@ -1006,5 +1006,41 @@
   "Office": {
     "nl": "Office",
     "de": "Office"
+  },
+  "Libraries": {
+    "nl": "Bibliotheken",
+    "de": "Bibliotheken"
+  },
+  "Library": {
+    "nl": "Bibliotheek",
+    "de": "Bibliothek"
+  },
+  "Version": {
+    "nl": "Versie",
+    "de": "Version"
+  },
+  "License": {
+    "nl": "Licentie",
+    "de": "Lizenz"
+  },
+  "Links": {
+    "nl": "Verwijzingen",
+    "de": "Links"
+  },
+  "Homepage": {
+    "nl": "Projectpagina",
+    "de": "Projektseite"
+  },
+  "SVG assets": {
+    "nl": "SVG-bestanden",
+    "de": "SVG-Dateien"
+  },
+  "Versions describe this build and the loaded libpq client, not the connected server.": {
+    "nl": "Versies horen bij deze build en de geladen libpq-client, niet bij de verbonden server.",
+    "de": "Die Versionen betreffen diesen Build und den geladenen libpq-Client, nicht den verbundenen Server."
+  },
+  "Bundled license notices also cover image codecs and third-party dependencies of the PostgreSQL client tools.": {
+    "nl": "De meegeleverde licentieteksten omvatten ook afbeeldingscodecs en afhankelijkheden van de PostgreSQL-clientprogramma's.",
+    "de": "Die mitgelieferten Lizenztexte umfassen auch Bild-Codecs und Abhängigkeiten der PostgreSQL-Clientprogramme."
   }
 }

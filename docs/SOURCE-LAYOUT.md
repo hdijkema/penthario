@@ -10,6 +10,7 @@ The current application is in `src/fltk/`:
 | Files | Responsibility |
 | --- | --- |
 | main, window | Startup, native UI, tabs, workspace orchestration |
+| about, libraries.h.in | Tabbed About, dependency versions and license/project links |
 | window_state | Screen-aware window and dialog geometry; monitor layout keys |
 | core | STL values, SQL splitting, files, profile JSON and vault bridge |
 | session | Worker-owned libpq sessions, cancellation, previews and full export |

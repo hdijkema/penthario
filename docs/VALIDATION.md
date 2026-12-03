@@ -253,3 +253,25 @@ qualification claim. No new dependency or storage format is introduced.
 
 The new test executable is build/interaction/javascript-copy/penthario.exe. Earlier
 user processes and real settings/databases remain untouched.
+
+## 3 December 2026: menu metrics and 0.4.7 About inventory
+
+Windows/MSVC Release builds and five application CTests pass. Shared fltk-css
+0.2.0 source suites pass 3/3 and its independent installed SDK consumer passes
+1/1. Standard themes activate ten pixels of extra native menu row space; native
+popup cancellation and existing application context actions remain qualified.
+Horizontal FLTK menu geometry is unchanged. The two portable Flatpak manifest
+checks pass with matching direct/offline CSS pins.
+
+The native About fixture verifies two real tabs, actual target/package version
+pairs and project/license URLs. Light/dark library captures were visually inspected.
+A separate read-only HTTP HEAD check returned 200 for all eleven license URLs.
+The inventory needs no network to display; tests do not follow links in a browser.
+Unknown installed versions are marked, and runtime libpq is separate from server
+versions. Existing packaged notices cover bundled/transitive dependencies too.
+
+The final Windows executable reports FileVersion and ProductVersion 0.4.7, matching
+CMake/About. Local binaries are under build/interaction/release-0.4.7. User apps,
+settings and databases were untouched. No fresh clean-machine installer or other
+platform runtime qualification is claimed. Release notes are in RELEASE-0.4.7.md;
+no GitHub release or tag has been created by this change.

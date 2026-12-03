@@ -1,0 +1,18 @@
+#pragma once
+namespace pgjr
+{
+// Immutable build metadata; no runtime source-tree or network dependency.
+struct LibraryInfo
+{
+    const char *name, *version, *license, *homepage, *license_url;
+};
+inline constexpr LibraryInfo builtLibraries[] = {
+    {"fltk-css", "@PGADM_CSS_VERSION@", "LGPL-2.1", "https://github.com/hdijkema/fltk-css", "https://github.com/hdijkema/fltk-css/blob/main/LICENSE"},
+    {"fltk-cell", "@PGADM_CELL_VERSION@", "LGPL-2.1", "https://github.com/hdijkema/fltk-cell", "https://github.com/hdijkema/fltk-cell/blob/main/LICENSE"},
+    {"fltk-dock", "@PGADM_DOCK_VERSION@", "LGPL-2.1", "https://github.com/hdijkema/fltk-dock", "https://github.com/hdijkema/fltk-dock/blob/main/LICENSE"},
+    {"fltk-toolbar", "@PGADM_TOOLBAR_VERSION@", "LGPL-2.1", "https://github.com/hdijkema/fltk-toolbar", "https://github.com/hdijkema/fltk-toolbar/blob/main/LICENSE"},
+    {"keychain", "@PGADM_KEYCHAIN_VERSION@", "MIT", "https://github.com/hrantzsch/keychain", "https://github.com/hrantzsch/keychain/blob/v@PGADM_KEYCHAIN_VERSION@/LICENSE"},
+    {"libxlsxwriter", "@PGADM_XLSX_VERSION@", "BSD-2-Clause", "https://libxlsxwriter.github.io/", "https://libxlsxwriter.github.io/license.html"},
+    {"zlib (XLSX)", "@PGADM_ZLIB_VERSION@", "Zlib", "https://zlib.net/", "https://zlib.net/zlib_license.html"}
+};
+}

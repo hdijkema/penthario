@@ -23,3 +23,7 @@ user data and remain untranslated.
 Copy as JavaScript array and its conversion-error alert have Dutch/German
 translations. The same command caption is used by Edit and the SQL context menu;
 generated JavaScript and SQL contents are never localized.
+
+Library inventory headings, project/license links and version/notice explanations
+have Dutch and German translations. Version numbers and proper library names
+remain unchanged.
