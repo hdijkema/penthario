@@ -8,7 +8,7 @@ description: "How penthario builds Windows, Linux and macOS packages with GitHub
 The main `.github/workflows/build.yml` builds the native FLTK application in
 Release mode. Windows uses MSVC, Debian uses GCC, and macOS uses Apple Clang.
 Native build dependencies and the first source-release order are in
-[DEPENDENCIES.md](DEPENDENCIES.md). Clean application builds use the published, qualified CSS 0.3.0/dock 0.2.3 source commits and the matching licensed cell/toolbar source commits.
+[DEPENDENCIES.md](DEPENDENCIES.md). Clean application builds use the published, qualified CSS 0.3.2/dock 0.3.0 source commits and the matching licensed cell/toolbar source commits.
 Direct and offline Flatpak source pins agree; see the dependency guide.
 A local source override can
 hide a missing remote tag; it does not establish that a hosted build can fetch it.
@@ -23,7 +23,7 @@ hide a missing remote tag; it does not establish that a hosted build can fetch i
 - Flatpak x86_64: Freedesktop 26.08 SDK/runtime, offline source dependencies,
   X11 FLTK and Secret Service, packaged PostgreSQL 18 tools. Direct flatpak-builder
   commands create and smoke-test the bundle.
-- macOS Apple Silicon: Homebrew libpq@18 and dylibbundler, native arm64 Release,
+- macOS Apple Silicon: Homebrew libpq and dylibbundler, native arm64 Release,
   tests, dependency audit, signing and a mounted-DMG startup check. Versioned
   releases require the Apple signing/notarization secrets documented in
   [macOS packaging](MACOS-PACKAGING.md); development builds use ad-hoc signing.
@@ -52,14 +52,24 @@ its explicit source directory: its CMake phase runs without network access.
 
 ## Publishing
 
-Push a numeric tag such as `v0.3.5` (or `0.3.5`), or manually run Release build
-with a numeric version. A manual branch run creates a v-prefixed tag; a tag run
-must request the same version. Blank version on a branch builds artifacts only.
-Prerelease suffixes and leading zeroes are rejected. The tagged commit must
-contain the current workflows; rerunning an old tag does not pick up later fixes.
+Publish a GitHub Release with a numeric tag such as `0.4.9` (or `v0.4.9`).
+The `release: published` event starts the coordinated Windows/Linux/macOS build;
+it also covers publishing a prerelease. Ordinary pushes, pull requests, tag
+pushes, draft creation and release edits do not automatically start these jobs.
+GitHub does not provide an Actions trigger for saving a draft release.
+
+Manual Release build runs remain available for explicit retries or build-only
+checks. A manual branch run with a numeric version can create a v-prefixed release;
+a selected-tag run must request the same version. Blank version builds artifacts
+only. Prerelease suffixes and leading zeroes are rejected.
+
+The tagged commit must contain the current workflows. Tag `0.4.8` already existed
+before this correction: rerunning it continues to use the earlier workflow and
+Homebrew formula. Future releases must tag a commit containing these fixes. This
+change does not move existing tags or edit published release state.
 
 `PGADM_RELEASE_VERSION` sets the executable/About and package versions. All
-platform jobs must succeed before the publication job runs with contents:write.
+platform jobs must succeed before the package-attachment job runs with contents:write.
 It checks the expected eight nonempty files from that workflow and the tag's
 commit, creates a missing GitHub Release, or uploads only missing assets to an
 existing release. Existing notes and assets are preserved.

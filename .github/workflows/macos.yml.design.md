@@ -11,3 +11,7 @@ Tests verify the workflow binding, actual shell argument forwarding with spaces,
 CLI/environment routing and failed-submit propagation. Actual Developer ID, Apple
 service and Gatekeeper behavior require a real macOS CI run; actionlint is a
 syntax/interface check only. No signing keys are accessed by local tests.
+
+Install the available Homebrew libpq formula and log pg_config/pg_dump versions.
+Build prefix discovery and notice collection use the same formula name. This
+removes the unavailable libpq@18 dependency before compilation/signing begins.

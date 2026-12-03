@@ -53,7 +53,9 @@ jobs:
         run: python3 tests/test-macos-packaging.py
       - name: Install build and deployment tools
         run: |
-          brew install ninja libpq@18 dylibbundler
+          brew install ninja libpq dylibbundler
+          "$(brew --prefix libpq)/bin/pg_config" --version
+          "$(brew --prefix libpq)/bin/pg_dump" --version
       - name: Import Developer ID identity and configure notarization
         if: inputs.version != ''
         env:

@@ -6,7 +6,7 @@ description: "Install and package the Apple Silicon macOS DMG for penthario, inc
 # macOS packaging
 
 The native workflow builds an Apple Silicon arm64 application for macOS 15 or
-newer. Intel/universal builds are not configured. Homebrew supplies libpq@18,
+newer. Intel/universal builds are not configured. Homebrew supplies the `libpq` formula,
 Ninja and dylibbundler.
 
 `tools/build-macos.sh` builds Release, runs native tests and invokes
@@ -64,3 +64,12 @@ Bash wrapper with synthetic tools, spaced argument paths, CLI/environment routin
 workflow export binding and failed-submit behavior. Bash syntax and actionlint pass.
 These checks do not run Apple signing/notarization. A clean signed macOS CI run
 and real Gatekeeper installation remain required before qualifying this release.
+
+## Homebrew formula resolution
+
+Installation, `brew --prefix` during CMake configuration and dependency-notice
+collection all use `libpq`. There is no assumption that a versioned `libpq@18`
+formula exists. The workflow logs pg_config/pg_dump versions before signing;
+About reports the actually loaded client. The Homebrew package and its transitive
+libraries are resolved at build time, rather than pinned to the Windows client
+version. The installed package must provide all five bundled PostgreSQL tools.

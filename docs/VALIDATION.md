@@ -402,3 +402,26 @@ CMake's release base, executable PE FileVersion/ProductVersion and --version all
 report 0.4.8. Build: build/interaction/release-0.4.8/penthario.exe. Release notes
 are in RELEASE-NOTES.md and docs/RELEASE-0.4.8.md, including the unreleased 0.4.7
 work since published 0.4.6. This change publishes no tag or GitHub release.
+
+## 3 December 2026: release-publication triggers and Homebrew formula
+
+Automatic workflow listeners change from push/PR to release: published, following
+the owner's choice. workflow_dispatch stays available for explicit retries. The
+resolver tests published/action/ref eligibility, numeric versions, tag spelling
+and non-release rejection; tests pass. Three portable asset/manifest contracts
+also pass, including source trigger routing and absence of duplicate listeners.
+Existing release assets/notes are still preserved by the unchanged uploader.
+
+The supplied macOS 0.4.8 log fails before compilation: Homebrew cannot resolve
+libpq@18 after the 14 prior packaging tests pass. Installation, SDK prefix lookup
+and package-license collection now all use Homebrew libpq. A new synthetic
+Homebrew/license-copy test plus strict formula checking in the executed Bash
+wrapper pass on Windows: 15/15 macOS packaging tests, no skips. Bash syntax check
+passes. This qualifies the regression locally, not an actual new Apple build,
+Developer ID import, notarization or Gatekeeper execution.
+
+Remote tag 0.4.8 already points to 073684a. It was not moved, and no existing
+release/workflow run was edited or triggered. Re-running that tag uses its old
+workflow; a future release must include these fixes. No application source or
+version changes are part of this CI correction. Full POSIX release-publisher
+scenarios and hosted platform builds were not executed locally for this change.

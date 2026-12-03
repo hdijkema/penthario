@@ -5,3 +5,10 @@ The macOS reusable job receives named Apple signing secrets through workflow_cal
 No secret values are committed or printed. Ordinary builds have an empty version;
 versioned release publication waits for all required platform jobs. This file
 passes credentials, while macos.yml owns the temporary keychain and cleanup.
+
+Automatic orchestration now subscribes only to release: published. Push/PR/tag
+events are absent. workflow_dispatch remains an explicit retry/build-only path.
+The resolver receives github.event.action and only qualifies published releases
+with a numeric tag; final package attachment waits for all platform jobs. GitHub
+draft creation/edits do not trigger Actions. A previously tagged workflow is not
+changed by updating main; no tag/ref rewriting is part of this workflow.

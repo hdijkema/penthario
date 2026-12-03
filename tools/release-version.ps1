@@ -1,15 +1,17 @@
-# Resolve a release for an explicit X.Y.Z/vX.Y.Z tag push or manual version input.
+# Resolve a release for a published X.Y.Z/vX.Y.Z release or manual version input.
 # Return build metadata without writing tags, contacting GitHub or publishing files.
 param(
     [string]$EventName = '',
     [string]$RefType = '',
     [string]$RefName = '',
-    [string]$RequestedVersion = ''
+    [string]$RequestedVersion = '',
+    [string]$ReleaseAction = ''
 )
 $ErrorActionPreference = 'Stop'
 $version = ''
 $tag = ''
-if ($EventName -eq 'push' -and $RefType -eq 'tag') {
+if ($EventName -eq 'release' -and $ReleaseAction -eq 'published') {
+    if ($RefType -ne 'tag') { throw 'A published release must reference a tag.' }
     $tag = $RefName
     $version = $tag
     if ($version.StartsWith('v')) { $version = $version.Substring(1) }

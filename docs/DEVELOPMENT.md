@@ -405,3 +405,9 @@ The next release base is 0.4.8; 0.4.7 was an unreleased work increment. CMake is
 single version source for executable resources, About and default packaging;
 release workflows may override it with a validated matching release version.
 See [release notes](RELEASE-0.4.8.md).
+
+Release CI now starts automatically only for release: published; draft creation,
+ordinary/tag pushes and PRs do not trigger coordinated builds. Manual retries
+remain available. The resolver validates the release action/tag before exposing
+release metadata. macOS install, SDK prefix and license lookup all use Homebrew
+libpq. See [CI](CI.md) for existing-tag behavior and retry/release instructions.

@@ -66,6 +66,18 @@ def move_license_notices(app: Path) -> None:
             shutil.move(notice, resources / notice.name)
 
 
+def copy_homebrew_notices(licenses: Path) -> None:
+    """Copy installed libpq/dependency notices; Homebrew failures stop packaging."""
+    formulae = ['libpq'] + subprocess.check_output(['brew', 'deps', '--formula', 'libpq'], text=True).splitlines()
+    for formula in formulae:
+        prefix = Path(subprocess.check_output(['brew', '--prefix', formula], text=True).strip())
+        for source in prefix.iterdir():
+            if source.is_file() and re.match(r'(?i)(license|copying|copyright|notice)', source.name):
+                destination = licenses / formula
+                destination.mkdir(exist_ok=True)
+                shutil.copy2(source, destination / source.name)
+
+
 def package(build: Path, pg: Path, requested_version: str, identity: str, notary_profile: str,
             notary_keychain: Path | None = None) -> None:
     """Bundle the native app and client tools, sign and verify an arm64 DMG."""
@@ -111,14 +123,7 @@ def package(build: Path, pg: Path, requested_version: str, identity: str, notary
     shutil.copytree(build / 'notices', licenses, dirs_exist_ok=True)
     for name in ['LICENSE', 'README.md']:
         shutil.copy2(project / name, licenses / name)
-    formulae = ['libpq@18'] + subprocess.check_output(['brew', 'deps', '--formula', 'libpq@18'], text=True).splitlines()
-    for formula in formulae:
-        prefix = Path(subprocess.check_output(['brew', '--prefix', formula], text=True).strip())
-        for source in prefix.iterdir():
-            if source.is_file() and re.match(r'(?i)(license|copying|copyright|notice)', source.name):
-                destination = licenses / formula
-                destination.mkdir(exist_ok=True)
-                shutil.copy2(source, destination / source.name)
+    copy_homebrew_notices(licenses)
     # Fail on development-machine paths left by deployment; system libraries stay external.
     linked_binaries = []
     audit = []

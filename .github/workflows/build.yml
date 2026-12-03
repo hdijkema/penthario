@@ -1,8 +1,8 @@
 name: Release build
 
 on:
-  push:
-  pull_request:
+  release:
+    types: [published]
   workflow_dispatch:
     inputs:
       version:
@@ -35,8 +35,9 @@ jobs:
         shell: pwsh
         env:
           REQUESTED_VERSION: ${{ inputs.version }}
+          RELEASE_ACTION: ${{ github.event.action }}
         run: |
-          $release = ./tools/release-version.ps1 -EventName $env:GITHUB_EVENT_NAME -RefType $env:GITHUB_REF_TYPE -RefName $env:GITHUB_REF_NAME -RequestedVersion $env:REQUESTED_VERSION
+          $release = ./tools/release-version.ps1 -EventName $env:GITHUB_EVENT_NAME -RefType $env:GITHUB_REF_TYPE -RefName $env:GITHUB_REF_NAME -RequestedVersion $env:REQUESTED_VERSION -ReleaseAction $env:RELEASE_ACTION
           "version=$($release.Version)" >> $env:GITHUB_OUTPUT
           "tag=$($release.Tag)" >> $env:GITHUB_OUTPUT
           "archive=$($release.Archive)" >> $env:GITHUB_OUTPUT
@@ -125,9 +126,9 @@ jobs:
       APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
 
   release:
-    name: Publish versioned release
+    name: Attach versioned release packages
     needs: [version, windows, linux, macos]
-    if: needs.version.outputs.publish == 'true' && (github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref_type == 'tag'))
+    if: needs.version.outputs.publish == 'true' && (github.event_name == 'workflow_dispatch' || (github.event_name == 'release' && github.event.action == 'published'))
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -141,7 +142,7 @@ jobs:
           pattern: penthario-*
           merge-multiple: true
           path: release
-      - name: Publish release with all platform packages
+      - name: Attach all platform packages to the release
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}

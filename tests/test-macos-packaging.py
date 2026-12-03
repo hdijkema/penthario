@@ -16,9 +16,34 @@ move_license_notices = packaging['move_license_notices']
 sign_code = packaging['sign_code']
 notarize_image = packaging['notarize_image']
 main = packaging['main']
+copy_homebrew_notices = packaging['copy_homebrew_notices']
 
 
 class MacPackagingTest(unittest.TestCase):
+    def test_homebrew_formula_is_shared_by_install_build_and_notices(self):
+        workflow = (ROOT / '.github/workflows/macos.yml').read_text(encoding='utf-8')
+        self.assertIn('brew install ninja libpq dylibbundler', workflow)
+        self.assertIn('"$(brew --prefix libpq)/bin/pg_config" --version', workflow)
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            licenses = root / 'notices'; licenses.mkdir()
+            prefixes = {}
+            for name in ('libpq', 'openssl@4'):
+                prefix = root / name; prefix.mkdir()
+                (prefix / 'COPYING').write_text(name + ' license', encoding='utf-8')
+                (prefix / 'README.md').write_text('not a license', encoding='utf-8')
+                prefixes[name] = prefix
+            def brew(arguments, **options):
+                if arguments == ['brew', 'deps', '--formula', 'libpq']:
+                    return 'openssl@4\n'
+                self.assertEqual(arguments[:2], ['brew', '--prefix'])
+                return str(prefixes[arguments[2]]) + '\n'
+            with patch('subprocess.check_output', side_effect=brew):
+                copy_homebrew_notices(licenses)
+            for name in prefixes:
+                self.assertEqual((licenses / name / 'COPYING').read_text(), name + ' license')
+                self.assertFalse((licenses / name / 'README.md').exists())
+
     def test_custom_keychain_is_used_for_submission(self):
         keychain = Path('temporary signing.keychain-db')
         mocked_run = Mock()
@@ -73,7 +98,7 @@ class MacPackagingTest(unittest.TestCase):
             binaries.mkdir()
             scripts = {
                 'uname': '#!/bin/sh\nif [ "$1" = "-s" ]; then echo Darwin; else echo arm64; fi\n',
-                'brew': '#!/bin/sh\necho /synthetic-postgresql\n',
+                'brew': '#!/bin/sh\n[ "$1" = "--prefix" ] && [ "$2" = "libpq" ] || exit 19\necho /synthetic-postgresql\n',
                 'cmake': '#!/bin/sh\nexit 0\n',
                 'ctest': '#!/bin/sh\nexit 0\n',
                 'python3': '#!/bin/sh\nprintf "%s\\0" "$@" > "$SIGNING_CHAIN_LOG"\n',

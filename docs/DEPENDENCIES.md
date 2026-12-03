@@ -19,7 +19,7 @@ For the public APIs and C++ usage examples of the four widget libraries, see
 | [hrantzsch/keychain](https://github.com/hrantzsch/keychain) | 1.3.1 | Windows Credential Manager, macOS Keychain, Linux Secret Service |
 | [libxlsxwriter](https://github.com/jmcnamara/libxlsxwriter) | 1.2.4 | XLSX output |
 | [zlib](https://github.com/madler/zlib) | 1.3.2 | XLSX compression |
-| [PostgreSQL](https://www.postgresql.org/) | libpq >=15; packaged tools 18.6 | Protocol and administration tools |
+| [PostgreSQL](https://www.postgresql.org/) | libpq >=15; Windows/Flatpak tools 18.6; macOS Homebrew libpq | Protocol and administration tools |
 | [libsecret](https://gitlab.gnome.org/GNOME/libsecret) | 0.21.7 (Flatpak) | Linux Secret Service integration |
 | [Inno Setup](https://github.com/jrsoftware/issrc) | 7.1.1 | Windows installer compiler |
 

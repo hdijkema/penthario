@@ -15,3 +15,8 @@ The helper and routing tests simulate signing/service subprocesses. Existing rea
 dependency/notice checks and actual shell-wrapper forwarding also run on Windows.
 No local test establishes Apple acceptance, Gatekeeper or mounted DMG behavior.
 Python 3.10 or later is required; the macOS CI job configures Python 3.12.
+
+copy_homebrew_notices queries dependencies and prefixes of the installed libpq
+formula and copies recognized root license/copyright notices into its existing
+destination. Failed Homebrew lookup stops packaging. Temporary fixture formula
+prefixes qualify the copy independently of Mach-O/signing tools.

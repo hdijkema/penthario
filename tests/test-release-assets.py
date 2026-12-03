@@ -139,6 +139,20 @@ class ReleaseAssetsTest(unittest.TestCase):
         self.assertNotEqual(self.publish().returncode, 0)
         self.assertFalse(self.log.exists())
 
+    def test_automatic_workflow_requires_release_publication(self):
+        workflow = (ROOT / ".github/workflows/build.yml").read_text(encoding="utf-8")
+        triggers = workflow.split("permissions:", 1)[0]
+        self.assertIn("  release:\n    types: [published]", triggers)
+        self.assertIn("  workflow_dispatch:", triggers)
+        self.assertNotRegex(triggers, r"(?m)^  (push|pull_request|schedule|repository_dispatch):")
+        self.assertIn("RELEASE_ACTION: ${{ github.event.action }}", workflow)
+        self.assertIn("-ReleaseAction $env:RELEASE_ACTION", workflow)
+        self.assertIn("github.event_name == 'release' && github.event.action == 'published'", workflow)
+        for name in ("linux.yml", "macos.yml"):
+            triggers = (ROOT / ".github/workflows" / name).read_text(encoding="utf-8").split("permissions:", 1)[0]
+            self.assertIn("  workflow_call:", triggers)
+            self.assertNotRegex(triggers, r"(?m)^  (push|pull_request|release|schedule):")
+
     def test_flatpak_version_and_source_paths(self):
         output = self.directory / "other" / "manifest.json"
         prepare("0.2.0", output)

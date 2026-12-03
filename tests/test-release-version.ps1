@@ -1,7 +1,7 @@
 # Verify release eligibility and version parsing without touching Git tags or GitHub.
 $ErrorActionPreference = 'Stop'
 $resolve = Join-Path $PSScriptRoot '../tools/release-version.ps1'
-$release = & $resolve -EventName push -RefType tag -RefName v1.2.3
+$release = & $resolve -EventName release -ReleaseAction published -RefType tag -RefName v1.2.3
 if (!$release.Publish -or $release.Version -ne '1.2.3' -or $release.Tag -ne 'v1.2.3') {
     throw 'Tag resolution failed.'
 }
@@ -12,7 +12,7 @@ if (!$release.Publish -or $release.Archive -ne 'penthario-0.2.0-windows-x64.zip'
 $release = & $resolve -EventName workflow_dispatch -RequestedVersion 'v0.2.0'
 if ($release.Version -ne '0.2.0') { throw 'The optional v prefix was not normalised.' }
 foreach ($tag in @('0.3.2', 'v0.3.2')) {
-    $release = & $resolve -EventName push -RefType tag -RefName $tag
+    $release = & $resolve -EventName release -ReleaseAction published -RefType tag -RefName $tag
     if (!$release.Publish -or $release.Version -ne '0.3.2' -or $release.Tag -ne $tag) {
         throw "Tag spelling was not preserved: $tag"
     }
@@ -23,11 +23,23 @@ foreach ($event in @('pull_request', 'push')) {
     $release = & $resolve -EventName $event -RefType branch -RefName main -RequestedVersion '1.2.3'
     if ($release.Publish -or $release.Version) { throw 'A branch build must not publish.' }
 }
+foreach ($tag in @('0.4.8', 'v0.4.8')) {
+    $release = & $resolve -EventName push -RefType tag -RefName $tag
+    if ($release.Publish -or $release.Version) { throw 'A tag push must not publish.' }
+}
+foreach ($action in @('created', 'edited', 'deleted', 'prereleased', '')) {
+    $release = & $resolve -EventName release -ReleaseAction $action -RefType tag -RefName v0.4.8
+    if ($release.Publish -or $release.Version) { throw "Not a published release: $action" }
+}
+$rejected = $false
+try { $null = & $resolve -EventName release -ReleaseAction published -RefType branch -RefName main }
+catch { $rejected = $true }
+if (!$rejected) { throw 'A published release must have a tag.' }
 $release = & $resolve -EventName workflow_dispatch
 if ($release.Publish) { throw 'A manual build without a version must not publish.' }
 foreach ($bad in @('01.2.3', 'v01.2.3', '1.2', 'v1.2', '1.2.3-rc1', 'v1.2.3-rc1', 'v', 'v1.2.3;echo unsafe')) {
     $rejected = $false
-    try { $null = & $resolve -EventName push -RefType tag -RefName $bad }
+    try { $null = & $resolve -EventName release -ReleaseAction published -RefType tag -RefName $bad }
     catch { $rejected = $true }
     if (!$rejected) { throw "Accepted invalid version $bad" }
 }

@@ -12,7 +12,7 @@ if [[ -n $version && ! $version =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0
     echo 'Use a numeric release version, e.g. 0.2.0.' >&2
     exit 1
 fi
-pg_root=$(brew --prefix libpq@18)
+pg_root=$(brew --prefix libpq)
 build_dir="$repo_dir/build/macos"
 cmake -S . -B "$build_dir" -G Ninja -DCMAKE_BUILD_TYPE=Release \
     -DCMAKE_OSX_ARCHITECTURES=arm64 -DCMAKE_OSX_DEPLOYMENT_TARGET=15.0 \
