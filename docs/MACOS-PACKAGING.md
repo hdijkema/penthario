@@ -80,3 +80,11 @@ formula exists. The workflow logs pg_config/pg_dump versions before signing;
 About reports the actually loaded client. The Homebrew package and its transitive
 libraries are resolved at build time, rather than pinned to the Windows client
 version. The installed package must provide all five bundled PostgreSQL tools.
+
+## Native pipeline check: 3 December 2026
+
+After the recovery-clock fix at 8b8e523, Hans reported the manual macOS workflow
+from main green. That workflow includes native compilation/tests, dependency and
+signature checks, mounted-DMG smoke checks and artifact upload. GitHub Actions metadata confirms [manual run 47132894189](https://github.com/hdijkema/penthario/actions/runs/47132894189) completed
+successfully at 8b8e523. The underlying run logs were not re-read here. This is hosted-build evidence,
+not Apple notarization or a fresh physical-device/Gatekeeper installation test.

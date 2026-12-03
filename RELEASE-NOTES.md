@@ -1,3 +1,14 @@
+## Penthario 0.4.11
+
+- Fix macOS compilation of SQL recovery timestamps while preserving their full
+  precision and existing checkpoint compatibility.
+- Add early native file-clock checks and additional recovery regression tests.
+- Retain ad-hoc macOS packaging without an Apple Developer ID, and Windows
+  setup.exe/portable ZIP builds.
+
+The manual macOS workflow from main was reported green after the fix.
+[Detailed 0.4.11 notes](docs/RELEASE-0.4.11.md).
+
 ## Penthario 0.4.10
 
 - Default macOS builds to ad-hoc signing without Apple notarization or a Developer

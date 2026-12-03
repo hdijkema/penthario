@@ -498,3 +498,22 @@ is a manual macOS package workflow from main, empty version/ad-hoc; no new relea
 is required to perform that check. Existing Windows setup.exe/ZIP outputs remain.
 No version bump, release publication, tag move or workflow dispatch was performed.
 Local Windows executable: build/interaction/recovery-clock-fix/penthario.exe.
+
+## 3 December 2026: 0.4.11 draft preparation
+
+Hans reported the manual macOS workflow green after the file-clock correction.
+Read-only GitHub Actions metadata independently confirms workflow_dispatch run
+47132894189 at 8b8e523fea19db51ae3aab93fd17bd1579fe2386 completed successfully:
+https://github.com/hdijkema/penthario/actions/runs/47132894189
+The configured pipeline includes native preflight, compilation/tests, dependency
+and signature checks, mounted-DMG smoke checks and artifact upload. Individual
+run logs were not re-read here; no physical-device/Gatekeeper or Apple notarization
+claim is added.
+
+The release base and notes are now 0.4.11. The Windows application target builds;
+--version and PE FileVersion/ProductVersion all report 0.4.11. The resolver accepts
+published tag 0.4.11 and returns its matching version/archive. This increment changes
+version/documentation only; the prior six application tests and packaging evidence
+remain applicable, without rerunning the full suite for a version string change.
+No tag/release was created or moved. Release notes: docs/RELEASE-0.4.11.md.
+Local binary: build/interaction/release-0.4.11/penthario.exe.
