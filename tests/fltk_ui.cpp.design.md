@@ -51,11 +51,18 @@ the English/Dutch Edit entries. Existing native context shortcuts still dispatch
 their original host actions after adding the copy item. The fixture never writes
 the system clipboard; publication uses the existing native Fl::copy mechanism.
 
-The About fixture now exercises the native two-tab dialog in light and dark.
+The About fixture exercises the native two-tab dialog in classic, office, light and dark.
 It checks the existing homepage, actual generated dependency/version pairs and
 both hyperlinks per library, plus loaded-libpq/JSON entries and themed surfaces.
-Rendered library-tab captures are retained; links are inspected without opening
+Rendered application/library-tab captures are retained; links are inspected without opening
 a browser. All state belongs to the synthetic test workspace.
+
+aboutLogoSnapshot checks the actual application-page pixels: sufficient blue and
+turquoise artwork, corners matching the themed background, plus a three-channel
+RGB image at logical 112-pixel dimensions. This guards against a missing logo and
+accidental reintroduction of display-driver alpha transfers, without changing
+system display settings. These local native tests do not establish Windows Server
+2019 or RDP behavior.
 
 About now asserts that native active tabs share their neutral page surface.
 Tree selection captures verify the actual light-theme native foreground is white

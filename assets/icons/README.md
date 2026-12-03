@@ -17,7 +17,10 @@ The SVGs are embedded through a generated C++ header and rendered by
 
 `penthario.svg` is the application artwork supplied by Hans, separate from the
 Lucide toolbar set. The Windows executable uses the derived ICO; the application
-uses the embedded SVG for its window and About dialog.
+uses the embedded SVG for its window and About dialog. About rasterizes the SVG
+and composites its transparency against the active theme in CPU memory before
+drawing an opaque RGB image. This avoids dependence on display-driver alpha
+transfers for the logo, while retaining the rounded corners and screen resolution.
 Linux packaging installs the SVG under the existing desktop application ID.
 
 `penthario.ico` contains 16, 24, 32, 48, 64, 128 and 256 pixel images for the

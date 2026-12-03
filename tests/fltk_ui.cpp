@@ -71,6 +71,36 @@ void snapshot(Fl_Window &window, const std::filesystem::path &file)
     Fl_Surface_Device::pop_current();
     require(image && fl_write_png(file.u8string().c_str(), image.get()) == 0, "UI render artifact");
 }
+// Inspect the rendered modal, not only its image pointer. RGB avoids native alpha
+// transfers; background corners and elephant colors must survive the actual draw.
+void aboutLogoSnapshot(Fl_Window &dialog, Fl_Group &page, const std::filesystem::path &file)
+{
+    Fl_Widget *logo = nullptr;
+    for (int i = 0; i < page.children(); ++i)
+        if (page.child(i)->image()) logo = page.child(i);
+    require(logo && logo->image()->d() == 3 && logo->image()->w() == 112 && logo->image()->h() == 112,
+            "About logo is an opaque RGB image at its logical display size");
+    snapshot(dialog, file);
+    Fl_PNG_Image rendered(file.u8string().c_str());
+    require(!rendered.fail() && rendered.array && rendered.d() >= 3,
+            "About application page can be captured");
+    const int stride = rendered.ld() ? rendered.ld() : rendered.data_w() * rendered.d();
+    const auto *corner = rendered.array + logo->y() * stride + logo->x() * rendered.d();
+    uchar red, green, blue;
+    Fl::get_color(page.color(), red, green, blue);
+    require(corner[0] == red && corner[1] == green && corner[2] == blue,
+            "Transparent artwork corners match the active theme surface");
+    int blue_pixels = 0, turquoise_pixels = 0;
+    for (int y = logo->y(); y < logo->y() + logo->h(); ++y)
+        for (int x = logo->x(); x < logo->x() + logo->w(); ++x)
+        {
+            const auto *pixel = rendered.array + y * stride + x * rendered.d();
+            if (pixel[2] > pixel[0] + 30 && pixel[1] > pixel[0] + 15) ++blue_pixels;
+            if (pixel[2] > pixel[0] + 60 && pixel[1] > pixel[0] + 60) ++turquoise_pixels;
+        }
+    require(blue_pixels > 3000 && turquoise_pixels > 500,
+            "Rendered About page contains the blue logo and turquoise elephant");
+}
 namespace pgjr
 {
 // Feed completed catalog results through the real browser population path, without
@@ -855,11 +885,12 @@ int main(int argc, char **argv)
         struct AboutCheck
         {
             std::filesystem::path screenshot;
+            std::filesystem::path logo_screenshot;
             bool valid = false;
         };
         const bool was_shown=window.shown();
         window.show(); Fl::check();
-        for (const char *theme : {"light", "dark"})
+        for (const char *theme : {"classic", "office", "light", "dark"})
         {
             window.useTheme(theme);
             pgjr::CatalogTest::menubarSnapshot(window,directory/(std::string("menubar-join-")+theme+".png"));
@@ -869,7 +900,8 @@ int main(int argc, char **argv)
             require(Fl::get_color(ink)==Fl::get_color(FL_WHITE) || std::string(theme)=="dark",
                     "Light tree selection has white text on blue");
             snapshot(window,directory/(std::string("tree-selection-")+theme+".png"));
-            AboutCheck about_check{directory / (std::string("fltk-about-") + theme + ".png")};
+            AboutCheck about_check{directory / (std::string("fltk-about-") + theme + ".png"),
+                                   directory / (std::string("fltk-about-logo-") + theme + ".png")};
             Fl::add_timeout(0.05, [](void *data)
             {
                 auto &check = *static_cast<AboutCheck *>(data);
@@ -884,6 +916,7 @@ int main(int argc, char **argv)
                     require(general && libraries, "Both About tab pages are real groups");
                     require(Fl::get_color(tabs->selection_color())==Fl::get_color(general->color()),
                             "About active tab shares its page surface instead of the selection accent");
+                    aboutLogoSnapshot(*dialog, *general, check.logo_screenshot);
                     for (int i = 0; i < general->children(); ++i)
                         if (auto *link = dynamic_cast<Fl_Help_View *>(general->child(i)))
                             check.valid = link->value() &&

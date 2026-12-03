@@ -4,12 +4,43 @@
 #include <FL/Fl_Help_View.H>
 #include <FL/Fl_SVG_Image.H>
 #include <libpq-fe.h>
+#include <algorithm>
+#include <cmath>
 #include <sstream>
 
 namespace pgjr
 {
 namespace
 {
+// Flatten SVG alpha in CPU memory, avoiding display-driver AlphaBlend for About.
+// Use the highest connected screen scale so moving the modal retains sharp edges.
+std::unique_ptr<Fl_RGB_Image> aboutLogo(Fl_Color background)
+{
+    float scale = 1;
+    for (int screen = 0; screen < Fl::screen_count(); ++screen)
+        scale = std::max(scale, Fl::screen_scale(screen));
+    const int size = static_cast<int>(std::ceil(112 * scale));
+    Fl_SVG_Image svg(nullptr, appSvg);
+    svg.resize(size, size);
+    if (!svg.array || svg.fail() || svg.d() != 4)
+        return {};
+    uchar red, green, blue;
+    Fl::get_color(background, red, green, blue);
+    const uchar surface[] = {red, green, blue};
+    auto pixels = std::make_unique<uchar[]>(size * size * 3);
+    for (int pixel = 0; pixel < size * size; ++pixel)
+    {
+        const auto *source = svg.array + pixel * 4;
+        for (int channel = 0; channel < 3; ++channel)
+            pixels[pixel * 3 + channel] = static_cast<uchar>(
+                (source[channel] * source[3] + surface[channel] * (255 - source[3]) + 127) / 255);
+    }
+    auto image = std::make_unique<Fl_RGB_Image>(pixels.get(), size, size, 3);
+    image->alloc_array = 1;
+    pixels.release();
+    image->scale(112, 112);
+    return image;
+}
 // Text goes into native Help HTML; library labels and translated captions are data.
 std::string html(const std::string &text)
 {
@@ -65,13 +96,11 @@ std::string libraryHtml()
 // Stack widgets detach before their groups; the scoped image outlives the modal.
 void Window::about()
 {
-    Fl_SVG_Image svg(nullptr, appSvg);
-    std::unique_ptr<Fl_Image> icon(svg.copy(112, 112));
+    std::unique_ptr<Fl_RGB_Image> icon;
     Fl_Double_Window dialog(760, 500, "About Penthario");
     Fl_Tabs tabs(12, 12, 736, 430);
     Fl_Group general(12, 40, 736, 402, "About");
     Fl_Box image(32, 75, 112, 112);
-    image.image(icon.get());
     Fl_Box text(170, 64, 545, 150);
     text.align(FL_ALIGN_LEFT | FL_ALIGN_INSIDE | FL_ALIGN_WRAP);
     text.copy_label((std::string("Penthario ") + PGADM_APP_VERSION +
@@ -89,6 +118,10 @@ void Window::about()
     dialog.set_modal();
     localize(dialog);
     theme_.apply(dialog);
+    icon = aboutLogo(general.color());
+    image.image(icon.get());
+    if (!icon)
+        image.label("Penthario");
     for (auto *view : {&homepage, &details})
     {
         view->color(dialog.color());

@@ -339,6 +339,13 @@ JSON/FLTK versions supplement it. Native Help views show translated table headin
 and homepage/license links under a second tab. No query or network request is
 needed to view it. Full third-party notices remain part of the existing packaging.
 
+The About logo is rasterized from the embedded SVG and composited against the
+themed page in CPU memory before native drawing. Its owning RGB image bypasses
+Windows alpha transfers without adding a file dependency. Resolution follows
+the highest connected screen scale, with a fixed logical size. Native UI tests
+check rendered artwork and theme corners in all four themes; the reported Server
+2019 display environment still needs direct confirmation.
+
 ## Native menu gutters and selection roles
 
 CSS 0.3.1 copies the active menu style and keeps a narrow native popup frame.
