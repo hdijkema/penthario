@@ -1,3 +1,14 @@
+## Penthario 0.4.9
+
+- Fix the macOS build: use Homebrew `libpq` consistently for installation,
+  SDK discovery and dependency-license collection.
+- Start automatic cross-platform builds on release publication, instead of
+  every push, pull request or tag push. Manual builds remain available.
+- Add regression checks for Homebrew packaging and release-trigger routing.
+
+All 0.4.8 application features and Dutch/German translation improvements are
+retained. [Detailed 0.4.9 notes](docs/RELEASE-0.4.9.md).
+
 ## Penthario 0.4.8
 
 Changes since 0.4.6 (including the unreleased 0.4.7 work):

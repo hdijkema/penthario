@@ -425,3 +425,17 @@ release/workflow run was edited or triggered. Re-running that tag uses its old
 workflow; a future release must include these fixes. No application source or
 version changes are part of this CI correction. Full POSIX release-publisher
 scenarios and hosted platform builds were not executed locally for this change.
+
+## 3 December 2026: 0.4.9 version and release notes
+
+CMake's default application version is now 0.4.9. The Windows application target
+builds successfully; --version and both PE FileVersion/ProductVersion report
+0.4.9. The actual release resolver accepts a published 0.4.9 tag and produces the
+matching portable archive name. Application implementation is unchanged in this
+version-only increment; prior test evidence remains above.
+
+RELEASE-NOTES.md and docs/RELEASE-0.4.9.md describe the Homebrew fix, published-only
+automatic release builds and their local validation limits. The earlier 0.4.8
+notes remain available. No tag or release was created; publishing a new 0.4.9 tag
+from the updated main branch is the owner's next step. Local executable:
+build/interaction/release-0.4.9/penthario.exe.

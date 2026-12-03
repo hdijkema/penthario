@@ -401,10 +401,12 @@ diagnostics and technical tool logs retain their original text. A native test
 covers all three languages and unchanged server text. GUI operations and exception
 handling are documented in the adjacent source designs.
 
-The next release base is 0.4.8; 0.4.7 was an unreleased work increment. CMake is the
+The release base is 0.4.9, following tagged 0.4.8; 0.4.7 was an unreleased work
+increment. CMake is the
 single version source for executable resources, About and default packaging;
 release workflows may override it with a validated matching release version.
-See [release notes](RELEASE-0.4.8.md).
+See [current release notes](RELEASE-0.4.9.md) and
+[0.4.8 feature notes](RELEASE-0.4.8.md).
 
 Release CI now starts automatically only for release: published; draft creation,
 ordinary/tag pushes and PRs do not trigger coordinated builds. Manual retries
