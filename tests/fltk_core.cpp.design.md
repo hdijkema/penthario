@@ -5,6 +5,10 @@ positions, libraries and atomic persistence. Recovery cases verify the latest
 checkpoint, previous-copy fallback, stale-baseline rejection, preserved corruption
 and IO failure reporting. No normal user settings or credentials are read.
 
+Result-name cases verify absolute comment spans across multiple statements,
+CRLF, duplicate names and exclusion of annotation-like block/string/dollar-body
+contents. These spans are the editing contract consumed by SqlEditor.
+
 JavaScript-array cases verify readable escaping and exact LF-join reconstruction
 for quotes, backslashes, controls/NUL, CRLF, empty/trailing lines, Unicode and dollar
 bodies. Incomplete SQL can be copied; invalid UTF-8 must fail without replacement.

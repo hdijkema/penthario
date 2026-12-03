@@ -36,3 +36,8 @@ Source literal IDs/menu captions and native alerts are also checked, along with
 printf as well as Qt-style placeholder consistency. SQL command names and native
 language names intentionally retain their proper spelling. PostgreSQL/OS/tool
 diagnostics remain technical source text; this does not promise their translation.
+
+Result-name editing captions and validation are translated into Dutch/German.
+The result name itself is user data and remains unchanged. Run statement/Run
+script captions now explicitly distinguish the cursor query from the whole script;
+the ordinary Play tooltip names both F5 and Ctrl+F5 without changing behavior.

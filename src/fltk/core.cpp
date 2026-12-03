@@ -102,6 +102,7 @@ std::vector<Statement> splitSql(const std::string &sql, std::string &error)
     std::size_t start = 0, i = 0;
     bool content = false;
     std::string title, keyword;
+    std::vector<SqlRange> result_names;
     while (i < sql.size())
     {
         char c = sql[i], next = i + 1 < sql.size() ? sql[i + 1] : 0;
@@ -119,9 +120,13 @@ std::vector<Statement> splitSql(const std::string &sql, std::string &error)
             {
                 static const std::regex annotation(R"(^--\s*@resultaat\s*:\s*(.+)$)", std::regex::icase);
                 std::smatch match;
-                auto comment = sql.substr(i, end - i);
+                const auto comment_end = end > i && sql[end - 1] == '\r' ? end - 1 : end;
+                auto comment = sql.substr(i, comment_end - i);
                 if (std::regex_match(comment, match, annotation))
+                {
                     title = match[1].str();
+                    result_names.push_back({i, comment_end});
+                }
             }
             i = end;
             continue;
@@ -155,11 +160,12 @@ std::vector<Statement> splitSql(const std::string &sql, std::string &error)
         if (c == ';')
         {
             if (content)
-                result.push_back({sql.substr(start, i - start + 1), title, keyword, start});
+                result.push_back({sql.substr(start, i - start + 1), title, keyword, start, result_names});
             start = ++i;
             content = false;
             title.clear();
             keyword.clear();
+            result_names.clear();
             continue;
         }
         if (c == '\'' || c == '"')
@@ -230,7 +236,7 @@ std::vector<Statement> splitSql(const std::string &sql, std::string &error)
         ++i;
     }
     if (content)
-        result.push_back({sql.substr(start), title, keyword, start});
+        result.push_back({sql.substr(start), title, keyword, start, result_names});
     return result;
 }
 // Retain the splitter's exact byte ranges; semicolons in strings/bodies/comments

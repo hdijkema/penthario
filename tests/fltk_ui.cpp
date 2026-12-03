@@ -615,6 +615,99 @@ struct CatalogTest
         require(editor.javascriptArray() == sqlJavascriptArray(source), "Repeated conversion leaves the entire SQL buffer unchanged");
         require(window.menu_->find_item("Edit/Copy as JavaScript array"), "JavaScript copy is discoverable in Edit");
     }
+    // Exercise the real prompt and native undo on SQL fixtures, without executing
+    // statements, opening files, touching credentials or using the OS clipboard.
+    static void resultNames(Window &window, QueryTab &tab)
+    {
+        struct Prompt { std::string answer, initial; bool cancel = false, seen = false; } prompt;
+        auto respond = [](void *data) {
+            auto &state = *static_cast<Prompt *>(data);
+            auto *dialog = Fl::modal();
+            require(dialog, "Result-name action opens a native modal prompt");
+            Fl_Input *input = nullptr;
+            Fl_Button *button = nullptr;
+            for (int i = 0; i < dialog->children(); ++i)
+            {
+                if (auto *field = dynamic_cast<Fl_Input *>(dialog->child(i))) input = field;
+                if (auto *candidate = dynamic_cast<Fl_Button *>(dialog->child(i)))
+                    if (state.cancel ? candidate->label() && std::string(candidate->label()) == tr("Cancel")
+                                     : dynamic_cast<Fl_Return_Button *>(candidate) != nullptr) button = candidate;
+            }
+            require(input && button, "Result-name prompt contains a field and the chosen action");
+            state.initial = input->value();
+            input->value(state.answer.c_str());
+            state.seen = true;
+            button->do_callback();
+        };
+        auto read = [&] { char *raw = tab.sql.text(); std::string value = raw; std::free(raw); return value; };
+        const auto original = read();
+        auto edit = [&](const std::string &name, int position, bool cancel = false) {
+            prompt = {name, {}, cancel};
+            Fl::add_timeout(.02, respond, &prompt);
+            tab.editor->nameResult(position);
+            Fl::remove_timeout(respond, &prompt);
+            require(prompt.seen, "Result-name prompt was exercised");
+        };
+        const std::string source = "SELECT 1;\n\nSELECT 'caf\u00e9;';\n";
+        tab.sql.text(source.c_str()); tab.sql.unselect();
+        tab.editor->insert_position(3);
+        const int second = static_cast<int>(source.find("SELECT", 1));
+        tab.sql.select(second, second + 6);
+        edit("  Tweede \u00e9\U0001f337  ", second + 9);
+        std::string error;
+        auto parts = splitSql(read(), error);
+        require(error.empty() && parts.size() == 2 && parts[0].title.empty() && parts[1].title == "Tweede \u00e9\U0001f337",
+                "Naming targets the supplied statement without changing neighboring SQL");
+        int a = 0, b = 0;
+        tab.sql.selection_position(&a, &b);
+        require(tab.editor->insert_position() == 3 && read().substr(a, b - a) == "SELECT",
+                "Naming preserves a distant caret and shifts the selected SQL");
+        require(tab.sql.undo() && read() == source, "A single Undo restores the exact SQL before naming");
+        tab.sql.text("-- @resultaat: Oud\r\nSELECT 1;\r\n");
+        tab.editor->insert_position(tab.sql.length());
+        edit("Nieuw", -1);
+        require(prompt.initial == "Oud" && read() == "-- @resultaat: Nieuw\r\nSELECT 1;\r\n",
+                "Rename prefills the current name and preserves CRLF");
+        const auto before_cancel = read();
+        edit("Cancelled", -1, true);
+        require(read() == before_cancel, "Cancel preserves SQL exactly");
+        tab.sql.text("-- @resultaat: First\n/* -- @resultaat: not metadata */\n-- @resultaat: Last\nSELECT '-- @resultaat: literal';");
+        tab.editor->insert_position(tab.sql.length());
+        edit("", -1);
+        parts = splitSql(read(), error);
+        require(parts.size() == 1 && parts[0].title.empty() && read().find("/* -- @resultaat: not metadata */") != std::string::npos &&
+                    read().find("'-- @resultaat: literal'") != std::string::npos,
+                "Clearing removes all real annotations while retaining comments and string contents");
+        tab.sql.text("SELECT 1;SELECT 2;");
+        tab.editor->insert_position(tab.sql.length());
+        edit("Inline", -1);
+        require(read() == "SELECT 1;\n-- @resultaat: Inline\nSELECT 2;", "Inline statements get a separate annotation line");
+        tab.sql.text("SELECT 1;"); tab.editor->insert_position(0);
+        edit("First", -1);
+        require(tab.editor->insert_position() == static_cast<int>(read().find("SELECT")),
+                "A caret at the insertion boundary stays on its SQL");
+        // Choose the actual localized context entry by its native mnemonic.
+        language("nl");
+        prompt = {{}, {}, true};
+        auto choose_name = [](void *) {
+            auto *popup = Fl::grab(); require(popup, "SQL result-name context menu is open");
+            const auto key = Fl::e_keysym, state = Fl::e_state;
+            auto *old_text = Fl::e_text;
+            const int old_length = Fl::e_length;
+            char entered[] = "n";
+            Fl::e_keysym = 'n'; Fl::e_state = 0; Fl::e_text = entered; Fl::e_length = 1;
+            Fl::handle(FL_SHORTCUT, popup);
+            Fl::e_keysym = key; Fl::e_state = state; Fl::e_text = old_text; Fl::e_length = old_length;
+        };
+        Fl::add_timeout(.02, choose_name);
+        Fl::add_timeout(.05, respond, &prompt);
+        mouse(window, FL_PUSH, tab.editor->x() + 60, tab.editor->y() + 30, FL_RIGHT_MOUSE);
+        Fl::remove_timeout(choose_name); Fl::remove_timeout(respond, &prompt);
+        require(prompt.seen && read() == "-- @resultaat: First\nSELECT 1;",
+                "Localized context menu reaches result naming and cancellation preserves SQL");
+        language("en");
+        tab.sql.text(original.c_str()); tab.sql.unselect();
+    }
     // Exercise actual nested tab input and host/library actions on isolated files.
     // The test never executes SQL and never invokes the OS clipboard commands.
     // Composite only our owned root and its native menu windows for visual review.
@@ -647,6 +740,7 @@ struct CatalogTest
     {
         translationCoverage();
         javascriptCopy(window);
+        resultNames(window, tab);
         queryForms(window,directory);
         tableWheel(window);
         singleClicks(window,tab);

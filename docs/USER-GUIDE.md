@@ -96,7 +96,12 @@ more height; double-click it to reset. The ratio is saved separately for each ta
 
 Intermediate results retains the result sections of each statement in a single
 continuous table. Add `-- @resultaat: A descriptive heading` before a statement
-to name its section. Drag column-header boundaries to adjust widths. For a single
+to name its section, or right-click that statement and choose **Set result name**.
+The prompt prefills an existing name; leave it empty to remove the annotation.
+This changes only the SQL comment and supports Undo; it does not save a query in
+the library or execute SQL. Use **Ctrl+F5 (Run script)** with **Intermediate results**
+enabled to collect all named sections. F5/ordinary Play runs only the statement at
+the cursor. Drag column-header boundaries to adjust widths. For a single
 result, the fixed column header contains the actual column names. Double-click
 a cell for wrapped text or paged binary/hex details; copy/save accesses the retained
 value, with a warning if it was clipped.

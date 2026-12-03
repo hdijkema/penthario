@@ -1,5 +1,9 @@
 # Application wiring and query lifecycle
 
+The ordinary Play tooltip explicitly names the statement at the cursor (F5) and
+the entire-script shortcut (Ctrl+F5). Plan-page tooltips retain F7/Shift+F7. This
+clarifies scope without changing the execution policy or keyboard meanings.
+
 Window builds native menus/docking/query pages, restores an explicit workspace and
 drains session worker events. QueryTab composes editor, result grid, messages and
 execution-plan options. resize uses actual native tab page bounds.

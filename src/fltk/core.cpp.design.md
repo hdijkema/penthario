@@ -8,6 +8,12 @@ trailing whitespace after the final statement resolves to that statement.
 Malformed SQL is rejected before scope resolution; this is lexical splitting,
 not a full PostgreSQL semantic parser.
 
+Each Statement also carries all recognized leading result-name comment ranges,
+in source order and absolute UTF-8 byte coordinates. Line endings are excluded
+from both the annotation match and its range, including CR in CRLF files. The
+last matching annotation supplies the effective title as before. SqlEditor uses
+the ranges to replace or remove metadata without scanning SQL syntax again.
+
 sqlBytePosition walks UTF-8 character boundaries for server diagnostic positions.
 The host retains the complete execution snapshot so offsets cannot target edited
 SQL. Existing quoting, credential keys and atomic writeFile remain unchanged.

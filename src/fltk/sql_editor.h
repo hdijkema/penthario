@@ -22,6 +22,11 @@ class SqlEditor : public Fl_Text_Editor
     // only after conversion succeeds, reports errors in a dialog and ignores detached editors.
     std::string javascriptArray() const;
     void copyJavascriptArray();
+    // GUI-thread action: edit the result annotation at a UTF-8 byte position (-1: caret).
+    // Uses splitSql's comment ranges, a localized modal prompt and one undoable edit.
+    // Cancel/invalid SQL leave the buffer and selection unchanged; empty removes names.
+    // No query execution or persistence. The host still owns the attached buffer.
+    void nameResult(int position = -1);
     // Host-owned action; empty for a standalone editor. Invoked only by the menu.
     std::function<void()> save_query;
     std::function<void(QueryAction)> run_query;

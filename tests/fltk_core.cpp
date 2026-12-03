@@ -76,6 +76,16 @@ int main(int argc, char **argv)
             pgjr::splitSql("-- @resultaat: First\nSELECT ';'; /* /* nested */ ok */ SELECT $$a;b$$;", error);
         require(error.empty() && statements.size() == 2 && statements.front().title == "First",
                 "SQL splitter/annotation");
+        const std::string named = "-- @resultaat: First\r\n/* -- @resultaat: ignored */\r\n--  @RESULTAAT: Last\r\nSELECT '-- @resultaat: literal';\r\n-- @resultaat: Next\r\nSELECT $$-- @resultaat: body$$;";
+        statements = pgjr::splitSql(named, error);
+        require(error.empty() && statements.size() == 2 && statements[0].title == "Last" && statements[1].title == "Next" &&
+                    statements[0].result_names.size() == 2 && statements[1].result_names.size() == 1,
+                "Result annotations use leading line comments only and handle CRLF");
+        for (const auto &statement : statements)
+            for (const auto &range : statement.result_names)
+                require(range.first >= statement.offset && range.last <= statement.offset + statement.sql.size() &&
+                            named.substr(range.first, range.last - range.first).find_first_of("\r\n") == std::string::npos,
+                        "Result-name ranges are absolute byte ranges excluding line endings");
         pgjr::splitSql("SELECT 'open", error);
         require(!error.empty(), "Unterminated SQL must fail");
         const std::string script="-- before\nSELECT ';';\n/* nested /* ; */ */ SELECT $$a;b$$;\nSELECT 3;";

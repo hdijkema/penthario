@@ -1,10 +1,23 @@
-# Penthario 0.4.11
+# Penthario 0.4.12
 
 **A lightweight PostgreSQL administration tool.**
 
 Penthario brings SQL editing, database browsing, result export and everyday
 administration into a focused native desktop application. Work in independent
 query tabs, each with its own PostgreSQL session and transaction.
+
+## In this release
+
+- **Name results from the SQL context menu.** Right-click a statement and choose
+  Set result name to add, change or remove its heading. Existing annotations are
+  prefilled; edits support Undo and remain ordinary SQL comments.
+- **Clearer execution hints.** The Play tooltip distinguishes the cursor query
+  (F5) from the entire script (Ctrl+F5). Dutch/German menu captions explicitly name
+  these scopes. Enable Intermediate results to retain every statement result.
+- **More portable About logo drawing.** The logo is composited against the active
+  theme before drawing, avoiding display-driver transparency transfers. This
+  addresses the rendering path implicated by a missing logo reported on Windows
+  Server 2019; confirmation on that server is still pending.
 
 ## What you can do
 

@@ -784,16 +784,16 @@
     "de": "Als Excel exportieren..."
   },
   "Run statement": {
-    "nl": "Opdracht uitvoeren",
-    "de": "Anweisung ausführen"
+    "nl": "Query bij cursor uitvoeren",
+    "de": "Anweisung am Cursor ausführen"
   },
   "Run selection": {
     "nl": "Selectie uitvoeren",
     "de": "Auswahl ausführen"
   },
   "Run script": {
-    "nl": "Script uitvoeren",
-    "de": "Skript ausführen"
+    "nl": "Hele script uitvoeren",
+    "de": "Gesamtes Skript ausführen"
   },
   "Explain": {
     "nl": "Plan opvragen",
@@ -852,8 +852,8 @@
     "de": "Keine SQL im gewählten Ausführungsbereich."
   },
   "Use Run statement for SQL that already contains EXPLAIN.": {
-    "nl": "Gebruik Opdracht uitvoeren voor SQL die al EXPLAIN bevat.",
-    "de": "Verwenden Sie Anweisung ausführen für SQL, die bereits EXPLAIN enthält."
+    "nl": "Gebruik Query bij cursor uitvoeren voor SQL die al EXPLAIN bevat.",
+    "de": "Verwenden Sie Anweisung am Cursor ausführen für SQL, die bereits EXPLAIN enthält."
   },
   "This runs the entire script again, including any writes. Export all server rows?": {
     "nl": "Dit voert het volledige script opnieuw uit, inclusief eventuele wijzigingen. Alle serverrijen exporteren?",
@@ -1698,5 +1698,25 @@
   "Deutsch": {
     "nl": "Deutsch",
     "de": "Deutsch"
+  },
+  "Result name (empty removes the name):": {
+    "nl": "Resultaatnaam (leeg verwijdert de naam):",
+    "de": "Ergebnisname (leer entfernt den Namen):"
+  },
+  "No SQL statement at this position.": {
+    "nl": "Geen SQL-opdracht op deze positie.",
+    "de": "Keine SQL-Anweisung an dieser Position."
+  },
+  "A result name must fit on one line.": {
+    "nl": "Een resultaatnaam moet op een regel passen.",
+    "de": "Ein Ergebnisname muss in eine Zeile passen."
+  },
+  "Run statement at cursor (F5); entire script: Ctrl+F5": {
+    "nl": "Query bij cursor uitvoeren (F5); hele script: Ctrl+F5",
+    "de": "Anweisung am Cursor ausführen (F5); gesamtes Skript: Strg+F5"
+  },
+  "Set result &name...": {
+    "nl": "Resultaat&naam instellen...",
+    "de": "Ergebnis&name festlegen..."
   }
 }

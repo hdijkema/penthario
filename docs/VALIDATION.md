@@ -517,3 +517,34 @@ version/documentation only; the prior six application tests and packaging eviden
 remain applicable, without rerunning the full suite for a version string change.
 No tag/release was created or moved. Release notes: docs/RELEASE-0.4.11.md.
 Local binary: build/interaction/release-0.4.11/penthario.exe.
+
+## 3 December 2026: 0.4.12 result naming and About logo
+
+The SQL editor context menu now edits a result annotation for the clicked
+statement, with a prefilled name and empty-to-remove behavior. The shared lexer
+reports real leading comment spans, including CRLF and duplicate annotations.
+Core and native GUI cases cover Unicode, unrelated comments/string/dollar bodies,
+neighboring statements, selection/caret mapping, one-step Undo, Cancel, inline
+statements and the Dutch context-menu action. Existing five execution shortcuts
+continue to dispatch their original actions after the menu insertion. SQL is not
+executed by these naming tests and no real databases/user settings are used.
+
+The About logo uses CPU-composited opaque RGB rather than a display-driver alpha
+transfer. Native application-page pixel checks pass in Classic, Office, Light
+and Dark, with blue/turquoise artwork and theme-matched corners. This is a
+compatibility change for the logo reported missing on Windows Server 2019; that
+server/RDP environment has not been reproduced locally and needs user confirmation.
+
+The Windows Release application and tests build successfully. All six CTests
+pass, including native UI and forced crash/restart SQL recovery. The new GUI
+fixture initially sent an incomplete synthetic mnemonic event; supplying its
+text/length and FL_SHORTCUT resolved the test-driver failure. --version and
+PE FileVersion/ProductVersion report 0.4.12; the release resolver accepts
+published tag 0.4.12 and its matching archive. Dutch/German catalog validation
+passes for 430 messages. The ordinary Play tooltip names both cursor-statement
+F5 and whole-script Ctrl+F5; their execution policy is unchanged.
+
+Release notes are standalone in docs/RELEASE-0.4.12.md and RELEASE-NOTES.md.
+No release/tag was created or moved. Existing installer/portable/Mac/Linux release
+workflows and source dependency pins are unchanged. No macOS/Linux build is
+claimed for this increment. Local binary: build/interaction/release-0.4.12/penthario.exe.

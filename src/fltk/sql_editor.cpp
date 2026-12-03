@@ -65,6 +65,80 @@ void SqlEditor::copyJavascriptArray()
         fl_alert(tr("Cannot copy SQL as a JavaScript array: %s"), ex.what());
     }
 }
+// Let the existing SQL lexer identify annotations, including duplicate leading
+// names, without treating annotation-like strings or nested comments as metadata.
+void SqlEditor::nameResult(int position)
+{
+    if (!buffer()) return;
+    const auto source = text(*buffer());
+    const auto cursor = static_cast<std::size_t>(position < 0 ? insert_position() : position);
+    std::string error;
+    const auto statements = splitSql(source, error);
+    if (!error.empty())
+    {
+        fl_alert("%s", tr(error.c_str()));
+        return;
+    }
+    const Statement *statement = nullptr;
+    for (const auto &candidate : statements)
+        if (cursor >= candidate.offset && cursor < candidate.offset + candidate.sql.size())
+            statement = &candidate;
+    if (!statement && !statements.empty() && cursor >= statements.back().offset + statements.back().sql.size())
+        statement = &statements.back();
+    if (!statement)
+    {
+        fl_alert(tr("No SQL statement at this position."));
+        return;
+    }
+    const char *answer = safeInput("Result name (empty removes the name):", statement->title.c_str());
+    if (!answer) return;
+    std::string name = answer;
+    if (name.find_first_of("\r\n") != std::string::npos)
+    {
+        fl_alert(tr("A result name must fit on one line."));
+        return;
+    }
+    const auto first = name.find_first_not_of(" \t");
+    name = first == std::string::npos ? "" : name.substr(first, name.find_last_not_of(" \t") - first + 1);
+    SqlRange range;
+    std::string replacement;
+    if (!statement->result_names.empty())
+    {
+        range = {statement->result_names.front().first, statement->result_names.back().last};
+        replacement = source.substr(range.first, range.last - range.first);
+        for (auto it = statement->result_names.rbegin(); it != statement->result_names.rend(); ++it)
+            replacement.replace(it->first - range.first, it->last - it->first,
+                                it->first == range.first && !name.empty() ? "-- @resultaat: " + name : "");
+    }
+    else
+    {
+        if (name.empty()) return;
+        auto at = statement->offset;
+        while (at < source.size() && std::isspace(static_cast<unsigned char>(source[at]))) ++at;
+        const auto newline = source.find("\r\n") == std::string::npos ? "\n" : "\r\n";
+        const auto line = at ? source.rfind('\n', at - 1) : std::string::npos;
+        const auto line_start = line == std::string::npos ? 0 : line + 1;
+        const bool inline_statement = line_start < statement->offset;
+        range = {inline_statement ? at : line_start, inline_statement ? at : line_start};
+        replacement = (inline_statement ? std::string(newline) : "") + "-- @resultaat: " + name + newline;
+    }
+    if (source.substr(range.first, range.last - range.first) == replacement) return;
+    // One replacement keeps Undo atomic; shift the original caret/selection by
+    // the inserted prefix, independently of where the context menu was opened.
+    const auto moved = [&](int offset) {
+        if (offset < static_cast<int>(range.first) ||
+            (offset == static_cast<int>(range.first) && range.first != range.last)) return offset;
+        if (offset < static_cast<int>(range.last)) return static_cast<int>(range.first + replacement.size());
+        return offset + static_cast<int>(replacement.size()) - static_cast<int>(range.last - range.first);
+    };
+    const int caret = moved(insert_position());
+    int a = 0, b = 0;
+    const bool selected = buffer()->selection_position(&a, &b) != 0;
+    buffer()->replace(static_cast<int>(range.first), static_cast<int>(range.last), replacement.c_str());
+    if (selected) buffer()->select(moved(a), moved(b));
+    insert_position(caret);
+    show_insert_position();
+}
 int SqlEditor::handle(int event)
 {
     // Reuse FLTK editing commands, but supply a localized, host-aware context menu.
@@ -72,6 +146,7 @@ int SqlEditor::handle(int event)
     if (event == FL_PUSH && Fl::event_button() == FL_RIGHT_MOUSE && buffer())
     {
         take_focus();
+        const int clicked_position = xy_to_position(Fl::event_x(), Fl::event_y());
         Fl_Menu_Button menu(Fl::event_x(),Fl::event_y(),0,0);
         menu.add(tr("Cut"),0,nullptr,nullptr,buffer()->selected() ? 0 : FL_MENU_INACTIVE);
         menu.add(tr("Copy"),0,nullptr,nullptr,buffer()->selected() ? 0 : FL_MENU_INACTIVE);
@@ -79,6 +154,8 @@ int SqlEditor::handle(int event)
         menu.add(tr("Paste"));
         menu.add(tr("Select all"),FL_CTRL+'a',nullptr,nullptr,FL_MENU_DIVIDER);
         menu.add(tr("Save as named query..."),FL_CTRL+FL_SHIFT+'s',nullptr,nullptr,save_query ? 0 : FL_MENU_INACTIVE);
+        const int name_action = menu.add(tr("Set result &name..."),0,nullptr,nullptr,FL_MENU_DIVIDER);
+        const int first_run = menu.size() - 1;
         const char *actions[] = {"Run statement", "Run selection", "Run script", "Explain", "Explain Analyze"};
         const int keys[] = {FL_F+5, FL_SHIFT+FL_F+5, FL_CTRL+FL_F+5, FL_F+7, FL_SHIFT+FL_F+7};
         for (int i=0; i<5; ++i)
@@ -94,7 +171,8 @@ int SqlEditor::handle(int event)
         if (action==3) kf_paste(0,this);
         if (action==4) kf_select_all(0,this);
         if (action==5 && save_query) save_query();
-        if (action>=6 && action<=10 && run_query) run_query(static_cast<QueryAction>(action-6));
+        if (action==name_action) nameResult(clicked_position);
+        if (action>=first_run && action<first_run+5 && run_query) run_query(static_cast<QueryAction>(action-first_run));
         return 1;
     }
     if (event == FL_KEYDOWN)

@@ -408,11 +408,10 @@ diagnostics and technical tool logs retain their original text. A native test
 covers all three languages and unchanged server text. GUI operations and exception
 handling are documented in the adjacent source designs.
 
-The release base is 0.4.11, following tagged 0.4.10; 0.4.7 was an unreleased work
-increment. CMake is the
+The release base is 0.4.12. CMake is the
 single version source for executable resources, About and default packaging;
 release workflows may override it with a validated matching release version.
-See [current release notes](RELEASE-0.4.11.md) and
+See [current release notes](RELEASE-0.4.12.md) and
 [0.4.8 feature notes](RELEASE-0.4.8.md).
 
 Release CI now starts automatically only for release: published; draft creation,
@@ -439,3 +438,13 @@ The macOS workflow compiles/runs that test before vendor installation. A manual
 macOS package run on main with an empty version and ad-hoc signing tests the full
 pipeline without creating a tag/release. Windows installer/ZIP jobs in the release
 workflow remain unchanged. See [CI instructions](CI.md).
+
+## Editing result names from SQL
+
+SqlEditor context naming resolves the clicked statement through splitSql. Core
+returns exact leading annotation spans, so the GUI can insert, rename or remove
+result names without interpreting strings/comments independently. One native
+buffer replacement preserves Undo and adjusts the original caret/selection. The
+host modify callback still handles dirty state and recovery; this action never
+executes SQL or changes the saved-query library. Result annotations remain normal
+SQL comments and therefore travel with saved files and JavaScript-array copying.

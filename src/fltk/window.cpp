@@ -547,7 +547,7 @@ Window::Window(FLTK_Css &stylesheet, std::filesystem::path settings, bool smoke)
     connect_->tooltip("Connect");
     profileButton->tooltip("New profile");
     newButton->tooltip("New query (Ctrl+N)");
-    run_->tooltip("Run statement (F5)");
+    run_->tooltip("Run statement at cursor (F5); entire script: Ctrl+F5");
     cancel_->tooltip("Cancel query");
     Fl_Tooltip::delay(0.4f);
     Fl_Tooltip::hoverdelay(0.1f);
@@ -2122,7 +2122,7 @@ void Window::pump()
             }
         }
     auto *tab = current();
-    run_->tooltip(tr(tab && tab->planSelected() ? (tab->analyze->value() ? "Explain Analyze (Shift+F7)" : "Explain (F7)") : "Run statement (F5)"));
+    run_->tooltip(tr(tab && tab->planSelected() ? (tab->analyze->value() ? "Explain Analyze (Shift+F7)" : "Explain (F7)") : "Run statement at cursor (F5); entire script: Ctrl+F5"));
     const bool busy=tab && tab->session && tab->session->busy();
     if(busy || !tab) execution_menu_->deactivate(); else execution_menu_->activate();
     execution_menu_->mode(1,tab && tab->sql.selected() ? 0 : FL_MENU_INACTIVE);

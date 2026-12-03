@@ -18,13 +18,15 @@ struct Profile
 };
 void to_json(Json &, const Profile &);
 void from_json(const Json &, Profile &);
+struct SqlRange { std::size_t first = 0, last = 0; };
 struct Statement
 {
     std::string sql, title, keyword;
     std::size_t offset = 0; // Original UTF-8 byte offset, including leading comments/space.
+    // Recognized leading result-name comments, absolute byte ranges excluding line endings.
+    std::vector<SqlRange> result_names;
 };
 enum class QueryAction { Statement, Selection, Script, Explain, ExplainAnalyze };
-struct SqlRange { std::size_t first = 0, last = 0; };
 // Resolve explicit editor scope using the PostgreSQL-aware splitter. Empty selections
 // never fall back to a script. Explain uses a selection or the current statement.
 SqlRange executionRange(const std::string &, std::size_t cursor, SqlRange selection,

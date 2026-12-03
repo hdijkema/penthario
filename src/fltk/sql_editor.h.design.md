@@ -17,3 +17,11 @@ copyJavascriptArray calls that conversion before publishing to native clipboard 
 it ignores detached editors and reports conversion errors in a translated dialog.
 Both editor and host menus call this same GUI-thread method. Buffer ownership
 remains with the host; no query execution or persistence is involved.
+
+nameResult(position) is a GUI-thread editing action. A nonnegative position is a
+UTF-8 byte index (the context-menu click); -1 uses the existing insertion point.
+It resolves one statement using splitSql, prefills a translated native input
+dialog, and applies one undoable buffer replacement. Cancel, no statement and
+malformed SQL leave text/selection unchanged; the latter cases show an alert.
+An empty/whitespace name removes real annotations; embedded line breaks are
+rejected. The ordinary host modify callback handles dirty/recovery state.

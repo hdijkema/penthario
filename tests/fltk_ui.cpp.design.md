@@ -81,3 +81,11 @@ The translation regression formats structured completions in en/nl/de, asserting
 localized success/cancel/failure/transaction status, retained timing and unchanged
 server diagnostic identifiers. It also checks Dutch dynamic target/catalog/search
 messages, then restores English for following fixture scenarios.
+
+resultNames exercises actual native result-name input dialogs with synthetic SQL:
+Unicode insertion in the clicked statement, distant caret/selection preservation,
+single Undo, CRLF rename/prefill, Cancel, duplicate-name removal retaining strings
+and comments, inline statements and insertion at the caret boundary. A native
+Dutch context-menu mnemonic reaches the same command; existing execution shortcut
+tests ensure the added menu item does not shift command dispatch. No SQL, native
+clipboard or user files are involved.

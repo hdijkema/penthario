@@ -2,6 +2,10 @@
 
 Core owns the value types shared by the GUI and session worker. Statement retains
 the exact SQL and UTF-8 byte offset from splitSql, including leading comments.
+Statement.result_names holds absolute byte ranges for all recognized leading
+result-name line comments, excluding their LF/CRLF endings. The last annotation
+still supplies title; strings, dollar bodies and nested block comments never
+become annotations. SqlEditor uses these ranges to edit names without another lexer.
 executionRange resolves current-statement, selection or whole-script scope without
 executing SQL. Explain uses selected SQL when present, otherwise the cursor's
 statement. Empty selection is an error, never an implicit whole-script fallback.
