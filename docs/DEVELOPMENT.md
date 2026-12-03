@@ -356,3 +356,16 @@ tab painting remains the docking component's responsibility. Classic is still a
 CSS palette with the base native scheme; there is no true CSS-disable switch yet.
 A future restart-based native mode must avoid adapter/native mutations at startup;
 live switching would also require restoring earlier palette/font/boxtype state.
+
+## License grants and removal of unused migration
+
+The eleven original fltk-* libraries now use LGPL-2.0-only WITH FLTK-exception
+under the owner-approved grant. External notices and the separate engine/app
+licenses are unchanged. Penthario ships matching widget notice copies, pins the
+four source commits in direct/offline builds and labels them in About accordingly.
+
+The legacy INI workspace import menu, host implementation, reader, declarations
+and isolated fixture are removed. JSON workspace/monitor layout, SQL recovery,
+native vault identity and current query file/library behavior are retained.
+The dock float glyph now shows two complete overlapping window outlines without
+changing its hit rectangle or float/redock action.

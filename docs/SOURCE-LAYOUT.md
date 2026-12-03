@@ -20,7 +20,6 @@ The current application is in `src/fltk/`:
 | admin_sql, admin_dialogs | Validated administrative SQL and native dialogs |
 | tool_job | PostgreSQL subprocesses, backup/restore and elapsed/log progress |
 | xlsx_writer | Minimal libxlsxwriter wrapper and atomic file publication |
-| legacy_workspace | Read-only legacy workspace migration |
 | i18n | Embedded native translation catalog |
 | theme, themes.h.in | Embedded CSS themes, custom stylesheets and native widget styling |
 

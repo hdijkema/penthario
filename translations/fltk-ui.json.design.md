@@ -27,3 +27,5 @@ generated JavaScript and SQL contents are never localized.
 Library inventory headings, project/license links and version/notice explanations
 have Dutch and German translations. Version numbers and proper library names
 remain unchanged.
+
+Unused legacy Import/Workspace command captions are removed with the feature.

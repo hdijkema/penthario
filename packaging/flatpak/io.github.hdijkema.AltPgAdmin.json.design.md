@@ -19,3 +19,7 @@ its enlarged style value; the source-only Flatpak graph does so automatically.
 
 The current CSS pin is 0.3.0 for late native-menu defaults, real popup insets and
 neutral tab/readable list-selection roles. It matches the direct CMake source pin.
+
+All four widget sources are pinned to full commits containing the owner-approved
+LGPL-2.0-only WITH FLTK-exception grant; cell/toolbar no longer use older tags.
+The manifest contract checks agreement for all four direct/offline sources.

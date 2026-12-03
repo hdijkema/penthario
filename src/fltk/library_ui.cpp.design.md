@@ -35,3 +35,6 @@ whose text matches a translation source key retain their original identity.
 
 The saved-query tree context menu applies shared native popup defaults before
 adding actions. No padding is inserted into labels, category names or menu paths.
+
+The legacy INI import command/implementation is removed. This module now owns
+only current saved-query/library workflows and does not migrate old settings.

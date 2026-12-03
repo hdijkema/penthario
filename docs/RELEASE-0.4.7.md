@@ -25,3 +25,7 @@ Follow-up UI corrections before drafting: measured popup gutters on both sides,
 neutral active About tabs and readable native tree/list selection colors.
 Shared CSS version is 0.3.0; existing menus retain native shortcuts/checks/submenus.
 No true CSS-disable option is included in this release.
+
+Additional cleanup: the obsolete legacy INI workspace import is removed. Shared
+widget notices/About labels use LGPL-2.0-only WITH FLTK-exception; independent
+dependencies keep their terms. The dock float glyph shows overlapping windows.

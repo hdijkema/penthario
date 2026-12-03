@@ -20,3 +20,6 @@ Storage cases cover combined name/category editing with retained SQL/widths and
 case-insensitive collision rejection. On Windows, a real metadata sharing lock
 permits reads while denying replacement; save/edit must report failure and restore
 original SQL/name. This lock test is platform-specific, not POSIX validation.
+
+Legacy INI parser cases/fixture are removed with that unused feature. Current
+JSON persistence, library, export and crash-recovery contracts remain tested.

@@ -115,19 +115,19 @@
         {
           "type": "git",
           "url": "https://github.com/hdijkema/fltk-css.git",
-          "commit": "f805385df7c6387405dc9d6fa335e6bd10a1c996",
+          "commit": "2ee268459f88066911f74d094c568da2f97a196f",
           "dest": "vendor/fltk-css"
         },
         {
           "type": "git",
           "url": "https://github.com/hdijkema/fltk-cell.git",
-          "tag": "v0.1.0",
-          "dest": "vendor/fltk-cell"
+          "dest": "vendor/fltk-cell",
+          "commit": "908bb9c0d2e678dec7bd5f21466054edd5b55bc4"
         },
         {
           "type": "git",
           "url": "https://github.com/hdijkema/fltk-dock.git",
-          "commit": "9461f2a0c3cbbb444e9bdc346eb252e5dc21c0c5",
+          "commit": "16d11f28519aac8558eee4d002c9139b2faf5a12",
           "dest": "vendor/fltk-dock"
         },
         {
@@ -145,8 +145,8 @@
         {
           "type": "git",
           "url": "https://github.com/hdijkema/fltk-toolbar.git",
-          "tag": "v0.1.1",
-          "dest": "vendor/fltk-toolbar"
+          "dest": "vendor/fltk-toolbar",
+          "commit": "78e31c62f5e7a4cc0bdb8965c0acb2da60cca8f5"
         }
       ],
       "no-make-install": true,

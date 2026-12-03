@@ -86,7 +86,7 @@ rename it; leaving the name empty restores the default title.
 
 The default application uses **FLTK**, **fltk-css** and **fltk-cell**, with STL
 values and libpq worker sessions.
-See [FLTK implementation](docs/FLTK.md) for limits and migration details.
+See [FLTK implementation](docs/FLTK.md) for limits and workspace storage details.
 
 - [User and build guide](docs/USER-GUIDE.md): detailed usage, shortcuts, settings,
   dependencies, local builds and tests.

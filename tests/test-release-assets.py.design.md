@@ -8,3 +8,7 @@ match the actual CMake fallback, preventing silent use of older UI adapters.
 This increment runs the two manifest cases on Windows. Full publisher scenarios
 require a compatible POSIX shell/test environment and are not counted as passed
 evidence here. Apple notarization is outside these release assembly fixtures.
+
+All four widget source commits must now match direct CMake builds. This also
+ensures offline packages carry the same explicit FLTK-exception grants instead
+of staging pre-relicense cell/toolbar tags. No publishing is performed.

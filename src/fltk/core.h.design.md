@@ -16,3 +16,6 @@ owned JavaScript array literal. Each LF-delimited line becomes one string; blank
 and trailing lines and CR bytes are retained. Empty input becomes one empty item.
 Joining the items with LF restores the exact input. Invalid UTF-8 throws; this
 pure conversion has no clipboard, editor, file or server side effects.
+
+The configuration-directory declaration now describes retained JSON/native-vault
+identity; there is no legacy INI import path. Normal persistence is unchanged.

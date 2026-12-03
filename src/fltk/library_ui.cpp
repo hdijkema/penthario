@@ -1,5 +1,4 @@
 #include "window.h"
-#include "legacy_workspace.h"
 #include <FL/Fl_Native_File_Chooser.H>
 #include <FL/Fl.H>
 #include <FL/fl_ask.H>
@@ -12,97 +11,6 @@
 #include <FL/Fl_Return_Button.H>
 namespace pgjr
 {
-void Window::importWorkspace()
-{
-    Fl_Native_File_Chooser chooser;
-    chooser.title("Import legacy workspace");
-    chooser.type(Fl_Native_File_Chooser::BROWSE_FILE);
-    chooser.filter("Workspace\t*.ini");
-    if (chooser.show())
-        return;
-    auto source = std::filesystem::u8path(chooser.filename());
-    if (chooseAction(
-            "Import profiles, tabs and saved queries? Existing tabs are kept, query-file collisions are "
-            "skipped and no SQL runs. Old settings remain untouched. Enter passwords again when connecting.",
-            "Cancel", "Import", nullptr) != 1)
-        return;
-    try
-    {
-        auto state = readLegacyWorkspace(source);
-        auto imported = state["profiles"].get<std::vector<Profile>>();
-        auto categories = readLegacyCategories(source.parent_path() / "queries/categories.ini");
-        save();
-        std::map<std::string, std::string> ids;
-        for (auto p : imported)
-        {
-            auto old = p.id;
-            if (p.id.empty() || profile(p.id))
-                p.id = newId();
-            ids[old] = p.id;
-            profiles_.push_back(p);
-            auto *item = tree_->add(tree_->root(), p.name.c_str());
-            nodes_[item] = {0, p.id, p.database, "", "", false};
-        }
-        for (const auto &entry : state["tabs"])
-        {
-            auto old = entry.value("profile", "");
-            newQuery(ids.count(old) ? ids[old] : "", entry.value("database", "postgres"),
-                     entry.value("sql", ""), entry.value("name", "Query"));
-            current()->path = entry.value("path", "");
-            current()->saved_name = entry.value("library", "");
-            current()->bom = entry.value("bom", false);
-            current()->dirty = entry.value("dirty", true);
-            if (!current()->saved_name.empty())
-            {
-                current()->path.clear();
-                current()->bom = false;
-            }
-            current()->rename(current()->name);
-            current()->result->widths(entry.value("widths", std::vector<int>{}));
-            current()->editor->insert_position(
-                std::clamp(entry.value("cursor", 0), 0, current()->sql.length()));
-        }
-        QueryLibrary library(settings_.parent_path() / "queries");
-        std::set<std::string> existing;
-        for (const auto &entry : library.entries())
-            existing.insert(entry.name);
-        auto directory = source.parent_path() / "queries";
-        int copied = 0, skipped = 0;
-        if (std::filesystem::exists(directory))
-            for (const auto &file : std::filesystem::directory_iterator(directory))
-                if (file.is_regular_file() && file.path().extension() == ".sql")
-                {
-                    auto name = file.path().stem().u8string();
-                    if (existing.count(name) || !library.existingName(name).empty())
-                    {
-                        ++skipped;
-                        continue;
-                    }
-                    QueryLibrary::validate(name);
-                    library.save(name, readFile(file.path()), categories[name]);
-                    existing.insert(name);
-                    ++copied;
-                }
-        for (const auto &entry : state["history"])
-        {
-            if (history_.size() == 100)
-                break;
-            auto history = entry;
-            auto old = history.value("profile", "");
-            history["profile"] = ids.count(old) ? ids[old] : "";
-            history_.push_back(std::move(history));
-        }
-        refreshLibrary();
-        save();
-        tree_->redraw();
-        fl_message("Imported %d query files; skipped %d existing files. No SQL was executed.", copied,
-                   skipped);
-    }
-    catch (const std::exception &e)
-    {
-        fl_alert("Import failed: %s", e.what());
-    }
-}
 void Window::refreshLibrary(bool reload)
 {
     library_items_.clear();

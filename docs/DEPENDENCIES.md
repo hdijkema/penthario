@@ -11,10 +11,10 @@ For the public APIs and C++ usage examples of the four widget libraries, see
 | Component | Selected release | Purpose |
 | --- | --- | --- |
 | [FLTK](https://www.fltk.org/) | 1.4.5 (`release-1.4.5`) | Native widgets, drawing, SVG |
-| [fltk-css](https://github.com/hdijkema/fltk-css) | 0.3.0 (`f805385df7c6387405dc9d6fa335e6bd10a1c996`) | Styles and native widget property mapping |
-| [fltk-cell](https://github.com/hdijkema/fltk-cell) | 0.1.0 (`v0.1.0`) | Typed cell drawers/editors |
-| [fltk-dock](https://github.com/hdijkema/fltk-dock) | 0.2.3 (`9461f2a0c3cbbb444e9bdc346eb252e5dc21c0c5`) | Dockable tool windows and rectangular tabs |
-| [fltk-toolbar](https://github.com/hdijkema/fltk-toolbar) | 0.1.1 (`v0.1.1`) | Toolbar layout and SVG buttons |
+| [fltk-css](https://github.com/hdijkema/fltk-css) | 0.3.0 (`2ee268459f88066911f74d094c568da2f97a196f`) | Styles and native widget property mapping |
+| [fltk-cell](https://github.com/hdijkema/fltk-cell) | 0.1.1 (`908bb9c0d2e678dec7bd5f21466054edd5b55bc4`) | Typed cell drawers/editors |
+| [fltk-dock](https://github.com/hdijkema/fltk-dock) | 0.2.3 (`16d11f28519aac8558eee4d002c9139b2faf5a12`) | Dockable tool windows and rectangular tabs |
+| [fltk-toolbar](https://github.com/hdijkema/fltk-toolbar) | 0.1.1 (`78e31c62f5e7a4cc0bdb8965c0acb2da60cca8f5`) | Toolbar layout and SVG buttons |
 | [nlohmann/json](https://github.com/nlohmann/json) | 3.12.0 | Workspace and metadata |
 | [hrantzsch/keychain](https://github.com/hrantzsch/keychain) | 1.3.1 | Windows Credential Manager, macOS Keychain, Linux Secret Service |
 | [libxlsxwriter](https://github.com/jmcnamara/libxlsxwriter) | 1.2.4 | XLSX output |
@@ -35,8 +35,8 @@ changes; builds do not silently choose whatever happens to be newest that day.
 ## Current native widget correction pins
 
 Direct CMake and offline Flatpak builds both select CSS 0.3.0 at
-`f805385df7c6387405dc9d6fa335e6bd10a1c996` and dock 0.2.3 at
-`9461f2a0c3cbbb444e9bdc346eb252e5dc21c0c5`. The manifest regression checks their
+`2ee268459f88066911f74d094c568da2f97a196f` and dock 0.2.3 at
+`16d11f28519aac8558eee4d002c9139b2faf5a12`. The manifest regression checks their
 agreement. Installed packages must meet these minima. Native source and independent
 installed-consumer tests passed on Windows; local checkout overrides remain available.
 The following tag verification is historical evidence for earlier releases.
@@ -70,8 +70,8 @@ remain subject to their hosted runners.
 
 Local development uses explicit `PGADM_FLTK_CELL_SOURCE_DIR`,
 `FLTK_CELL_CSS_SOURCE_DIR`, `PGADM_FLTK_DOCK_SOURCE_DIR` and
-`PGADM_FLTK_TOOLBAR_SOURCE_DIR` paths. Empty paths mean installed packages or tagged
-release downloads. Invalid nonempty overrides fail instead of silently falling
+`PGADM_FLTK_TOOLBAR_SOURCE_DIR` paths. Empty paths mean installed packages or pinned
+source downloads. Invalid nonempty overrides fail instead of silently falling
 back. `build-fltk.cmd` selects the sibling checkouts explicitly.
 
 Linux requires X11/Xft/OpenGL development packages as selected by FLTK, libpq,
@@ -80,3 +80,15 @@ access itself does not require a credential vault. Match PostgreSQL command-line
 tools to the server major version or newer for backups. Debian's default client
 may be older than a PostgreSQL 18 server; install matching tools and put them on
 PATH. Distribution notices accompany the packaged dependencies.
+
+## Shared widget license policy
+
+Original code in the four FLTK widget dependencies uses
+LGPL-2.0-only WITH FLTK-exception, matching the owner's policy for all eleven
+fltk-* projects. Full root grants and updated asset notices are retained. The
+exception applies to each widget library explicitly; unrelated/transitive code
+keeps its own terms. Penthario's own license is unchanged.
+
+Direct CMake and offline Flatpak builds pin all four widgets to the matching
+licensed source commits, including cell and toolbar. These replace older tags
+without moving those tags. Local source overrides can still supply explicit SDKs.

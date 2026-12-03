@@ -66,3 +66,6 @@ system-row wheel movement without changing settings or accessing user data.
 
 Window::about now lives in about.cpp, isolating the tabbed identity/dependency
 dialog and its generated build metadata from query orchestration.
+
+File no longer exposes the legacy workspace import submenu. Current JSON restore,
+automatic SQL recovery and file open/save behavior remain available.

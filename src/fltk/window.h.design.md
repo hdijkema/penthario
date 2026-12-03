@@ -25,3 +25,6 @@ save/edit form and updates its caller's draft only after persistence succeeds.
 The four theme actions refer to shared fltk-css standard themes; query/library
 widgets borrow the same stylesheet. Generic theme ownership is in the library,
 while SQL/result/icon overlays and workspace preferences remain in Penthario.
+
+The unused importWorkspace declaration is removed with the legacy INI UI/parser.
+The current workspace persistence and recovery contracts are unchanged.

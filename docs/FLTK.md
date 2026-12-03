@@ -1,6 +1,6 @@
 ---
 title: FLTK implementation
-description: "Features, limits and workspace migration for the native C++ and FLTK implementation of penthario."
+description: "Features, limits and workspace storage for the native C++ and FLTK implementation of penthario."
 ---
 
 # FLTK implementation
@@ -53,7 +53,7 @@ EXPLAIN ANALYZE executes SQL. Rollback cannot undo sequence increments or extern
 effects. Completion is a local keyword/catalog aid, not a PostgreSQL parser.
 Technical error messages may remain English or use the server's language.
 
-## Workspace migration
+## Workspace storage
 
 Penthario retains the existing JSON workspace location and credential-store
 identity, so saved profiles, queries and passwords remain available. The
@@ -61,11 +61,9 @@ identity, so saved profiles, queries and passwords remain available. The
 under `%APPDATA%/Hans` on Windows, `~/Library/Application Support` on macOS,
 and `$XDG_CONFIG_HOME` (or `~/.config`) on Linux.
 
-Use the import command to read an legacy workspace INI and its saved query
-library. Original files are retained; conflicting named queries are skipped.
-Profile passwords are not imported. Enter them again and select
-Remember password to save them in the native operating-system vault. Passwords
-are excluded from JSON. Importing/restoring tabs never executes saved SQL.
+The legacy INI workspace importer has been removed. Normal JSON workspace
+restoration and periodic SQL recovery remain available. Restoring tabs never
+executes saved SQL; passwords stay in the native operating-system vault.
 
 `--settings-file <path>` isolates the workspace. `--startup-check` opens and
 closes without saving, and `--startup-report <path>` records toolkit/version

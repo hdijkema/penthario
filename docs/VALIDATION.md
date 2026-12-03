@@ -298,3 +298,29 @@ its release draft. The CSS source pin includes the new exported late-menu helper
 matching consumers are rebuilt. Menubar title spacing, ownerless/OS popup geometry
 and other-platform runtime qualification remain outside this correction. No true
 CSS-off control is implemented; Classic still applies CSS.
+
+## 3 December 2026: shared license grants and removal of legacy import
+
+All eleven original fltk-* projects now carry the owner-approved
+LGPL-2.0-only WITH FLTK-exception grant, full FLTK COPYING terms and consistent
+current README/source-header declarations. The license audit compares the common
+full text and verifies unchanged hashes for independently retained external license
+notices. Historical tags and third-party grants were not rewritten. Existing
+uncommitted calendar implementation files and writer image.png were not staged.
+
+Penthario ships matching copies for its four widget dependencies, labels them in
+About and pins their licensed sources consistently for direct/Flatpak builds.
+Both manifest contracts pass. The About license table was visually inspected.
+Application licensing, the independent engine and external dependency terms remain
+unchanged. No release or tag is created by this change.
+
+The legacy INI import action/host declaration/reader/fixture is removed from source
+and the build. Current JSON restore, library/SQL files, profile-vault identity and
+crash/restart recovery remain covered: all five Windows application CTests pass.
+The dock float control now draws overlapping windows, with unchanged actions/hit
+regions. Its native source suite and installed-consumer suite each pass 1/1; its
+actual application rendering was inspected. Other-platform runtime qualification
+and new clean-machine installer checks were not run for this change.
+
+The separate executable is build/interaction/license-cleanup/penthario.exe,
+version 0.4.7. Existing user applications and real settings/databases were untouched.

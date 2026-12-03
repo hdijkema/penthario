@@ -167,7 +167,7 @@ Use **View → Theme** to select Light, Dark, Classic or Office. You can load, r
 save custom CSS there too. The workspace remembers your theme and custom file.
 See [themes](THEMES.md) for examples and supported selectors.
 
-## Settings and migration
+## Settings and workspace storage
 
 The workspace remembers the main window's position, normal size and maximized
 state, plus docked/floating panel placement, sizes, grouping and visibility.
@@ -196,9 +196,8 @@ without blocking an independent normal save. Use one process per settings path.
 Dialog rectangles are checked against the
 current screens before display, including after a monitor is disconnected.
 
-See [workspace migration](FLTK.md#workspace-migration) for locations and import
-from a legacy workspace. Original settings and SQL files are preserved;
-reenter passwords in the native vault. Use `--language nl`, `en` or `de` for an
+See [workspace storage](FLTK.md#workspace-storage) for settings locations.
+There is no legacy INI import action. Use `--language nl`, `en` or `de` for an
 explicit interface language. Technical/server messages may remain English.
 
 See [development](DEVELOPMENT.md) for building and tests, and

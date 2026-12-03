@@ -33,3 +33,7 @@ one pinned variable shared by fetch and the inventory. No new dependency.
 CSS 0.3.0 supplies the exported late-menu helper and measured native popup insets.
 Installed packages must provide that version; direct/Flatpak source pins agree.
 All dependent source targets rebuild against the extended style contract.
+
+The obsolete INI workspace parser is removed from the core target. All four
+widget sources now pin the owner-approved FLTK-exception license commits in
+direct/offline builds; cell now requires 0.1.1. Existing app licensing is retained.

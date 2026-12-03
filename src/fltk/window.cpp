@@ -380,9 +380,6 @@ Window::Window(FLTK_Css &stylesheet, std::filesystem::path settings, bool smoke)
         "File/Save SQL...", FL_CTRL + 's', [](Fl_Widget *, void *p) { static_cast<Window *>(p)->saveSql(); },
         FL_MENU_DIVIDER);
     action(
-        "File/Import/Workspace...", 0,
-        [](Fl_Widget *, void *p) { static_cast<Window *>(p)->importWorkspace(); }, FL_MENU_DIVIDER);
-    action(
         "File/Close tab", FL_CTRL + 'w', [](Fl_Widget *, void *p) { static_cast<Window *>(p)->closeQuery(); },
         FL_MENU_DIVIDER);
     action("File/Exit", FL_ALT + FL_F + 4, [](Fl_Widget *, void *p) { static_cast<Window *>(p)->exit(); });

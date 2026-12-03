@@ -114,7 +114,6 @@ class Window : public Fl_Css_Window
     {
         return theme_;
     }
-    void importWorkspace();
     void exportCsv();
     void exportExcel();
     void databaseTask(int);
