@@ -16,6 +16,12 @@ class SqlEditor : public Fl_Text_Editor
         words_ = std::move(words);
     }
     void complete();
+    // Format the selection, or the whole buffer if unselected, using sqlJavascriptArray.
+    // GUI thread only; no buffer/cursor/undo changes. A detached editor formats empty SQL.
+    // Returns owned text; invalid UTF-8 throws. copyJavascriptArray publishes to clipboard 1
+    // only after conversion succeeds, reports errors in a dialog and ignores detached editors.
+    std::string javascriptArray() const;
+    void copyJavascriptArray();
     // Host-owned action; empty for a standalone editor. Invoked only by the menu.
     std::function<void()> save_query;
     std::function<void(QueryAction)> run_query;

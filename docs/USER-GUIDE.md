@@ -61,6 +61,22 @@ Ctrl+F searches and Ctrl+H opens replacement. Tab/Shift+Tab indent a selection,
 Ctrl+/ toggles line comments. Ctrl+S saves the SQL file or named query. F2 renames
 the tab; Ctrl+W closes it with a prompt for unsaved changes.
 
+Use **Edit > Copy as JavaScript array**, or right-click in the SQL editor, to copy
+selected SQL as an array literal with one string per line. Without a selection it
+copies the entire query. Quotes, backslashes and control characters are escaped;
+Unicode, blank lines and trailing newlines are retained. For example:
+
+```javascript
+const sql = [
+  "SELECT name",
+  "FROM people;"
+].join("\n");
+```
+
+The clipboard contains just the array (no variable declaration or `.join` call).
+Joining with `"\n"` restores the copied SQL, including line endings and comments.
+Copying does not execute SQL or modify the editor.
+
 Save named query stores SQL in the query library, with an optional category and
 column widths. The right panel opens these queries and earlier history entries.
 Use Query > Saved queries > Refresh after changing SQL files outside the application.

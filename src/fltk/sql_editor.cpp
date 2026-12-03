@@ -3,6 +3,7 @@
 #include <FL/Fl_Menu_Button.H>
 #include <FL/Fl.H>
 #include <FL/Fl_Menu_Item.H>
+#include <FL/fl_ask.H>
 #include <algorithm>
 #include <cctype>
 #include <cstdlib>
@@ -37,6 +38,32 @@ SqlEditor::SqlEditor(int x, int y, int w, int h) : Fl_Text_Editor(x, y, w, h)
     linenumber_font(FL_COURIER);
     linenumber_size(12);
 }
+// Read the current native selection without changing it or the insertion point.
+// The same conversion feeds the editor context menu and the host Edit menu.
+std::string SqlEditor::javascriptArray() const
+{
+    if (!buffer())
+        return sqlJavascriptArray("");
+    char *raw = buffer()->selected() ? buffer()->selection_text() : buffer()->text();
+    const std::string sql = raw;
+    std::free(raw);
+    return sqlJavascriptArray(sql);
+}
+// Conversion completes before changing the system clipboard. No SQL is executed.
+void SqlEditor::copyJavascriptArray()
+{
+    if (!buffer())
+        return;
+    try
+    {
+        const auto value = javascriptArray();
+        Fl::copy(value.c_str(), static_cast<int>(value.size()), 1);
+    }
+    catch (const std::exception &ex)
+    {
+        fl_alert(tr("Cannot copy SQL as a JavaScript array: %s"), ex.what());
+    }
+}
 int SqlEditor::handle(int event)
 {
     // Reuse FLTK editing commands, but supply a localized, host-aware context menu.
@@ -47,6 +74,7 @@ int SqlEditor::handle(int event)
         Fl_Menu_Button menu(Fl::event_x(),Fl::event_y(),0,0);
         menu.add(tr("Cut"),0,nullptr,nullptr,buffer()->selected() ? 0 : FL_MENU_INACTIVE);
         menu.add(tr("Copy"),0,nullptr,nullptr,buffer()->selected() ? 0 : FL_MENU_INACTIVE);
+        menu.add(tr("Copy as JavaScript array"));
         menu.add(tr("Paste"));
         menu.add(tr("Select all"),FL_CTRL+'a',nullptr,nullptr,FL_MENU_DIVIDER);
         menu.add(tr("Save as named query..."),FL_CTRL+FL_SHIFT+'s',nullptr,nullptr,save_query ? 0 : FL_MENU_INACTIVE);
@@ -60,10 +88,11 @@ int SqlEditor::handle(int event)
         const auto action=chosen-menu.menu();
         if (action==0) kf_cut(0,this);
         if (action==1) kf_copy(0,this);
-        if (action==2) kf_paste(0,this);
-        if (action==3) kf_select_all(0,this);
-        if (action==4 && save_query) save_query();
-        if (action>=5 && action<=9 && run_query) run_query(static_cast<QueryAction>(action-5));
+        if (action==2) copyJavascriptArray();
+        if (action==3) kf_paste(0,this);
+        if (action==4) kf_select_all(0,this);
+        if (action==5 && save_query) save_query();
+        if (action>=6 && action<=10 && run_query) run_query(static_cast<QueryAction>(action-6));
         return 1;
     }
     if (event == FL_KEYDOWN)

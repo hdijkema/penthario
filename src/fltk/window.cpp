@@ -387,6 +387,13 @@ Window::Window(FLTK_Css &stylesheet, std::filesystem::path settings, bool smoke)
         "File/Close tab", FL_CTRL + 'w', [](Fl_Widget *, void *p) { static_cast<Window *>(p)->closeQuery(); },
         FL_MENU_DIVIDER);
     action("File/Exit", FL_ALT + FL_F + 4, [](Fl_Widget *, void *p) { static_cast<Window *>(p)->exit(); });
+    action("Edit/Copy as JavaScript array", 0,
+           [](Fl_Widget *, void *p)
+           {
+               auto *t = static_cast<Window *>(p)->current();
+               if (t)
+                   t->editor->copyJavascriptArray();
+           }, FL_MENU_DIVIDER);
     action("Edit/Find...", FL_CTRL + 'f', [](Fl_Widget *, void *p) { static_cast<Window *>(p)->find(); });
     action(
         "Edit/Find and replace...", FL_CTRL + 'h',

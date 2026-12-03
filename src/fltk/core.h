@@ -37,6 +37,10 @@ std::vector<Statement> splitSql(const std::string &, std::string &error);
 std::string quoteIdentifier(const std::string &);
 std::string quoteLiteral(const std::string &);
 std::string csvField(const std::string &);
+// Return a JavaScript array literal with one string per LF-delimited SQL line.
+// Joining with "\n" restores the exact UTF-8 input, including empty/trailing lines
+// and CR bytes. No SQL parsing or side effects; invalid UTF-8 throws before copying.
+std::string sqlJavascriptArray(const std::string &);
 std::string readFile(const std::filesystem::path &);
 std::string readSqlFile(const std::filesystem::path &, bool *bom = nullptr);
 // Write beside the destination and atomically replace it; failed publication preserves the previous file.

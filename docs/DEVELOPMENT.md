@@ -314,3 +314,14 @@ consume their release without notifying tab ancestors. Source and installed SDK
 regressions prove a following single tab click selects its page. ResultTable wheel
 handling advances rows per Windows preference (or pages), retaining native scroll
 callbacks, horizontal handling and selected values. Neither fix runs SQL.
+
+## SQL copying for JavaScript
+
+Edit and the SQL context menu call SqlEditor::copyJavascriptArray on the GUI
+thread. SqlEditor::javascriptArray copies the selection, or the whole buffer if
+unselected, and delegates to core's pure sqlJavascriptArray. It splits on LF and
+uses the existing JSON serializer plus escaped JS line/paragraph separators.
+Only successful conversion publishes to native clipboard 1; errors are shown in
+a translated alert. No session, saved query, buffer, caret or undo state changes.
+Core tests prove exact LF-join reconstruction; native tests prove editor scope and
+translated menu discovery without changing the OS clipboard.

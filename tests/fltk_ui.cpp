@@ -535,10 +535,34 @@ struct CatalogTest
         renamed->dirty = false;
         window.closeQuery();
     }
+    // Verify selection/whole-query scope without changing the user's system clipboard.
+    // The host and editor menus use the same conversion and publication method.
+    static void javascriptCopy(Window &window)
+    {
+        Fl_Text_Buffer sql;
+        SqlEditor editor(0, 0, 320, 180);
+        require(editor.javascriptArray() == sqlJavascriptArray(""), "Detached SQL editor formats an empty array item");
+        editor.buffer(&sql);
+        const std::string source = "SELECT 'caf\u00e9';\n\nSELECT \"name\";\n";
+        sql.text(source.c_str());
+        editor.insert_position(3);
+        require(editor.javascriptArray() == sqlJavascriptArray(source), "Unselected JavaScript copy uses the whole query");
+        const int first = static_cast<int>(source.find('\''));
+        const int last = static_cast<int>(source.find('\'', first + 1) + 1);
+        sql.select(first, last);
+        require(editor.javascriptArray() == sqlJavascriptArray("'caf\u00e9'"), "JavaScript copy uses the exact partial-line Unicode selection");
+        int selected_first = 0, selected_last = 0;
+        require(sql.selection_position(&selected_first, &selected_last) && selected_first == first && selected_last == last &&
+                    editor.insert_position() == 3, "JavaScript conversion preserves selection and insertion point");
+        sql.unselect();
+        require(editor.javascriptArray() == sqlJavascriptArray(source), "Repeated conversion leaves the entire SQL buffer unchanged");
+        require(window.menu_->find_item("Edit/Copy as JavaScript array"), "JavaScript copy is discoverable in Edit");
+    }
     // Exercise actual nested tab input and host/library actions on isolated files.
     // The test never executes SQL and never invokes the OS clipboard commands.
     static void interactions(Window &window,QueryTab &tab,const std::filesystem::path &directory)
     {
+        javascriptCopy(window);
         queryForms(window,directory);
         tableWheel(window);
         singleClicks(window,tab);
@@ -585,6 +609,7 @@ struct CatalogTest
         Fl::remove_timeout(choose,&save); tab.editor->save_query=original_save;
         require(save.invoked && saved==1,"Localized SQL context Save as named query reaches the host once");
         window.changeLanguage("nl");
+        require(window.menu_->find_item("Bewerken/Kopi\u00ebren als JavaScript-array"), "JavaScript copy has a Dutch Edit menu entry");
         require(window.execution_menu_->size()>=6 && (window.execution_menu_->menu()[1].flags&FL_MENU_INACTIVE),
                 "Native toolbar execution menu exposes explicit actions and disables empty selection");
         snapshot(window,directory/"readiness-nl.png");

@@ -1,4 +1,12 @@
 {
+  "Copy as JavaScript array": {
+    "nl": "Kopiëren als JavaScript-array",
+    "de": "Als JavaScript-Array kopieren"
+  },
+  "Cannot copy SQL as a JavaScript array: %s": {
+    "nl": "SQL kan niet als JavaScript-array worden gekopieerd: %s",
+    "de": "SQL kann nicht als JavaScript-Array kopiert werden: %s"
+  },
   "Tables": {
     "nl": "Tabellen",
     "de": "Tabellen"

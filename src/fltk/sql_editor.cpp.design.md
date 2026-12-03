@@ -15,3 +15,14 @@ The native context menu dispatches Statement/Selection/Script/Explain/ExplainAna
 through the optional run_query callback. F5, Shift+F5, Ctrl+F5, F7 and Shift+F7 match
 the host menu. Selecting/dismissing actions preserves normal editing/undo state;
 execution scope is resolved by core, not by the context menu.
+
+## Copy SQL as JavaScript
+
+Copy as JavaScript array sits beside Copy in the context menu and stays available
+without a selection. javascriptArray reads the selected text or entire borrowed
+buffer, frees the native text copy, and delegates to sqlJavascriptArray. The host
+Edit menu calls the same copyJavascriptArray publication method. Conversion must
+succeed before Fl::copy writes clipboard 1; a translated alert reports failures.
+No selection means the entire script, independently of the cursor statement or
+execution options. Tests verify partial-line Unicode selection, whole-buffer
+fallback and preserved cursor/selection/text without changing the OS clipboard.

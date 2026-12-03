@@ -10,3 +10,9 @@ Profile serialization excludes passwords; Cell/Section retain exact server value
 
 File IO uses explicit paths and atomic replacement. No widget or database connection
 is owned here. Parser, Unicode position and scope tests live in fltk_core.cpp.
+
+sqlJavascriptArray accepts UTF-8 text independently of SQL validity and returns an
+owned JavaScript array literal. Each LF-delimited line becomes one string; blank
+and trailing lines and CR bytes are retained. Empty input becomes one empty item.
+Joining the items with LF restores the exact input. Invalid UTF-8 throws; this
+pure conversion has no clipboard, editor, file or server side effects.

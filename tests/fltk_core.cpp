@@ -104,6 +104,35 @@ int main(int argc, char **argv)
                 "PostgreSQL character positions map to UTF-8 bytes");
         require(pgjr::quoteIdentifier("a\"b") == "\"a\"\"b\"", "Identifier escaping");
         require(pgjr::csvField("a\"b") == "\"a\"\"b\"", "CSV escaping");
+        require(pgjr::sqlJavascriptArray("SELECT \"name\", 'a\\b';\nFROM people;") ==
+                    "[\n  \"SELECT \\\"name\\\", 'a\\\\b';\",\n  \"FROM people;\"\n]",
+                "SQL JavaScript array has readable lines and escaped quotes/backslashes");
+        const std::vector<std::string> javascript_cases = {
+            "", "SELECT 1;", "\n", "\nSELECT 1;\n\n", "SELECT 1;\r\n-- comment\r\n",
+            "SELECT '\r\t\b\f';", std::string("a\0b", 3),
+            "-- caf\u00e9 \U0001f337\nSELECT $$quotes ' \" \\ ;$$;\n-- final comment",
+            "SELECT '\u2028\u2029';", "SELECT 'unfinished"
+        };
+        for (const auto &sql : javascript_cases)
+        {
+            const auto encoded = pgjr::sqlJavascriptArray(sql);
+            const auto lines = pgjr::Json::parse(encoded);
+            require(lines.is_array() && !lines.empty(), "JavaScript copy is always an array of strings");
+            std::string restored;
+            for (std::size_t i = 0; i < lines.size(); ++i)
+            {
+                if (i) restored += '\n';
+                restored += lines[i].get<std::string>();
+            }
+            require(restored == sql, "JavaScript array joined with LF restores every SQL byte");
+        }
+        require(pgjr::sqlJavascriptArray("caf\u00e9 \U0001f337").find("caf\u00e9 \U0001f337") != std::string::npos &&
+                    pgjr::sqlJavascriptArray("\u2028\u2029") == "[\n  \"\\u2028\\u2029\"\n]",
+                "JavaScript copy preserves readable Unicode and escapes JS line separators");
+        bool invalid_javascript_utf8 = false;
+        try { pgjr::sqlJavascriptArray(std::string("\xff", 1)); }
+        catch (const pgjr::Json::type_error &) { invalid_javascript_utf8 = true; }
+        require(invalid_javascript_utf8, "Invalid UTF-8 is reported rather than silently changing SQL");
         auto temp =
             std::filesystem::temp_directory_path() / std::filesystem::u8path("pgjr-test-" + pgjr::newId());
         std::filesystem::create_directory(temp);

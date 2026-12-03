@@ -4,6 +4,10 @@ Window builds native menus/docking/query pages, restores an explicit workspace a
 drains session worker events. QueryTab composes editor, result grid, messages and
 execution-plan options. resize uses actual native tab page bounds.
 
+Edit > Copy as JavaScript array delegates to the current SqlEditor, which owns
+selection-versus-whole-buffer scope and clipboard publication. The same action is
+in the editor context menu. Window does not duplicate escaping or execute SQL.
+
 Result callbacks route retained-preview CSV/XLSX export; SqlEditor saving reuses
 saveNamed. Saved-query tree reselect callbacks permit double-click on an already
 selected query; only a mapped leaf and the appropriate press trigger open/menu.

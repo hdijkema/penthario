@@ -238,3 +238,18 @@ No database, normal user workspace or system preference was modified.
 The new executable is built separately under build/interaction/themes; open user
 processes were left running. Windows native evidence does not establish other
 platform/package behavior or a representative usability trial.
+
+## 3 December 2026: SQL copying as a JavaScript array
+
+Windows/MSVC Release builds and the five existing CTests pass. New core cases
+verify formatted JavaScript/JSON strings and exact LF-join reconstruction for
+quotes, backslashes, controls/NUL, CRLF, empty/trailing lines, Unicode and dollar
+bodies. Incomplete SQL is accepted; invalid UTF-8 is reported without replacement.
+Native editor cases verify exact selection/whole-query scope and preserved text,
+cursor and selection, plus English/Dutch Edit entries. Existing native context
+menu dispatch remains covered after adding the copy item. Tests do not write the
+OS clipboard or execute SQL; native clipboard interoperability is not a new
+qualification claim. No new dependency or storage format is introduced.
+
+The new test executable is build/interaction/javascript-copy/penthario.exe. Earlier
+user processes and real settings/databases remain untouched.

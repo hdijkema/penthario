@@ -44,3 +44,9 @@ never changed. These do not establish macOS/Linux behavior or full accessibility
 The form/theme matrix is rendered in Dutch. A stored category named Category
 must remain literal even while the caption becomes Categorie, preventing accidental
 renaming of user data through menu localization.
+
+The JavaScript-copy fixture reads whole-buffer and partial-line Unicode selections
+through an actual SqlEditor, verifies preserved text/cursor/selection, and checks
+the English/Dutch Edit entries. Existing native context shortcuts still dispatch
+their original host actions after adding the copy item. The fixture never writes
+the system clipboard; publication uses the existing native Fl::copy mechanism.

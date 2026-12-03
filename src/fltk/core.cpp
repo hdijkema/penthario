@@ -21,6 +21,35 @@
 
 namespace pgjr
 {
+// JSON string escaping also produces JavaScript literals. Preserve readable UTF-8,
+// but escape JS line/paragraph separators for consumers with older JS parsers.
+std::string sqlJavascriptArray(const std::string &sql)
+{
+    auto lines = Json::array();
+    std::size_t start = 0;
+    while (true)
+    {
+        const auto end = sql.find('\n', start);
+        lines.push_back(sql.substr(start, end == std::string::npos ? end : end - start));
+        if (end == std::string::npos)
+            break;
+        start = end + 1;
+    }
+    const auto encoded = lines.dump(2);
+    std::string result;
+    result.reserve(encoded.size());
+    for (std::size_t i = 0; i < encoded.size();)
+    {
+        if (encoded.compare(i, 3, "\xe2\x80\xa8") == 0 || encoded.compare(i, 3, "\xe2\x80\xa9") == 0)
+        {
+            result += encoded[i + 2] == '\xa8' ? "\\u2028" : "\\u2029";
+            i += 3;
+        }
+        else
+            result += encoded[i++];
+    }
+    return result;
+}
 std::filesystem::path executableDirectory()
 {
 #ifdef _WIN32

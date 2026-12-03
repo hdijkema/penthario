@@ -5,6 +5,11 @@ positions, libraries and atomic persistence. Recovery cases verify the latest
 checkpoint, previous-copy fallback, stale-baseline rejection, preserved corruption
 and IO failure reporting. No normal user settings or credentials are read.
 
+JavaScript-array cases verify readable escaping and exact LF-join reconstruction
+for quotes, backslashes, controls/NUL, CRLF, empty/trailing lines, Unicode and dollar
+bodies. Incomplete SQL can be copied; invalid UTF-8 must fail without replacement.
+These are pure conversion tests, with no GUI, clipboard or server involvement.
+
 Server cases run only when the isolated runner provides a port and owned data
 directory. They verify the actual data_directory before mutations. Readiness cases
 add failed-transaction/Rollback transitions and a structured second-statement

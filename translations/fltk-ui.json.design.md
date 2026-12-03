@@ -19,3 +19,7 @@ the editable ANALYZE warning explains actual execution beneath the options.
 Office is a standard-theme menu entry and Category is translated as Categorie /
 Kategorie in the shared-field save/edit form. Identifiers and category values are
 user data and remain untranslated.
+
+Copy as JavaScript array and its conversion-error alert have Dutch/German
+translations. The same command caption is used by Edit and the SQL context menu;
+generated JavaScript and SQL contents are never localized.
