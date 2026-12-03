@@ -104,7 +104,7 @@ the local validation baseline; the hosted workflows build the other platforms.
 Documentation and source comments are written in English.
 
 Dependency versions are selected by explicit tags or source commits. Native styling
-requires **fltk-css 0.1.4** and docking **fltk-dock 0.2.2**, with matching pinned
+requires **fltk-css 0.1.5** and docking **fltk-dock 0.2.3**, with matching pinned
 source commits for direct and Flatpak builds. `fltk-cell` remains at **v0.1.0**
 and `fltk-toolbar` at **v0.1.1**.
 Local development can use explicit sibling source paths instead. See
@@ -113,8 +113,7 @@ Local development can use explicit sibling source paths instead. See
 See [LICENSE](LICENSE) for the project licence. Third-party icon and library
 licence notices are included with the source and distribution packages.
 
-Appearance can be changed under **View > Theme**. Built-in Light, Dark and
-Classic themes support local CSS overrides; see [themes](docs/THEMES.md).
+Appearance can be changed under **View > Theme**. Built-in Light, Dark, Classic and Office themes support local CSS overrides; see [themes](docs/THEMES.md).
 
 The [native interaction follow-up](docs/INTERACTION.md) documents result/query
 context menus, saved-query actions, nested tab input and current theme behavior.
@@ -135,3 +134,10 @@ Library save-as uses a single Name/Category form with inline validation and expl
 replacement consent. Existing library queries save directly with Ctrl+S. Toolbar
 Play on Execution plan follows the editable ANALYZE option; a visible warning
 explains actual execution. F7 and Shift+F7 remain the explicit plan shortcuts.
+
+
+Generic themes now come from fltk-css's canonical CSS/compiled standard sources;
+Penthario keeps SQL/result/icon overlays in assets/themes. The save/edit form uses
+consistent CSS input/compound frames and helper spacing. See [theme ownership and
+runtime overrides](docs/THEMES.md). Native tab selection now responds to one click
+after child editing, and table wheel movement follows the Windows row/page setting.

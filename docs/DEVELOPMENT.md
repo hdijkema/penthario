@@ -299,3 +299,18 @@ share the form. Cancel publishes nothing; bindings change only after persistence
 Ctrl+S for a bound library query is direct. QueryLibrary::edit updates name/category
 together; save restores SQL on a reported metadata failure. File designs document
 cross-file crash/concurrent-writer limits; no database/dependency is introduced.
+
+
+## Shared themes and native input correction
+
+FLTK_Css::theme_source provides the canonical library CSS for light/dark/classic/
+office. Penthario appends only SQL/result/icon overlays and then user CSS. Its
+save/edit form uses Fl_Css_Input and Fl_Css_Input_Choice for consistent CSS frames,
+with an explicit helper gap and aligned captions. Theme source details and the
+build-time C++ embedding contract are in docs/THEMES.md.
+
+fltk-dock 0.2.3 resets content routing on every new press: native children may
+consume their release without notifying tab ancestors. Source and installed SDK
+regressions prove a following single tab click selects its page. ResultTable wheel
+handling advances rows per Windows preference (or pages), retaining native scroll
+callbacks, horizontal handling and selected values. Neither fix runs SQL.

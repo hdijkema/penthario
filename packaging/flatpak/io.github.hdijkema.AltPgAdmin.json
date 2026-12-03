@@ -115,7 +115,7 @@
         {
           "type": "git",
           "url": "https://github.com/hdijkema/fltk-css.git",
-          "commit": "b4b56ae6f01db1b2d03c13db0f4ff9ad7f0ac33e",
+          "commit": "335eb96c3eca7b8c97d5c7343d5140738b7ca82b",
           "dest": "vendor/fltk-css"
         },
         {
@@ -127,7 +127,7 @@
         {
           "type": "git",
           "url": "https://github.com/hdijkema/fltk-dock.git",
-          "commit": "11a24a22865039d3b5133d030b6dbd98f837d321",
+          "commit": "9461f2a0c3cbbb444e9bdc346eb252e5dc21c0c5",
           "dest": "vendor/fltk-dock"
         },
         {

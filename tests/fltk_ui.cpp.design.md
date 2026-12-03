@@ -33,3 +33,14 @@ explicit replacement and combined rename/category with preserved SQL/open bindin
 Fixture tabs are explicitly selected before closing. query-save-form.png records
 the real form. Plan cases verify editable ANALYZE, an inline warning and contextual
 Play on the owned PostgreSQL fixture, including rollback of its actual UPDATE.
+
+The native input follow-up checks exactly one press/release after child input
+for query and result tabs, and current-system row/page wheel behavior with large
+and reversed deltas, bounds, horizontal input and preserved selection. Form cases
+render each standard theme and its real opened dropdown, asserting CSS frame
+ownership and alignment. All inputs target owned fixtures; OS settings are read,
+never changed. These do not establish macOS/Linux behavior or full accessibility.
+
+The form/theme matrix is rendered in Dutch. A stored category named Category
+must remain literal even while the caption becomes Categorie, preventing accidental
+renaming of user data through menu localization.

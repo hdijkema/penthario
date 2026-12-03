@@ -248,21 +248,23 @@ bool Window::queryDetails(SavedQuery &draft,bool editing)
     if(!editing && !tab) return false;
     std::string sql;
     if(tab) { char *raw=tab->sql.text(); sql=raw; std::free(raw); }
-    Fl_Double_Window dialog(520,265,editing ? "Edit saved query" : "Save query");
-    Fl_Css_Input name(css,112,22,384,30,"Name"); name.value(draft.name.c_str());
-    Fl_Input_Choice category(112,68,384,30,"Category");
+    Fl_Double_Window dialog(520,352,editing ? "Edit saved query" : "Save query");
+    Fl_Box name_label(24,20,472,20,"Name"); name_label.align(FL_ALIGN_LEFT|FL_ALIGN_INSIDE);
+    Fl_Css_Input name(css,24,44,472,32,"Name"); name.labeltype(FL_NO_LABEL); name.value(draft.name.c_str());
+    Fl_Box category_label(24,88,472,20,"Category"); category_label.align(FL_ALIGN_LEFT|FL_ALIGN_INSIDE);
+    Fl_Css_Input_Choice category(css,24,112,472,32,"Category"); category.labeltype(FL_NO_LABEL);
     std::set<std::string> categories;
     for(const auto &entry : entries) if(!entry.category.empty()) categories.insert(entry.category);
     std::vector<Fl_Menu_Item> choices;
     for(const auto &value : categories) { Fl_Menu_Item item{}; item.label(value.c_str()); choices.push_back(item); }
     choices.push_back(Fl_Menu_Item{});
-    category.menubutton()->copy(choices.data()); category.value(draft.category.c_str());
-    Fl_Box hint(112,102,384,22,"Choose a category or type a new one. Blank means no category.");
-    hint.align(FL_ALIGN_LEFT|FL_ALIGN_INSIDE|FL_ALIGN_WRAP); hint.labelsize(11);
-    Fl_Check_Button replace(112,132,384,26,"Replace the existing query"); replace.hide();
-    Fl_Box feedback(24,166,472,40); feedback.align(FL_ALIGN_LEFT|FL_ALIGN_INSIDE|FL_ALIGN_WRAP);
-    Fl_Button cancel(274,222,105,30,"Cancel");
-    Fl_Return_Button accept(391,222,105,30,"Save");
+    category.value(draft.category.c_str());
+    Fl_Css_Box hint(css,24,156,472,36,"Choose a category or type a new one. Blank means no category.");
+    hint.css_classes({"description"}); hint.align(FL_ALIGN_LEFT|FL_ALIGN_INSIDE|FL_ALIGN_WRAP);
+    Fl_Check_Button replace(24,204,472,26,"Replace the existing query"); replace.hide();
+    Fl_Css_Box feedback(css,24,242,472,40); feedback.css_classes({"warning"}); feedback.align(FL_ALIGN_LEFT|FL_ALIGN_INSIDE|FL_ALIGN_WRAP);
+    Fl_Css_Button cancel(css,274,300,105,32,"Cancel");
+    Fl_Css_Widget<Fl_Return_Button> accept(css,391,300,105,32,"Save"); accept.css_classes({"primary"});
     bool submit=false,valid=false;
     std::string last_name=name.value(),canonical;
     std::function<void()> validate=[&] {
@@ -295,7 +297,11 @@ bool Window::queryDetails(SavedQuery &draft,bool editing)
     accept.callback([](Fl_Widget *,void *data) { *static_cast<bool *>(data)=true; },&submit);
     cancel.callback([](Fl_Widget *,void *data) { static_cast<Fl_Window *>(data)->hide(); },&dialog);
     dialog.end(); dialog.set_modal();
-    localize(dialog); theme_.apply(dialog);
+    localize(dialog);
+    // Category labels are user data. Populate after translating UI captions so
+    // a category called "Category" or "General" cannot be renamed by localization.
+    category.menubutton()->copy(choices.data());
+    theme_.apply(dialog);
     DialogPlacement placement(dialog,dialogs_,editing ? "edit-query" : "save-query",*this);
     validate();
     name.insert_position(name.size(),0); name.take_focus(); dialog.show(); name.take_focus();

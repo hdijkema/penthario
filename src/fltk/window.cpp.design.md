@@ -52,3 +52,10 @@ Library save-as is implemented by the shared queryDetails form in library_ui.cpp
 Plan execution failures remain visible on the plan page, including their error
 text. This preserves contextual Play intent on retry instead of switching it to
 ordinary SQL execution through an automatic Messages-page change.
+
+## Shared themes and tab/wheel regressions
+
+The theme menu includes Office and retains per-workspace selection. Generic base
+CSS lives in fltk-css; this app composes SQL/result/icon overlays. Native app tests
+alternate document/output tab clicks after editor/table/checkbox input and verify
+system-row wheel movement without changing settings or accessing user data.

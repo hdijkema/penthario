@@ -990,5 +990,13 @@
   "ANALYZE executes SQL, including writes. Changes are rolled back; sequence and external effects may persist.": {
     "nl": "ANALYZE voert SQL daadwerkelijk uit, inclusief wijzigingen. Wijzigingen worden teruggedraaid; sequenties en externe effecten kunnen blijven bestaan.",
     "de": "ANALYZE führt SQL tatsächlich aus, auch Schreibvorgänge. Änderungen werden zurückgerollt; Sequenzen und externe Effekte können bestehen bleiben."
+  },
+  "Category": {
+    "nl": "Categorie",
+    "de": "Kategorie"
+  },
+  "Office": {
+    "nl": "Office",
+    "de": "Office"
   }
 }

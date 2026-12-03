@@ -205,6 +205,7 @@ struct CatalogTest
         auto *previous=window.current();
         QueryLibrary library(window.settings_.parent_path()/"queries");
         library.save("Existing query","SELECT 'old';","Group/one",{160});
+        library.save("Literal category","SELECT 1;","Category",{160});
         window.newQuery({}, {}, "SELECT 'draft';", "New draft");
         auto *draft=window.current();
         struct Form { Fl_Window *window; Fl_Input *name; Fl_Input_Choice *category; Fl_Check_Button *replace; Fl_Button *save,*cancel; };
@@ -231,8 +232,40 @@ struct CatalogTest
             auto f=form(); f.name->value("Cancelled query"); f.name->do_callback();
             f.category->value("Unused category"); f.cancel->do_callback();
         };
-        Fl::add_timeout(.05,invoke,&action); window.saveNamed(); Fl::remove_timeout(invoke,&action);
-        require(draft->saved_name.empty() && draft->dirty && library.existingName("Cancelled query").empty(),"Cancel preserves unsaved editor binding and creates no library entry");
+        const auto old_theme=window.theme().name(); const auto old_css=window.theme().file();
+        const auto old_language=language(); language("nl");
+        for(const char* palette : {"light","dark","classic","office"})
+        {
+            window.useTheme(palette);
+            action=[&] {
+                auto f=form();
+                auto *styled=dynamic_cast<Fl_Css_Input_Choice *>(f.category);
+                auto *name=dynamic_cast<Fl_Css_Input *>(f.name);
+                require(styled && name && styled->css_style().border_width>=1 && name->css_style().border_width>=1,
+                        "Both fields use CSS input frames in every standard theme");
+                require(f.category->x()==f.name->x() && f.category->w()==f.name->w(),"Name and category share a field alignment grid");
+                bool literal_category=false;
+                for(const auto* item=f.category->menubutton()->menu();item && item->text;++item)
+                    if(std::string(item->label())=="Category") literal_category=true;
+                require(literal_category,"Dutch UI translation never changes category data matching a source caption");
+                snapshot(*f.window,directory/(std::string("query-form-")+palette+".png"));
+                bool menu_seen=false;
+                std::function<void()> observe=[&] {
+                    auto *popup=Fl::grab(); require(popup,"Category dropdown is open");
+                    snapshot(*popup,directory/(std::string("query-menu-")+palette+".png"));
+                    menu_seen=true; Fl::e_keysym=FL_Escape; Fl::e_state=0; Fl::handle(FL_KEYDOWN,popup);
+                };
+                Fl::add_timeout(.05,invoke,&observe);
+                auto *arrow=f.category->menubutton();
+                mouse(*f.window,FL_PUSH,arrow->x()+10,arrow->y()+10);
+                Fl::remove_timeout(invoke,&observe); require(menu_seen,"Category popup renders in the selected theme");
+                f.name->value("Cancelled query"); f.name->do_callback();
+                f.category->value("Unused category"); f.cancel->do_callback();
+            };
+            Fl::add_timeout(.05,invoke,&action); window.saveNamed(); Fl::remove_timeout(invoke,&action);
+            require(draft->saved_name.empty() && draft->dirty && library.existingName("Cancelled query").empty(),"Cancel preserves unsaved editor binding and creates no library entry");
+        }
+        language(old_language); window.useTheme(old_theme,old_css);
         action=[&] {
             auto f=form();
             require(std::string(f.name->value())=="New draft","Save suggests the current tab name");
@@ -281,7 +314,93 @@ struct CatalogTest
                 library.read("Renamed query").find("direct save")!=std::string::npos,"Combined metadata edit updates open binding and preserves saved SQL");
         window.tabs_->value(replacement); window.closeQuery();
         window.tabs_->value(draft); window.closeQuery(); window.tabs_->value(previous);
-        library.remove("Existing query"); library.remove("Renamed query"); window.refreshLibrary();
+        library.remove("Existing query"); library.remove("Renamed query"); library.remove("Literal category"); window.refreshLibrary();
+    }
+    // Dispatch wheel events through a real table; read but never change the user's
+    // Windows preference. Native scroll callbacks must update row positions/limits.
+    static void tableWheel(Window &owner)
+    {
+        struct Table : ResultTable
+        {
+            using ResultTable::ResultTable;
+            int pixels() const { return vscrollbar->value(); }
+            int horizontal() const { return hscrollbar->value(); }
+            int maximum() const { return static_cast<int>(vscrollbar->maximum()); }
+            int viewport() const { return tih; }
+        };
+        Fl_Double_Window fixture(520,360,"Table wheel contracts");
+        auto *table=new Table(12,12,496,336,owner.css);
+        fixture.end();
+        Section section; section.columns={"row"}; section.count=200;
+        for(int i=0;i<200;++i) { Cell cell; cell.text=std::to_string(i); section.rows.push_back({cell}); }
+        table->append(0,std::move(section)); table->col_width(0,1000);
+        fixture.show(); Fl::check();
+        table->set_selection(5,0,5,0); const auto selected=table->selectionText();
+        auto wheel=[&](int dy,int dx=0) {
+            Fl::e_x=table->x()+100; Fl::e_y=table->y()+80;
+            Fl::e_x_root=fixture.x_root()+Fl::e_x; Fl::e_y_root=fixture.y_root()+Fl::e_y;
+            Fl::e_dy=dy; Fl::e_dx=dx; Fl::e_state=0;
+            Fl::handle(FL_MOUSEWHEEL,&fixture); Fl::e_dy=Fl::e_dx=0;
+        };
+        unsigned lines=3; bool page=false;
+#ifdef _WIN32
+        UINT setting=3;
+        if(SystemParametersInfoW(SPI_GETWHEELSCROLLLINES,0,&setting,0))
+        { page=setting==WHEEL_PAGESCROLL; if(!page) lines=setting; }
+#endif
+        const double step=page ? std::max(27,table->viewport()-27) : static_cast<double>(lines)*27;
+        wheel(1);
+        require(table->pixels()==static_cast<int>(std::min(step,static_cast<double>(table->maximum()))),
+                "One wheel unit follows the system row/page preference instead of 16 pixels");
+        wheel(-1); require(table->pixels()==0,"Reverse wheel returns to the first row");
+        wheel(4);
+        require(table->pixels()==static_cast<int>(std::min(4*step,static_cast<double>(table->maximum()))),"Multi-unit wheel input retains its magnitude");
+        wheel(-10000); require(table->pixels()==0,"Wheel cannot scroll above the first row");
+        wheel(10000);
+        require(table->pixels()==(lines || page ? table->maximum() : 0),"Large wheel input clamps to the last row or respects disabled wheel scrolling");
+        const auto vertical=table->pixels(); wheel(0,1);
+        require(table->pixels()==vertical && table->horizontal()>0,"Horizontal wheel remains native and does not move vertical rows");
+        require(table->selectionText()==selected,"Wheel scrolling preserves exact selected cells");
+        fixture.hide();
+    }
+    // Use painted label hit areas rather than hard-coded label widths, including
+    // translated names. Every press/release pair must select its target once.
+    static void tabClick(Window &window,fltk_dock::Tabs &tabs,Fl_Widget &page)
+    {
+        int hit=-1;
+        for(int x=tabs.x()+8;x<tabs.x()+tabs.w()-8;++x)
+            if(tabs.which(x,tabs.y()+14)==&page) { hit=x+8; break; }
+        require(hit>=0,"Target tab label is visible");
+        mouse(window,FL_PUSH,hit,tabs.y()+14); mouse(window,FL_RELEASE,hit,tabs.y()+14);
+        require(tabs.value()==&page,"One native press/release pair selects the clicked tab");
+    }
+    static void singleClicks(Window &window,QueryTab &tab)
+    {
+        window.newQuery({}, {}, {}, "Single-click query"); auto *other=window.current();
+        for(int i=0;i<4;++i)
+        {
+            mouse(window,FL_PUSH,other->editor->x()+80,other->editor->y()+20);
+            mouse(window,FL_RELEASE,other->editor->x()+80,other->editor->y()+20);
+            tabClick(window,*window.tabs_,tab);
+            mouse(window,FL_PUSH,tab.editor->x()+80,tab.editor->y()+20);
+            mouse(window,FL_RELEASE,tab.editor->x()+80,tab.editor->y()+20);
+            tabClick(window,*window.tabs_,*other);
+        }
+        window.tabs_->value(other); window.closeQuery(); window.tabs_->value(&tab);
+        tab.output->value(tab.plan_panel);
+        for(int i=0;i<4;++i)
+        {
+            mouse(window,FL_PUSH,tab.analyze->x()+8,tab.analyze->y()+12);
+            mouse(window,FL_RELEASE,tab.analyze->x()+8,tab.analyze->y()+12);
+            tabClick(window,*tab.output,*tab.result_panel);
+            mouse(window,FL_PUSH,tab.result->x()+40,tab.result->y()+50);
+            mouse(window,FL_RELEASE,tab.result->x()+40,tab.result->y()+50);
+            tabClick(window,*tab.output,*tab.message_panel);
+            mouse(window,FL_PUSH,tab.message_view->x()+40,tab.message_view->y()+20);
+            mouse(window,FL_RELEASE,tab.message_view->x()+40,tab.message_view->y()+20);
+            tabClick(window,*tab.output,*tab.plan_panel);
+        }
+        tab.output->value(tab.result_panel);
     }
     static void resultTools(Window &window)
     {
@@ -421,6 +540,8 @@ struct CatalogTest
     static void interactions(Window &window,QueryTab &tab,const std::filesystem::path &directory)
     {
         queryForms(window,directory);
+        tableWheel(window);
+        singleClicks(window,tab);
         tab.output->value(tab.plan_panel); Fl::check();
         for(auto *option : {tab.analyze,tab.buffers,tab.verbose,tab.costs,tab.timing})
         {

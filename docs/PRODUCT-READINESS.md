@@ -1,6 +1,6 @@
 # Functional and usability assessment
 
-Assessment date: 2026-12-02. Target: developers and PostgreSQL administrators who
+Assessment date: 2026-12-03. Target: developers and PostgreSQL administrators who
 already know SQL. Scope: the current Windows native application and the release
 scripts in this checkout. Other products are compared using their official current
 documentation, not a timed hands-on benchmark or a participant usability study.
@@ -87,6 +87,9 @@ components should be incorporated into Penthario.
 - [x] Combine library name/category entry with inline validation and explicit replacement.
 - [x] Keep direct save for existing library queries; reuse the form for metadata editing.
 - [x] Make plan Play contextual with editable ANALYZE, an inline warning and safe retry.
+
+- [x] Correct one-click tab routing after native child input and row-based wheel movement.
+- [x] Share standard CSS themes/compound field frames; capture each form/popup theme.
 
 ### 2. Representative user check
 

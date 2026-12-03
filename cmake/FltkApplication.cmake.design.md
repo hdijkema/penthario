@@ -19,3 +19,8 @@ penthario-core includes recovery.cpp, sharing existing atomic-file and JSON code
 without an additional dependency. With Python and native UI tests enabled,
 fltk-sql-recovery launches the owned crash/restart fixture with a 60-second timeout.
 The existing isolated PostgreSQL runner remains separate from ordinary CTest.
+
+This increment requires CSS 0.1.5 standard themes/compound fields and dock 0.2.3
+single-click gesture routing. Direct source and offline Flatpak pins must match.
+App themes.h now embeds only Penthario overlays; base theme embedding belongs to
+the CSS library. No extra GUI framework or preference database is introduced.

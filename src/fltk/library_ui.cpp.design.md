@@ -19,3 +19,16 @@ rename never replaces another query. IO errors stay inline with the form open.
 Cancel changes no files/bindings/dirty flags. saveNamed binds the editor only after
 publication. libraryAction reuses the form and updates open bindings after success.
 Ctrl+S of an existing library query remains direct with a translated saved status.
+
+## Standard CSS fields and layout
+
+Name and Category use CSS-aware input/compound wrappers, including shared border,
+radius, focused-child and disabled states. Labels share a left alignment column
+above the fields; hints begin twelve logical pixels below the category. Semantic
+input labels remain available while separate native labels paint the captions.
+Helper/validation labels use shared description/warning roles. Save is a CSS
+primary return button; categories include the corrected Dutch caption. Theme matrix
+captures include opened category popups for light/dark/classic/office.
+
+Category choices are populated after UI caption localization. User categories
+whose text matches a translation source key retain their original identity.

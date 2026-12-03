@@ -15,3 +15,7 @@ are translated separately from server text.
 The combined Save/Edit query form, replacement consent, inline validation and saved
 status messages have Dutch/German entries. Contextual Play has F7/Shift+F7 tooltips;
 the editable ANALYZE warning explains actual execution beneath the options.
+
+Office is a standard-theme menu entry and Category is translated as Categorie /
+Kategorie in the shared-field save/edit form. Identifiers and category values are
+user data and remain untranslated.

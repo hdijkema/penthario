@@ -21,3 +21,7 @@ editable ANALYZE checkbox select Explain/Explain Analyze. Explicit F5/F7/Shift+F
 commands retain fixed meanings. planOptionsChanged displays the execution warning
 and updates timing availability/layout. queryDetails composes the shared native
 save/edit form and updates its caller's draft only after persistence succeeds.
+
+The four theme actions refer to shared fltk-css standard themes; query/library
+widgets borrow the same stylesheet. Generic theme ownership is in the library,
+while SQL/result/icon overlays and workspace preferences remain in Penthario.

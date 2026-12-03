@@ -27,3 +27,13 @@ visible data cells only, selects one match and scrolls it into view. Retained
 batches/export remain untouched. copyText uses visible order. Status keeps total
 server row counts and clipping visible even during local exploration. An empty
 table paints a translated connect/run hint.
+
+## Native wheel movement
+
+Vertical wheel units advance whole current-height rows according to the read-only
+Windows wheel-lines preference, including zero/disabled and page mode. Other
+platforms use three rows per unit. Double arithmetic preserves multi-unit input
+without integer overflow before native scrollbar clamping; its normal callback
+updates row/viewport state. Horizontal wheel and scrollbar arrow/drag behavior
+remain native. Selected cells and retained rows do not change. Native UI tests
+exercise current system settings, reversal, large deltas, boundaries and selection.

@@ -17,13 +17,13 @@ FLTK_Css_Style Theme::style(const char *type, std::vector<std::string> classes) 
 }
 void Theme::load(const std::string &name, const std::filesystem::path &file)
 {
-    std::string source;
-    if (name == "light")
-        source = lightCss;
+    std::string source=FLTK_Css::theme_source(name);
+    if (name == "light" || name == "office")
+        source += lightCss;
     else if (name == "dark")
-        source = darkCss;
+        source += darkCss;
     else if (name == "classic")
-        source = classicCss;
+        source += classicCss;
     else
         throw std::invalid_argument("Unknown theme: " + name);
     if (!file.empty())
@@ -39,7 +39,8 @@ void Theme::load(const std::string &name, const std::filesystem::path &file)
     name_ = name;
     file_ = file;
     source_ = std::move(source);
-    Fl::scheme(name == "classic" ? "base" : "gtk+");
+    if(name=="classic") Fl::scheme("base");
+    else FLTK_Css::use_flat_scheme();
     sheet_.apply_palette("window", "editor");
 }
 void Theme::apply(Fl_Widget &widget, const char *type) const

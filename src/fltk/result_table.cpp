@@ -9,6 +9,9 @@
 #include <charconv>
 #include <numeric>
 #include <FL/fl_draw.H>
+#ifdef _WIN32
+#include <windows.h>
+#endif
 
 namespace pgjr
 {
@@ -136,6 +139,27 @@ int ResultTable::resizeColumnAt(int px, int py)
 }
 int ResultTable::handle(int event)
 {
+    if(event==FL_MOUSEWHEEL && Fl::event_dy() && !Fl::event_dx() && vscrollbar->visible())
+    {
+        // Native Fl_Scrollbar defaults to 16 pixels per wheel unit, less than one
+        // result row. Use rows and the Windows wheel preference, keeping scrollbar
+        // arrows, horizontal input and the user's selection independent.
+        unsigned lines=3;
+        bool page=false;
+#ifdef _WIN32
+        UINT setting=3;
+        if(SystemParametersInfoW(SPI_GETWHEELSCROLLLINES,0,&setting,0))
+        {
+            page=setting==WHEEL_PAGESCROLL;
+            if(!page) lines=setting;
+        }
+#endif
+        const int height=rows() ? std::max(1,row_height(std::clamp(row_position(),0,rows()-1))) : 27;
+        const double step=page ? std::max(height,tih-height) : static_cast<double>(lines)*height;
+        const int next=static_cast<int>(vscrollbar->clamp(vscrollbar->value()+step*Fl::event_dy()));
+        if(vscrollbar->value(next)) vscrollbar->do_callback();
+        return 1;
+    }
     if (event==FL_PUSH && Fl::event_button()==FL_RIGHT_MOUSE)
     {
         take_focus();

@@ -147,7 +147,7 @@ SQL. Use PostgreSQL tools for COPY protocol streaming.
 
 ## Appearance
 
-Use **View → Theme** to select Light, Dark or Classic. You can load, reload and
+Use **View → Theme** to select Light, Dark, Classic or Office. You can load, reload and
 save custom CSS there too. The workspace remembers your theme and custom file.
 See [themes](THEMES.md) for examples and supported selectors.
 
@@ -197,3 +197,9 @@ Invalid names/collisions appear inline. Replacement requires explicit checkbox
 consent; rename never replaces another query. Cancel changes no files or bindings.
 Ctrl+S on an existing library query saves directly and shows Query saved. Rename /
 category reuses the same themed form, preserving SQL and widths.
+
+
+The shared standard themes are maintained in fltk-css, with Penthario-specific
+SQL/result/icon overlays. CSS-aware Name/Category fields retain visible frames in
+all themes, including the opened category list. Table wheels move rows according
+to the system setting; horizontal scrolling and selection stay independent.

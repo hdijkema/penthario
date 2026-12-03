@@ -8,3 +8,8 @@ retains the native tab/browser fixes. Cell/toolbar retain their selected tags.
 The release-asset manifest test asserts version/path rewriting, all vendor overrides
 and agreement with the actual CMake source pins. These portable checks do not build
 or run a Flatpak; native Linux packaging remains a release gate.
+
+
+CSS 0.1.5 and dock 0.2.3 immutable source pins match direct CMake builds. The CSS
+source includes canonical themes and its CMake embedding template, so the offline
+build needs no separately downloaded theme resources.

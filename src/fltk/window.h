@@ -140,7 +140,7 @@ class Window : public Fl_Css_Window
     friend struct CatalogTest;
     Theme theme_;
     void applyTheme();
-    std::array<int, 3> theme_actions_{};
+    std::array<int, 4> theme_actions_{};
     std::vector<ToolButton *> tool_buttons_;
     fltk_toolbar::Toolbar *toolbar_;
     QueryTab *current();

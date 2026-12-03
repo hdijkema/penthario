@@ -514,7 +514,8 @@ Window::Window(FLTK_Css &stylesheet, std::filesystem::path settings, bool smoke)
         FL_MENU_RADIO);
     theme_actions_[2] = action(
         "View/Theme/Classic", 0, [](Fl_Widget *, void *p)
-        { static_cast<Window *>(p)->changeTheme("classic"); }, FL_MENU_RADIO | FL_MENU_DIVIDER);
+        { static_cast<Window *>(p)->changeTheme("classic"); }, FL_MENU_RADIO);
+    theme_actions_[3] = action("View/Theme/Office",0,[](Fl_Widget *,void *p) { static_cast<Window *>(p)->changeTheme("office"); },FL_MENU_RADIO|FL_MENU_DIVIDER);
     action("View/Theme/Load CSS...", 0,
            [](Fl_Widget *, void *p) { static_cast<Window *>(p)->loadThemeCss(); });
     action("View/Theme/Reload CSS", 0,
@@ -693,9 +694,9 @@ void Window::applyTheme()
             tabs->selection_color(theme_.style("editor").background);
     for (auto &tab : queries_)
         tab->applyTheme(theme_);
-    const char *names[] = {"light", "dark", "classic"};
-    for (int i = 0; i < 3; ++i)
-        menu_->mode(theme_actions_[i], FL_MENU_RADIO | (i == 2 ? FL_MENU_DIVIDER : 0) |
+    const char *names[] = {"light", "dark", "classic", "office"};
+    for (int i = 0; i < 4; ++i)
+        menu_->mode(theme_actions_[i], FL_MENU_RADIO | (i == 3 ? FL_MENU_DIVIDER : 0) |
                                            (theme_.name() == names[i] ? FL_MENU_VALUE : 0));
     const char *sources[] = {connectSvg, profileSvg, newSvg, runSvg, cancelSvg};
     const char *classes[] = {"connect", "profile", "new", "run", "cancel"};

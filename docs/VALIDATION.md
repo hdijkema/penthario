@@ -212,3 +212,29 @@ All fixture state and server ownership remain isolated from user settings/databa
 The open user test executable was kept running. This iteration's native binaries
 are built under build/interaction/usability; the earlier Release binaries remain
 separate. No clean-machine packaging or other-platform qualification is implied.
+
+
+## 3 December 2026: shared themes, tab clicks and table wheel
+
+fltk-dock 0.2.3's nested single-click test fails on the previous source and passes
+with per-press content routing. Both the source native suite and independently
+installed SDK consumer pass, retaining existing dock/drag/close/overflow cases.
+
+fltk-css 0.1.5 ships canonical light/dark/classic/office CSS plus generated immutable
+library sources. Three CSS suites and the installed SDK consumer pass. Palette
+checks measure normal/focused field boundary contrast and normal/disabled text;
+these are not whole-app accessibility certification. Native compound cases cover
+focus in children, disabled state, framed popups and cancellation for all themes.
+
+Penthario's native matrix captures the same form and real category popup in each
+theme. Name/category both use CSS field drawing with aligned captions and a helper
+gap. Application overlays contain SQL/result/icon rules only. Native tests also
+alternate one-click document/output changes after child input and check row-based
+wheel movement against the current read-only Windows preference, including reverse,
+large deltas, clamping, horizontal input and preserved selection. Zero/page branches
+are supported but the test does not change OS settings to force each preference.
+No database, normal user workspace or system preference was modified.
+
+The new executable is built separately under build/interaction/themes; open user
+processes were left running. Windows native evidence does not establish other
+platform/package behavior or a representative usability trial.
