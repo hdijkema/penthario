@@ -27,3 +27,6 @@ The manifest contract checks agreement for all four direct/offline sources.
 Current source/installed requirements are CSS 0.3.1 (padding inside hover rows)
 and dock 0.3.0 (unclipped page edges). Direct and offline full-commit pins match;
 all dependent static targets rebuild with the matching headers.
+
+CSS 0.3.2 additionally removes the default native raised-menubar inset. The
+source pin matches direct and offline builds; dock remains at 0.3.0.

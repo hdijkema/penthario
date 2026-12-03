@@ -377,3 +377,10 @@ fltk-dock 0.3.0 suppresses the redundant native five-pixel selection strip durin
 Tabs drawing. Its custom tab painter retains the requested fill/accent while the
 page's first pixels are no longer covered/clipped. Page positions and float-icon
 coordinates are unchanged. Static consumers rebuild with matching Tabs headers.
+
+## Native menubar join
+
+CSS 0.3.2 changes a native menubar's default raised box to flat geometry. FLTK's
+separate active title window then has only its one-pixel seam above the pulldown,
+without the raised-box gap. The pulldown frame, side/bottom insets and internal
+row padding are unchanged. Explicit custom bar boxes remain caller-owned.

@@ -4,6 +4,7 @@
 #include <fltk_cell_editor.h>
 #include <FL/Fl.H>
 #include <FL/Fl_Image_Surface.H>
+#include <FL/Fl_Menu_Window.H>
 #include <FL/Fl_PNG_Image.H>
 #include <FL/Fl_Help_View.H>
 #include <FL/Fl_Input_Choice.H>
@@ -561,6 +562,32 @@ struct CatalogTest
     }
     // Exercise actual nested tab input and host/library actions on isolated files.
     // The test never executes SQL and never invokes the OS clipboard commands.
+    // Composite only our owned root and its native menu windows for visual review.
+    // Native menus live in separate windows and do not appear in a root-only draw.
+    static void menubarSnapshot(Window &window,const std::filesystem::path &path)
+    {
+        struct Capture { Window* owner; std::filesystem::path path; } capture{&window,path};
+        auto take=[](void *data) {
+            auto& capture=*static_cast<Capture*>(data);
+            auto& owner=*capture.owner;
+            auto* grabbed=Fl::grab(); require(grabbed,"Synthetic menubar has grabbed its popup");
+            Fl_Image_Surface surface(owner.w(),owner.h());
+            Fl_Surface_Device::push_current(&surface); surface.draw(&owner);
+            for(auto* menu=Fl::first_window();menu;menu=Fl::next_window(menu))
+                if(menu->shown() && dynamic_cast<Fl_Menu_Window*>(menu))
+                    surface.draw(menu,menu->x_root()-owner.x_root(),menu->y_root()-owner.y_root());
+            std::unique_ptr<Fl_RGB_Image> pixels(surface.image());
+            Fl_Surface_Device::pop_current();
+            require(fl_write_png(capture.path.string().c_str(),pixels.get())==0,"Write native menubar composite");
+            const int key=Fl::e_keysym; Fl::e_keysym=FL_Escape;
+            Fl::handle(FL_KEYDOWN,grabbed); Fl::e_keysym=key;
+        };
+        Fl::e_x=window.menu_->x()+22; Fl::e_y=window.menu_->y()+12;
+        Fl::e_x_root=window.x_root()+Fl::e_x; Fl::e_y_root=window.y_root()+Fl::e_y;
+        Fl::add_timeout(.05,take,&capture);
+        window.menu_->play_menu(window.menu_->menu());
+        Fl::remove_timeout(take,&capture);
+    }
     static void interactions(Window &window,QueryTab &tab,const std::filesystem::path &directory)
     {
         javascriptCopy(window);
@@ -809,6 +836,7 @@ int main(int argc, char **argv)
         for (const char *theme : {"light", "dark"})
         {
             window.useTheme(theme);
+            pgjr::CatalogTest::menubarSnapshot(window,directory/(std::string("menubar-join-")+theme+".png"));
             auto *selected=browser->find_item(profile.name.c_str());
             browser->select_only(selected,0);
             const auto ink=fl_contrast(selected->labelfgcolor(),browser->selection_color());

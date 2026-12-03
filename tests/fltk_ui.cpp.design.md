@@ -65,3 +65,7 @@ proving the real app uses the measured menu gutter without changing command path
 The localized SQL-context snapshot includes a synthetic hover at the right row
 edge before the save shortcut. Shared CSS tests assert both padded edge pixels;
 this application fixture checks menu dispatch and captures the integration.
+
+Light/dark menubar composites draw the owned root plus its separately owned
+native menu/title windows. Timed Escape closes only the synthetic menu; native
+CSS contracts measure the join and test command activation in all four themes.

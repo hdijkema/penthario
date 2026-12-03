@@ -353,3 +353,22 @@ New executable: build/interaction/tab-menu-rows/penthario.exe (0.4.7). All tests
 owned fixtures, synthetic settings and windows; existing user applications and
 real databases/settings were untouched. No new other-platform or installer
 qualification, release publication or tag is implied.
+
+## 3 December 2026: native menubar-to-pulldown join
+
+CSS 0.3.2 removes the default native raised-menubar inset, retaining the separate
+pulldown frame and all internal row padding. A native menubar test opens real
+title/pulldown windows in all four palettes, measures their relative edges and
+selects a command. The pulldown starts at the bar bottom with only FLTK's one-pixel
+seam; the previous raised geometry leaves three pixels. Source CSS suites pass
+3/3 and the installed consumer passes 1/1.
+
+Penthario's direct/offline source pins agree. All five application CTests and two
+portable manifest checks pass on Windows/MSVC. Light/dark composite captures show
+the owned application root with its separate native menutitle and pulldown windows;
+both were visually inspected. Existing input/shortcut/recovery scenarios still
+pass. Tests use synthetic settings and owned windows, without desktop input or
+real database access. Other platforms and installers were not requalified.
+
+The new executable is build/interaction/menu-join/penthario.exe, version 0.4.7.
+Existing running user binaries were left in place.
