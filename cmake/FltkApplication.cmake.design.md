@@ -37,3 +37,7 @@ All dependent source targets rebuild against the extended style contract.
 The obsolete INI workspace parser is removed from the core target. All four
 widget sources now pin the owner-approved FLTK-exception license commits in
 direct/offline builds; cell now requires 0.1.1. Existing app licensing is retained.
+
+Current source/installed requirements are CSS 0.3.1 (padding inside hover rows)
+and dock 0.3.0 (unclipped page edges). Direct and offline full-commit pins match;
+all dependent static targets rebuild with the matching headers.

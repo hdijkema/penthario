@@ -341,13 +341,14 @@ needed to view it. Full third-party notices remain part of the existing packagin
 
 ## Native menu gutters and selection roles
 
-CSS 0.3.0 copies the active menu style and supplies a dedicated native boxtype
-with real insets. Standard themes add eight logical pixels per horizontal edge;
-FLTK also uses the inset for the outer vertical gutter. Main menu owners are
-styled through ordinary apply; late SQL/result/library contexts opt in with
-apply_menu_defaults. Native measurement, row hits, checks, shortcuts and submenu
-placement are retained. Labels and menu paths are not padded. Ownerless/OS popup
-paths and fixed menubar title spacing remain native.
+CSS 0.3.1 copies the active menu style and keeps a narrow native popup frame.
+A native label callback measures/draws eight logical pixels inside each normal
+row edge, so the hover highlight includes that space. Main menu owners are styled
+through ordinary apply; late SQL/result/library contexts call apply_menu_defaults
+after adding items. Native copy-on-write preserves readonly menu arrays and the
+current selection; item pointers may move on first styling. Menu strings remain
+unchanged. Checks, shortcuts, activation and submenu behavior stay native.
+Ownerless/OS popup and custom label paths retain their native geometry.
 
 Tabs use selection_color as a surface, while trees/lists use it as selection
 fill. Canonical CSS now gives tabs neutral active surfaces and uses blue values
@@ -369,3 +370,10 @@ and isolated fixture are removed. JSON workspace/monitor layout, SQL recovery,
 native vault identity and current query file/library behavior are retained.
 The dock float glyph now shows two complete overlapping window outlines without
 changing its hit rectangle or float/redock action.
+
+## Dock tab page edges
+
+fltk-dock 0.3.0 suppresses the redundant native five-pixel selection strip during
+Tabs drawing. Its custom tab painter retains the requested fill/accent while the
+page's first pixels are no longer covered/clipped. Page positions and float-icon
+coordinates are unchanged. Static consumers rebuild with matching Tabs headers.

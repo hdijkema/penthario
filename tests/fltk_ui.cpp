@@ -607,9 +607,17 @@ struct CatalogTest
         require(std::string(Fl_Input::copy_menu_text)=="Kopi\u00ebren","Native FLTK context captions follow Dutch");
         Key save{'s',FL_CTRL|FL_SHIFT};
         save.screenshot=directory/"sql-context-padded.png";
+        auto hover=[](void *) {
+            auto *popup=Fl::grab();
+            require(popup,"Synthetic SQL menu is open before hovering");
+            Fl::e_x=popup->w()-5; Fl::e_y=75;
+            Fl::e_x_root=popup->x_root()+Fl::e_x; Fl::e_y_root=popup->y_root()+Fl::e_y;
+            popup->handle(FL_MOVE);
+        };
+        Fl::add_timeout(.02,hover);
         Fl::add_timeout(.05,choose,&save);
         mouse(window,FL_PUSH,tab.editor->x()+60,tab.editor->y()+30,FL_RIGHT_MOUSE);
-        Fl::remove_timeout(choose,&save); tab.editor->save_query=original_save;
+        Fl::remove_timeout(choose,&save); Fl::remove_timeout(hover); tab.editor->save_query=original_save;
         require(save.invoked && saved==1,"Localized SQL context Save as named query reaches the host once");
         window.changeLanguage("nl");
         require(window.menu_->find_item("Bewerken/Kopi\u00ebren als JavaScript-array"), "JavaScript copy has a Dutch Edit menu entry");

@@ -12,8 +12,9 @@ Suggested notes for the GitHub release draft following 0.4.6.
   escaping and blank lines.
 - Shared light, dark, classic and Office themes, consistent editable input frames,
   improved single-click tabs and table wheel scrolling.
-- Roomier native menus through shared fltk-css 0.2.0, with configurable extra row
-  spacing. Native horizontal margins and keyboard/mouse handling are retained.
+- Roomier native menus through shared fltk-css 0.3.1, with configurable row
+  spacing and horizontal padding inside the hover highlight. Native keyboard/
+  mouse handling, checks, shortcuts and menu text are retained.
 - About > Libraries shows build/client versions, license labels and project/license
   links, in the active theme and supported interface languages.
 
@@ -21,11 +22,14 @@ Windows/MSVC local build/tests qualify this increment. Existing platform/install
 and product-readiness limits remain in VALIDATION.md and PRODUCT-READINESS.md;
 a release draft does not imply fresh macOS/Linux runtime or clean-machine testing.
 
-Follow-up UI corrections before drafting: measured popup gutters on both sides,
+Follow-up UI corrections before drafting: padding within hovered menu rows,
 neutral active About tabs and readable native tree/list selection colors.
-Shared CSS version is 0.3.0; existing menus retain native shortcuts/checks/submenus.
+Shared CSS version is 0.3.1; existing menus retain native shortcuts/checks/submenus.
 No true CSS-disable option is included in this release.
 
 Additional cleanup: the obsolete legacy INI workspace import is removed. Shared
 widget notices/About labels use LGPL-2.0-only WITH FLTK-exception; independent
 dependencies keep their terms. The dock float glyph shows overlapping windows.
+
+Dock tabs use fltk-dock 0.3.0 and no longer add a redundant white selection strip
+over the top edge of their page. Tab/page geometry and float actions are retained.

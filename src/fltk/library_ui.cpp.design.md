@@ -38,3 +38,6 @@ adding actions. No padding is inserted into labels, category names or menu paths
 
 The legacy INI import command/implementation is removed. This module now owns
 only current saved-query/library workflows and does not migrate old settings.
+
+Late native menus receive shared CSS defaults after item population so internal
+row padding participates in native hover, measurement and hit testing.

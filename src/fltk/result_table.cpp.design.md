@@ -41,3 +41,6 @@ exercise current system settings, reversal, large deltas, boundaries and selecti
 Its late result context menu uses the active fltk-css native menu defaults.
 This changes measured popup gutters/appearance, not result scope, copying or
 execution. The wheel policy remains local ResultTable behavior, independent of CSS.
+
+Late native menus receive shared CSS defaults after item population so internal
+row padding participates in native hover, measurement and hit testing.

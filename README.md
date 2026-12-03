@@ -104,7 +104,7 @@ the local validation baseline; the hosted workflows build the other platforms.
 Documentation and source comments are written in English.
 
 Dependency versions are selected by explicit tags or source commits. Native styling
-requires **fltk-css 0.3.0** and docking **fltk-dock 0.2.3**, with matching pinned
+requires **fltk-css 0.3.1** and docking **fltk-dock 0.3.0**, with matching pinned
 source commits for direct and Flatpak builds. `fltk-cell` remains at **v0.1.0**
 and `fltk-toolbar` at **v0.1.1**.
 Local development can use explicit sibling source paths instead. See

@@ -165,7 +165,6 @@ int ResultTable::handle(int event)
         take_focus();
         const int clicked_x=Fl::event_x();
         Fl_Menu_Button menu(Fl::event_x(),Fl::event_y(),0,0);
-        FLTK_Css::apply_menu_defaults(menu);
         const auto text=selectionText();
         menu.add(tr("Select all"),FL_CTRL+'a',nullptr,nullptr,rows() ? 0 : FL_MENU_INACTIVE);
         menu.add(tr("Copy selection"),FL_CTRL+'c',nullptr,nullptr,text.empty() ? FL_MENU_INACTIVE : 0);
@@ -176,6 +175,7 @@ int ResultTable::handle(int event)
         menu.add(tr("Sort ascending (loaded rows)"));
         menu.add(tr("Sort descending (loaded rows)"));
         menu.add(tr("Clear loaded-row sorting"));
+        FLTK_Css::apply_menu_defaults(menu);
         const auto *chosen=menu.popup();
         if (!chosen) return 1;
         const auto action=chosen-menu.menu();

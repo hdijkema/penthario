@@ -61,3 +61,7 @@ About now asserts that native active tabs share their neutral page surface.
 Tree selection captures verify the actual light-theme native foreground is white
 on blue. The native SQL popup is captured before a translated command is chosen,
 proving the real app uses the measured menu gutter without changing command paths.
+
+The localized SQL-context snapshot includes a synthetic hover at the right row
+edge before the save shortcut. Shared CSS tests assert both padded edge pixels;
+this application fixture checks menu dispatch and captures the integration.

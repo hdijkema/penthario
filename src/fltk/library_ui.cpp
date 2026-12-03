@@ -74,11 +74,11 @@ void Window::libraryMenu()
 {
     if (!library_items_.count(library_tree_->first_selected_item())) return;
     Fl_Menu_Button menu(Fl::event_x(),Fl::event_y(),0,0);
-    FLTK_Css::apply_menu_defaults(menu);
     menu.add(tr("Copy to current query window"));
     menu.add(tr("Open as new query"),0,nullptr,nullptr,FL_MENU_DIVIDER);
     menu.add(tr("Rename / category"));
     menu.add(tr("Delete query"));
+    FLTK_Css::apply_menu_defaults(menu);
     const auto *chosen=menu.popup();
     if (!chosen) return;
     const auto action=chosen-menu.menu();

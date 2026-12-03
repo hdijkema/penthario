@@ -324,3 +324,32 @@ and new clean-machine installer checks were not run for this change.
 
 The separate executable is build/interaction/license-cleanup/penthario.exe,
 version 0.4.7. Existing user applications and real settings/databases were untouched.
+
+## 3 December 2026: menu row padding and dock page edges
+
+fltk-css 0.3.1 moves the eight horizontal padding pixels inside measured normal
+menu labels. Native row highlights and right-edge hit regions include that space;
+the outer popup frame stays two pixels. Labels/paths are not changed. Native
+checks, shortcuts, activation and inline submenus remain in use. Readonly menu
+arrays exercise native copy-on-write, retained selection and idempotent styling.
+All four standard palettes pass pixel checks at both edges of an actual hovered
+native popup row. Source CSS suites pass 3/3; installed SDK consumer passes 1/1.
+
+fltk-dock 0.3.0 suppresses the redundant native five-pixel selection strip during
+rectangular Tabs painting while preserving the requested tab fill and page bounds.
+A three-pixel page-edge marker stays visible after switching and resizing. Source
+and independently installed native contract suites each pass 1/1. The actual
+page-edge capture was inspected.
+
+Penthario styles late menus after population and pins both shared corrections in
+direct and offline builds. All five application CTests and the two portable
+manifest checks pass on Windows/MSVC. The SQL context screenshot shows the hovered
+JavaScript-copy row with internal side padding; light/dark application captures
+show the dock title directly below the tab strip. The UI test was rerun after
+adjusting the capture to hover an enabled row. Existing shortcut/menu dispatch,
+selection, tabs and crash/restart recovery remain covered.
+
+New executable: build/interaction/tab-menu-rows/penthario.exe (0.4.7). All tests use
+owned fixtures, synthetic settings and windows; existing user applications and
+real databases/settings were untouched. No new other-platform or installer
+qualification, release publication or tag is implied.

@@ -30,3 +30,6 @@ fallback and preserved cursor/selection/text without changing the OS clipboard.
 Late editor context menus call FLTK_Css::apply_menu_defaults after construction,
 so active menu fonts/colors and real popup insets match the main dropdowns.
 Labels, native shortcuts, action indices, selection and undo state are unchanged.
+
+Late native menus receive shared CSS defaults after item population so internal
+row padding participates in native hover, measurement and hit testing.

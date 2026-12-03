@@ -73,7 +73,6 @@ int SqlEditor::handle(int event)
     {
         take_focus();
         Fl_Menu_Button menu(Fl::event_x(),Fl::event_y(),0,0);
-        FLTK_Css::apply_menu_defaults(menu);
         menu.add(tr("Cut"),0,nullptr,nullptr,buffer()->selected() ? 0 : FL_MENU_INACTIVE);
         menu.add(tr("Copy"),0,nullptr,nullptr,buffer()->selected() ? 0 : FL_MENU_INACTIVE);
         menu.add(tr("Copy as JavaScript array"));
@@ -85,6 +84,7 @@ int SqlEditor::handle(int event)
         for (int i=0; i<5; ++i)
             menu.add(tr(actions[i]),keys[i],nullptr,nullptr,
                      !run_query || (i==1 && !buffer()->selected()) ? FL_MENU_INACTIVE : 0);
+        FLTK_Css::apply_menu_defaults(menu);
         const auto *chosen=menu.popup();
         if (!chosen) return 1;
         const auto action=chosen-menu.menu();

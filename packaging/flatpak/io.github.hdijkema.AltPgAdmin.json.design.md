@@ -23,3 +23,7 @@ neutral tab/readable list-selection roles. It matches the direct CMake source pi
 All four widget sources are pinned to full commits containing the owner-approved
 LGPL-2.0-only WITH FLTK-exception grant; cell/toolbar no longer use older tags.
 The manifest contract checks agreement for all four direct/offline sources.
+
+Current source/installed requirements are CSS 0.3.1 (padding inside hover rows)
+and dock 0.3.0 (unclipped page edges). Direct and offline full-commit pins match;
+all dependent static targets rebuild with the matching headers.
