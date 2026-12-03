@@ -384,3 +384,24 @@ CSS 0.3.2 changes a native menubar's default raised box to flat geometry. FLTK's
 separate active title window then has only its one-pixel seam above the pulldown,
 without the raised-box gap. The pulldown frame, side/bottom insets and internal
 row padding are unchanged. Explicit custom bar boxes remain caller-owned.
+
+## Translation coverage and 0.4.8
+
+The editable catalog contains 425 en/nl/de source IDs. Native widget/menu
+localization handles static captions; dynamic UI messages explicitly call tr at
+display time. tests/check-translations.py also checks literal source IDs, native
+alert calls, menu-path components and printf/Qt placeholder consistency. This is
+a guard for these source forms, not a C++ parser or proof about all runtime data.
+
+Session completion events publish elapsed_ms/cancelled/detail alongside raw text.
+The GUI-only eventText helper builds translated completion and transaction status;
+no worker reads global UI locale. Exact known diagnostic IDs can be translated at
+the boundary. SQL, identifiers, query/category names, result cells, PostgreSQL/OS
+diagnostics and technical tool logs retain their original text. A native test
+covers all three languages and unchanged server text. GUI operations and exception
+handling are documented in the adjacent source designs.
+
+The next release base is 0.4.8; 0.4.7 was an unreleased work increment. CMake is the
+single version source for executable resources, About and default packaging;
+release workflows may override it with a validated matching release version.
+See [release notes](RELEASE-0.4.8.md).

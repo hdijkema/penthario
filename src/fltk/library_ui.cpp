@@ -49,7 +49,7 @@ void Window::refreshLibrary(bool reload)
     }
     catch (const std::exception &e)
     {
-        status_->copy_label(e.what());
+        status_->copy_label(tr(e.what()));
     }
     for (std::size_t i = 0; i < history_.size(); ++i)
     {
@@ -90,7 +90,7 @@ void Window::libraryAction(int action)
     auto item = library_items_.find(library_tree_->first_selected_item());
     if (item == library_items_.end())
     {
-        fl_message("Select a saved query first.");
+        fl_message(tr("Select a saved query first."));
         return;
     }
     auto entry = item->second;
@@ -111,7 +111,7 @@ void Window::libraryAction(int action)
             status_->copy_label(tr("Query updated"));
         }
         if (action == 2 &&
-            chooseAction("Delete the selected saved query file? Open editor tabs are retained.", "Cancel",
+            chooseAction(tr("Delete the selected saved query file? Open editor tabs are retained."), "Cancel",
                          "Delete", nullptr) == 1)
         {
             library.remove(entry.name);
@@ -123,7 +123,7 @@ void Window::libraryAction(int action)
     }
     catch (const std::exception &e)
     {
-        fl_alert("%s", e.what());
+        fl_alert("%s", tr(e.what()));
     }
 }
 // Save-as binds the editor only after the combined name/category form publishes
@@ -145,7 +145,7 @@ void Window::saveNamed()
         status_->copy_label(tr("Query saved"));
         refreshLibrary();
     }
-    catch(const std::exception &ex) { fl_alert("%s",ex.what()); }
+    catch(const std::exception &ex) { fl_alert("%s",tr(ex.what())); }
 }
 // Compose ordinary FLTK controls; validation and publication remain application
 // policy. Native menu items keep category slashes literal, not submenu separators.
@@ -258,8 +258,8 @@ void Window::searchReplace()
             auto *s = static_cast<Search *>(p);
             s->status->copy_label(
                 s->tab->editor->find(s->needle->value(), false, s->match->value(), s->whole->value())
-                    ? "Match selected"
-                    : "No match");
+                    ? tr("Match selected")
+                    : tr("No match"));
         },
         &state);
     previous.callback(
@@ -268,8 +268,8 @@ void Window::searchReplace()
             auto *s = static_cast<Search *>(p);
             s->status->copy_label(
                 s->tab->editor->find(s->needle->value(), true, s->match->value(), s->whole->value())
-                    ? "Match selected"
-                    : "No match");
+                    ? tr("Match selected")
+                    : tr("No match"));
         },
         &state);
     one.callback(
@@ -278,7 +278,7 @@ void Window::searchReplace()
             auto *s = static_cast<Search *>(p);
             auto count = s->tab->editor->replace(s->needle->value(), s->replacement->value(), false,
                                                  s->match->value(), s->whole->value());
-            s->status->copy_label((std::to_string(count) + " replacements").c_str());
+            s->status->copy_label((std::to_string(count) + tr(" replacements")).c_str());
         },
         &state);
     all.callback(
@@ -287,7 +287,7 @@ void Window::searchReplace()
             auto *s = static_cast<Search *>(p);
             auto count = s->tab->editor->replace(s->needle->value(), s->replacement->value(), true,
                                                  s->match->value(), s->whole->value());
-            s->status->copy_label((std::to_string(count) + " replacements").c_str());
+            s->status->copy_label((std::to_string(count) + tr(" replacements")).c_str());
         },
         &state);
     close.callback([](Fl_Widget *, void *p) { static_cast<Fl_Window *>(p)->hide(); }, &dialog);

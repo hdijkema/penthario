@@ -83,7 +83,7 @@ int main(int argc, char **argv)
     {
         std::cerr << error.what() << '\n';
         if (!smoke)
-            fl_alert("Penthario could not start:\n%s", error.what());
+            fl_alert(pgjr::tr("Penthario could not start:\n%s"), pgjr::tr(error.what()));
         return 1;
     }
 }

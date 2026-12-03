@@ -18,3 +18,6 @@ are destroyed. The scoped SVG copy outlives the modal and is detached before
 cleanup. No clipboard/session/query/settings content changes; only normal dialog
 geometry is retained. The native test checks both tabs, actual versions/links and
 light/dark rendering using synthetic settings, and never opens external links.
+
+The application subtitle/slogan are translated separately before composing the
+version label, so the version/project identity never becomes a catalog key.

@@ -143,19 +143,19 @@ Answer sessionDialog(Json &dialogs, const Window &parent, const Profile &profile
             {
                 answer.success = event.kind == Event::Finished && event.success && !answer.clipped;
                 if (answer.clipped)
-                    buffer.append("Metadata preview clipped; use SQL to refine the selection.\n");
-                buffer.append((event.text + '\n').c_str());
+                    buffer.append(tr("Metadata preview clipped; use SQL to refine the selection.\n"));
+                buffer.append((eventText(event) + '\n').c_str());
                 cancel.copy_label(tr("Close"));
                 if (answer.success)
                     dialog.hide();
             }
             else
-                buffer.append((event.text + '\n').c_str());
+                buffer.append((eventText(event) + '\n').c_str());
         }
         auto seconds =
             std::chrono::duration_cast<std::chrono::seconds>(std::chrono::steady_clock::now() - start)
                 .count();
-        dialog.copy_label((std::string(title) + " | " + std::to_string(seconds) + " s").c_str());
+        dialog.copy_label((std::string(tr(title)) + " | " + std::to_string(seconds) + " s").c_str());
         if (!started && !session.busy() && closed)
             break;
     }
@@ -165,7 +165,7 @@ Answer sessionDialog(Json &dialogs, const Window &parent, const Profile &profile
 std::string choose(bool save)
 {
     Fl_Native_File_Chooser chooser;
-    chooser.title(save ? "Backup destination" : "Restore backup");
+    chooser.title(tr(save ? "Backup destination" : "Restore backup"));
     chooser.type(save ? Fl_Native_File_Chooser::BROWSE_SAVE_FILE : Fl_Native_File_Chooser::BROWSE_FILE);
     if (save)
         chooser.options(Fl_Native_File_Chooser::SAVEAS_CONFIRM);
@@ -182,8 +182,8 @@ bool forgetPassword(const Profile &profile)
 {
     std::string error;
     std::atomic_bool done{false};
-    Fl_Double_Window progress(440, 105, "System credential store");
-    Fl_Box label(12, 12, 416, 75, "Updating the stored credential...");
+    Fl_Double_Window progress(440, 105, tr("System credential store"));
+    Fl_Box label(12, 12, 416, 75, tr("Updating the stored credential..."));
     progress.end();
     progress.callback([](Fl_Widget *, void *) {});
     progress.set_modal();
@@ -208,14 +208,14 @@ bool forgetPassword(const Profile &profile)
     progress.hide();
     if (!error.empty())
     {
-        fl_alert("%s", error.c_str());
+        fl_alert("%s", tr(error.c_str()));
         return false;
     }
     return true;
 }
 void exportDialog(const Theme &theme, const std::function<void(const std::atomic_bool &)> &write)
 {
-    Fl_Double_Window dialog(480, 125, "Export results");
+    Fl_Double_Window dialog(480, 125, tr("Export results"));
     Fl_Box status(12, 12, 456, 45);
     Fl_Button cancel(350, 78, 115, 30, "Cancel");
     dialog.end();
@@ -248,14 +248,14 @@ void exportDialog(const Theme &theme, const std::function<void(const std::atomic
         auto seconds =
             std::chrono::duration_cast<std::chrono::seconds>(std::chrono::steady_clock::now() - start)
                 .count();
-        status.copy_label((std::string(cancelled ? "Cancelling" : "Writing export") + " | " +
+        status.copy_label((std::string(cancelled ? tr("Cancelling") : tr("Writing export")) + " | " +
                            std::to_string(seconds) + " s")
                               .c_str());
     }
     worker.join();
     dialog.hide();
     if (!error.empty())
-        fl_alert("%s", error.c_str());
+        fl_alert("%s", tr(error.c_str()));
 }
 } // namespace
 void Window::exportExcel()
@@ -319,7 +319,7 @@ void Window::cancelQuery()
         if (tab->session && tab->session->busy())
         {
             tab->session->cancel();
-            status_->copy_label("Cancelling...");
+            status_->copy_label(tr("Cancelling..."));
             return;
         }
     }
@@ -335,7 +335,7 @@ void Window::disconnect()
         if (catalog_ && catalog_profile_ == id)
             catalog_->cancel();
         else
-            fl_alert("Wait for the catalog request to finish.");
+            fl_alert("%s",tr("Wait for the catalog request to finish."));
         return;
     }
     bool transaction = false;
@@ -344,13 +344,13 @@ void Window::disconnect()
         {
             if (tab->session->busy())
             {
-                fl_alert("Cancel running queries first.");
+                fl_alert(tr("Cancel running queries first."));
                 return;
             }
             transaction = transaction || tab->session->inTransaction();
         }
     if (transaction &&
-        chooseAction("Disconnect and roll back open transactions?", "Cancel", "Disconnect", nullptr) != 1)
+        chooseAction(tr("Disconnect and roll back open transactions?"), "Cancel", "Disconnect", nullptr) != 1)
         return;
     for (auto &tab : queries_)
         if (tab->profile_id == id)
@@ -358,19 +358,19 @@ void Window::disconnect()
     if (catalog_profile_ == id)
         catalog_.reset();
     secrets_.erase(id);
-    status_->copy_label("Disconnected");
+    status_->copy_label(tr("Disconnected"));
 }
 void Window::updateTarget(QueryTab &tab)
 {
     auto *p = profile(tab.profile_id);
-    std::string state = "Disconnected";
+    std::string state = tr("Disconnected");
     if (tab.session)
     {
         if (tab.session->busy())
-            state = "Working";
+            state = tr("Working");
         else if (tab.session->connected())
             state = tab.session->failedTransaction() ? "Transaction failed - Rollback required" :
-                    tab.session->inTransaction() ? "Transaction open" : "Autocommit";
+                    tab.session->inTransaction() ? tr("Transaction open") : tr("Autocommit");
     }
     auto label = (p ? p->name + " | " + p->host + ":" + p->port + " | " + p->user : tr("No connection profile")) +
                  " / " + tab.database + " | " + tr(state.c_str());
@@ -386,11 +386,11 @@ void Window::useSelectedDatabase()
     auto node = selected->second;
     if (tab->session && tab->session->busy())
     {
-        fl_alert("Cancel the running query first.");
+        fl_alert(tr("Cancel the running query first."));
         return;
     }
     if (tab->session && tab->session->inTransaction() &&
-        chooseAction("Changing database rolls back this tab's open transaction.", "Cancel", "Change database",
+        chooseAction(tr("Changing database rolls back this tab's open transaction."), "Cancel", tr("Change database"),
                      nullptr) != 1)
         return;
     tab->session.reset();
@@ -416,21 +416,21 @@ void Window::editSelectedProfile()
     auto *user = form.input("User", p->user);
     auto *database = form.input("Maintenance database", p->database);
     auto *ssl = form.input("SSL mode", p->ssl);
-    auto *timeout = form.input("Timeout (seconds)", std::to_string(p->timeout));
+    auto *timeout = form.input(tr("Timeout (seconds)"), std::to_string(p->timeout));
     auto *secret = form.input("Password (blank keeps)", "", true);
     auto *remember = form.check("Remember in system credential store", p->remember);
-    form.note("Existing sessions must be disconnected before changing this profile.");
+    form.note(tr("Existing sessions must be disconnected before changing this profile."));
     if (!form.run())
         return;
     if (catalog_wait_)
     {
-        fl_alert("Wait for the catalog request to finish.");
+        fl_alert("%s",tr("Wait for the catalog request to finish."));
         return;
     }
     for (const auto &tab : queries_)
         if (tab->profile_id == p->id && tab->session)
         {
-            fl_alert("Disconnect this profile first.");
+            fl_alert(tr("Disconnect this profile first."));
             return;
         }
     auto old = *p;
@@ -452,13 +452,13 @@ void Window::editSelectedProfile()
     }
     catch (...)
     {
-        fl_alert("Connection timeout must be between 2 and 120 seconds.");
+        fl_alert(tr("Connection timeout must be between 2 and 120 seconds."));
         return;
     }
 
     if (next.name.empty() || next.host.empty() || next.user.empty() || next.database.empty())
     {
-        fl_alert("Name, host, user and database are required.");
+        fl_alert(tr("Name, host, user and database are required."));
         return;
     }
     if (old.remember &&
@@ -483,7 +483,7 @@ void Window::editSelectedProfile()
     }
     catch (const std::exception &e)
     {
-        fl_alert("%s", e.what());
+        fl_alert("%s", tr(e.what()));
     }
 }
 void Window::deleteProfile()
@@ -496,12 +496,12 @@ void Window::deleteProfile()
         return;
     auto removing = *p;
     if (chooseAction(
-            "Remove this connection profile and its stored password? Databases and query tabs are retained.",
-            "Cancel", "Remove", nullptr) != 1)
+            tr("Remove this connection profile and its stored password? Databases and query tabs are retained."),
+            "Cancel", tr("Remove"), nullptr) != 1)
         return;
     if (catalog_wait_)
     {
-        fl_alert("Wait for the catalog request to finish.");
+        fl_alert("%s",tr("Wait for the catalog request to finish."));
         return;
     }
     disconnect();
@@ -529,7 +529,7 @@ void Window::deleteProfile()
     }
     catch (const std::exception &e)
     {
-        fl_alert("%s", e.what());
+        fl_alert("%s", tr(e.what()));
     }
     tree_->redraw();
 }
@@ -567,7 +567,7 @@ void Window::renameDatabase()
     if (maintenance == node.database)
         maintenance = node.database == "postgres" ? "template1" : "postgres";
     Form form("Rename database", dialogs_, *this);
-    form.note("Server: " + connection.host + ":" + connection.port + " | Database: " + node.database);
+    form.note(tr("Server: ") + connection.host + ":" + connection.port + tr(" | Database: ") + node.database);
     auto *name = form.input("New database name", node.database);
     auto *other = form.input("Maintenance database", maintenance);
     form.note("Own connections to this database will close and open transactions will roll back. "
@@ -624,7 +624,7 @@ void Window::renameDatabase()
     }
     catch (const std::exception &ex)
     {
-        fl_alert("%s", ex.what());
+        fl_alert("%s", tr(ex.what()));
     }
 }
 // Keep scripts, custom tab names and result data; only future connection targets change.
@@ -650,7 +650,7 @@ void Window::databaseTask(int operation)
     auto it = nodes_.find(tree_->first_selected_item());
     if (it == nodes_.end())
     {
-        fl_alert("Select a server or database first.");
+        fl_alert(tr("Select a server or database first."));
         return;
     }
     auto node = it->second;
@@ -667,11 +667,11 @@ void Window::databaseTask(int operation)
         !(node.kind == 3 && (node.object_type == "r" || node.object_type == "p" ||
                             node.object_type == "m")))
     {
-        fl_alert("Select a server, database, table or materialized view for maintenance.");
+        fl_alert(tr("Select a server, database, table or materialized view for maintenance."));
         return;
     }
     Form form(titles[operation], dialogs_, *this);
-    form.note("Server: " + p->host + ":" + p->port + " | User: " + p->user + " | Database: " + database);
+    form.note(tr("Server: ") + p->host + ":" + p->port + tr(" | User: ") + p->user + tr(" | Database: ") + database);
     Fl_Input *name = nullptr, *confirmation = nullptr;
     Fl_Check_Button *plain = nullptr, *clean = nullptr, *skip = nullptr, *extra = nullptr;
     std::filesystem::path file;
@@ -683,29 +683,29 @@ void Window::databaseTask(int operation)
     {
         clean = form.check("Clean objects first (archives only)");
         skip = form.check("Skip owners and privileges (archives only)", true);
-        form.note("Restore into an empty database. SQL scripts can contain commands that override "
-                  "transaction settings. Use a trusted backup.");
+        form.note(tr("Restore into an empty database. SQL scripts can contain commands that override "
+                  "transaction settings. Use a trusted backup."));
     }
     if (task == Task::Drop)
     {
         confirmation = form.input("Type database name");
-        form.note("Permanently deletes this database. Own sessions will close and open transactions will "
-                  "roll back. Other clients are not forced off.");
+        form.note(tr("Permanently deletes this database. Own sessions will close and open transactions will "
+                  "roll back. Other clients are not forced off."));
     }
     if (task == Task::Vacuum)
         extra = form.check("Also ANALYZE", true);
     if (task == Task::Reindex)
         extra = form.check("CONCURRENTLY", true);
     if (operation >= 4)
-        form.note("Uses a separate session. Completed maintenance is not undone by cancellation. A selected "
-                  "relation limits the operation to that relation.");
+        form.note(tr("Uses a separate session. Completed maintenance is not undone by cancellation. A selected "
+                  "relation limits the operation to that relation."));
     if (!form.run())
         return;
     if (name)
         database = name->value();
     if (confirmation && database != confirmation->value())
     {
-        fl_alert("Database confirmation does not match.");
+        fl_alert(tr("Database confirmation does not match."));
         return;
     }
     if (task == Task::Backup || task == Task::Restore)
@@ -719,13 +719,13 @@ void Window::databaseTask(int operation)
     {
         if (catalog_wait_)
         {
-            fl_alert("Wait for the catalog request to finish.");
+            fl_alert("%s",tr("Wait for the catalog request to finish."));
             return;
         }
         for (const auto &tab : queries_)
             if (tab->profile_id == p->id && tab->database == database && tab->session && tab->session->busy())
             {
-                fl_alert("Cancel running queries for this database first.");
+                fl_alert("%s",tr("Cancel running queries for this database first."));
                 return;
             }
         for (auto &tab : queries_)
@@ -794,7 +794,7 @@ void Window::databaseTask(int operation)
             {
                 buffer.append(text.c_str());
                 if (buffer.length() > 1024 * 1024)
-                    buffer.text("[Earlier log output omitted]\n");
+                    buffer.text(tr("[Earlier log output omitted]\n"));
                 display.insert_position(buffer.length());
                 display.show_insert_position();
             }
@@ -806,8 +806,8 @@ void Window::databaseTask(int operation)
                                                                           : completed) -
                     started)
                     .count();
-            elapsed.copy_label((std::string(job.busy() ? "Running" : "Finished") +
-                                " | Elapsed: " + std::to_string(seconds) + " s")
+            elapsed.copy_label((std::string(job.busy() ? tr("Running") : tr("Finished")) +
+                                tr(" | Elapsed: ") + std::to_string(seconds) + " s")
                                    .c_str());
             if (!job.busy())
                 cancel.copy_label(tr("Close"));
@@ -817,7 +817,7 @@ void Window::databaseTask(int operation)
     }
     catch (const std::exception &ex)
     {
-        fl_alert("%s", ex.what());
+        fl_alert("%s", tr(ex.what()));
     }
 }
 void Window::manageRoles()
@@ -827,12 +827,12 @@ void Window::manageRoles()
                                           : profile(selected->second.profile);
     if (!p)
     {
-        fl_alert("Select a server first.");
+        fl_alert(tr("Select a server first."));
         return;
     }
     auto database = selected == nodes_.end() ? p->database : selected->second.database;
     auto loaded = sessionDialog(dialogs_, *this, *p, p->database, secrets_[p->id], rolesQuery(),
-                                "Loading server roles");
+                                tr("Loading server roles"));
     if (!loaded.success)
         return;
     auto rows = data(loaded);
@@ -840,14 +840,14 @@ void Window::manageRoles()
     for (const auto &row : rows)
         if (!row.empty())
             names += row[0].text + "\n";
-    int action = chooseAction("Server roles (shared by all databases)", "Cancel", "Create role", "Edit role");
+    int action = chooseAction(tr("Server roles (shared by all databases)"), "Cancel", "Create role", "Edit role");
     if (action <= 0)
         return;
     Json original = Json::object();
     std::string selected_name;
     if (action == 2)
     {
-        auto *value = safeInput(("Role name:\n" + names).c_str(), "");
+        auto *value = safeInput((tr("Role name:\n") + names).c_str(), "");
         if (!value)
             return;
         selected_name = value;
@@ -867,27 +867,27 @@ void Window::manageRoles()
             }
         if (original.empty())
         {
-            fl_alert("Role not found.");
+            fl_alert(tr("Role not found."));
             return;
         }
     }
     if (action == 2)
     {
-        int option = chooseAction("Edit role attributes or database privileges?", "Cancel", "Attributes",
+        int option = chooseAction(tr("Edit role attributes or database privileges?"), "Cancel", "Attributes",
                                   "Database privileges");
         if (option <= 0)
             return;
         if (option == 2)
         {
             auto rights = sessionDialog(dialogs_, *this, *p, p->database, secrets_[p->id],
-                                        rightsQuery(selected_name, database), "Loading database privileges");
+                                        rightsQuery(selected_name, database), tr("Loading database privileges"));
             if (!rights.success)
                 return;
             Json before = Json::object();
             Form form("Database privileges", dialogs_, *this);
             form.note(
-                selected_name + " on " + database +
-                ". Effective rights may also come from PUBLIC, membership, ownership or superuser status.");
+                selected_name + tr(" on ") + database +
+                tr(". Effective rights may also come from PUBLIC, membership, ownership or superuser status."));
             std::map<std::string, Fl_Check_Button *> fields;
             for (const auto &row : data(rights))
                 if (row.size() == 5)
@@ -896,9 +896,9 @@ void Window::manageRoles()
                     before[privilege] = row[1].text == "t";
                     before[privilege + "_grant"] = row[2].text == "t";
                     before["owner"] = row[4].text;
-                    fields[privilege] = form.check(privilege + " (direct; effective: " + row[3].text + ")",
+                    fields[privilege] = form.check(privilege + tr(" (direct; effective: ") + row[3].text + ")",
                                                    before[privilege].get<bool>());
-                    fields[privilege + "_grant"] = form.check(privilege + " with grant option",
+                    fields[privilege + "_grant"] = form.check(privilege + tr(" with grant option"),
                                                               before[privilege + "_grant"].get<bool>());
                 }
             auto *owner = form.check("Make this role database owner");
@@ -912,11 +912,11 @@ void Window::manageRoles()
                 auto sql = rightsSql(selected_name, database, desired, before, owner->value() != 0);
                 if (!sql.empty())
                     sessionDialog(dialogs_, *this, *p, p->database, secrets_[p->id],
-                                  "BEGIN;\n" + sql + "COMMIT;", "Apply database privileges");
+                                  "BEGIN;\n" + sql + "COMMIT;", tr("Apply database privileges"));
             }
             catch (const std::exception &e)
             {
-                fl_alert("%s", e.what());
+                fl_alert("%s", tr(e.what()));
             }
             return;
         }
@@ -965,12 +965,12 @@ void Window::manageRoles()
         auto sql = roleSql(desired, original);
         if (!sql.empty())
             sessionDialog(dialogs_, *this, *p, p->database, secrets_[p->id], "BEGIN;\n" + sql + "COMMIT;",
-                          "Apply server role");
+                          tr("Apply server role"));
         std::fill(sql.begin(), sql.end(), '\0');
     }
     catch (const std::exception &e)
     {
-        fl_alert("%s", e.what());
+        fl_alert("%s", tr(e.what()));
     }
 }
 void Window::inspectObject()
@@ -1112,7 +1112,7 @@ void Window::inspectObject()
             }
             catch (const std::exception &e)
             {
-                fl_alert("%s", e.what());
+                fl_alert("%s", tr(e.what()));
             }
             std::free(value);
         },
@@ -1141,7 +1141,7 @@ void Window::inspectObject()
             if (node.kind == 6)
             {
                 if (routine_definition.empty())
-                    definition.text("-- Definition unavailable or exceeds the preview limit.\n");
+                    definition.text(tr("-- Definition unavailable or exceeds the preview limit.\n"));
                 else
                 {
                     definition.text(routine_definition.c_str());
@@ -1152,7 +1152,7 @@ void Window::inspectObject()
             }
             if (node.kind < 3)
             {
-                definition.text("Select a relation or column to retrieve its definition SQL.");
+                definition.text(tr("Select a relation or column to retrieve its definition SQL."));
                 continue;
             }
             try
@@ -1189,7 +1189,7 @@ void Window::inspectObject()
                         definition.text(text.c_str());
                         copy.activate();
                         save_sql.activate();
-                        status.copy_label("Structure only; dependent objects may be required separately.");
+                        status.copy_label(tr("Structure only; dependent objects may be required separately."));
                     }
                     catch (const std::exception &e)
                     {

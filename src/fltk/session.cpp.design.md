@@ -12,3 +12,7 @@ the same connection. EXPLAIN rollback uses the existing transaction/savepoint
 cleanup; sequence and external effects are not guaranteed to roll back.
 Disposable PostgreSQL integration tests exercise errors, transaction recovery,
 cancellation, independent sessions, plan cleanup and exports.
+
+Normal completion publishes duration/cancellation/error detail separately from
+the retained raw text summary. Exception-only completions keep elapsed_ms=-1.
+The worker performs no translation and never reads the GUI language/catalog.

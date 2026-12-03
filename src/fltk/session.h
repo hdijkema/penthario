@@ -27,6 +27,10 @@ struct Event
     std::string sqlstate;
     std::size_t statement = 0, position = 0; // Byte position within the submitted statement.
     bool success = true, transaction = false, needs_password = false;
+    // Completion presentation stays on the GUI thread; text remains the raw log.
+    std::int64_t elapsed_ms = -1;
+    bool cancelled = false;
+    std::string detail;
     int backend = 0;
     std::uint64_t request = 0;
 };

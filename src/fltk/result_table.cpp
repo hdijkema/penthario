@@ -451,9 +451,9 @@ void ResultTable::draw_cell(TableContext context, int row, int col, int x, int y
         node.classes = {ref.kind == Row::Title ? "section" : "status"};
         value = ref.kind == Row::Title
                     ? std::to_string(ref.section + 1) + ". " + section.title
-                    : section.status + " | " + std::to_string(section.count) + " rows | " +
-                          std::to_string(section.elapsed_ms) + " ms (client, including fetch)" +
-               (section.clipped ? " [PREVIEW CLIPPED]" : "") +
+                    : section.status + " | " + std::to_string(section.count) + tr(" rows | ") +
+                          std::to_string(section.elapsed_ms) + tr(" ms (client, including fetch)") +
+               (section.clipped ? tr(" [PREVIEW CLIPPED]") : "") +
                (!filter_.empty() || sort_column_>=0 ? std::string(" | ")+tr("Loaded rows only: filtered/sorted") : "");
     }
     else if (ref.kind == Row::Columns)
@@ -545,9 +545,9 @@ std::string ResultTable::copyText() const
             }
             out += '\n';
         }
-        out += section.status + " | " + std::to_string(section.count) + " rows | " +
-               std::to_string(section.elapsed_ms) + " ms (client, including fetch)" +
-               (section.clipped ? " [PREVIEW CLIPPED]" : "") + "\n\n";
+        out += section.status + " | " + std::to_string(section.count) + tr(" rows | ") +
+               std::to_string(section.elapsed_ms) + tr(" ms (client, including fetch)") +
+               (section.clipped ? tr(" [PREVIEW CLIPPED]") : "") + "\n\n";
     }
     return out;
 }

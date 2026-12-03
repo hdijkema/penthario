@@ -29,3 +29,10 @@ have Dutch and German translations. Version numbers and proper library names
 remain unchanged.
 
 Unused legacy Import/Workspace command captions are removed with the feature.
+
+The 0.4.8 audit expands the catalog to 425 messages, including dynamic status and
+confirmation text, progress/search summaries and known storage/execution errors.
+Source literal IDs/menu captions and native alerts are also checked, along with
+printf as well as Qt-style placeholder consistency. SQL command names and native
+language names intentionally retain their proper spelling. PostgreSQL/OS/tool
+diagnostics remain technical source text; this does not promise their translation.

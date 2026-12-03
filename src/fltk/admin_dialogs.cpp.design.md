@@ -15,3 +15,8 @@ by the new interaction tests; existing core/export tests remain separate evidenc
 updateTarget distinguishes failed transactions from ordinary open transactions.
 The failure label explicitly directs the user to Rollback. All state queries read
 worker-published atomics; no GUI-thread libpq calls are introduced.
+
+Dialog/progress/confirmation captions and composite target/role notes resolve
+translated pieces on the GUI thread. Session dialog titles are translated on each
+elapsed-time update. eventText formats structured completion status without
+worker locale access; PostgreSQL/tool log text remains diagnostic data.

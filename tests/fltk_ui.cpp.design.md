@@ -69,3 +69,8 @@ this application fixture checks menu dispatch and captures the integration.
 Light/dark menubar composites draw the owned root plus its separately owned
 native menu/title windows. Timed Escape closes only the synthetic menu; native
 CSS contracts measure the join and test command activation in all four themes.
+
+The translation regression formats structured completions in en/nl/de, asserting
+localized success/cancel/failure/transaction status, retained timing and unchanged
+server diagnostic identifiers. It also checks Dutch dynamic target/catalog/search
+messages, then restores English for following fixture scenarios.

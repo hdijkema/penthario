@@ -593,6 +593,9 @@ void Session::script(const Work &work)
     auto duration =
         std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - start)
             .count();
+    done.elapsed_ms = duration;
+    done.cancelled = cancelled_;
+    done.detail = error;
     done.text = (success      ? "Completed"
                  : cancelled_ ? "Cancelled"
                               : "Failed") +

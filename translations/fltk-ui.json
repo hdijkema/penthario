@@ -1034,5 +1034,669 @@
   "Bundled license notices also cover image codecs and third-party dependencies of the PostgreSQL client tools.": {
     "nl": "De meegeleverde licentieteksten omvatten ook afbeeldingscodecs en afhankelijkheden van de PostgreSQL-clientprogramma's.",
     "de": "Die mitgelieferten Lizenztexte umfassen auch Bild-Codecs und Abhängigkeiten der PostgreSQL-Clientprogramme."
+  },
+  "Disconnect and roll back open transactions?": {
+    "nl": "Verbinding verbreken en open transacties terugdraaien?",
+    "de": "Verbindung trennen und offene Transaktionen zurückrollen?"
+  },
+  "Changing database rolls back this tab's open transaction.": {
+    "nl": "Bij het wisselen van database wordt de open transactie van dit tabblad teruggedraaid.",
+    "de": "Beim Datenbankwechsel wird die offene Transaktion dieses Tabs zurückgerollt."
+  },
+  "Remove this connection profile and its stored password? Databases and query tabs are retained.": {
+    "nl": "Dit verbindingsprofiel en het opgeslagen wachtwoord verwijderen? Databases en querytabbladen blijven behouden.",
+    "de": "Dieses Verbindungsprofil und das gespeicherte Passwort entfernen? Datenbanken und Abfragetabs bleiben erhalten."
+  },
+  "Server roles (shared by all databases)": {
+    "nl": "Serverrollen (gedeeld door alle databases)",
+    "de": "Serverrollen (für alle Datenbanken gemeinsam)"
+  },
+  "Edit role attributes or database privileges?": {
+    "nl": "Roleigenschappen of databaserechten bewerken?",
+    "de": "Rollenattribute oder Datenbankrechte bearbeiten?"
+  },
+  "Delete the selected saved query file? Open editor tabs are retained.": {
+    "nl": "Het geselecteerde querybestand verwijderen? Geopende editortabbladen blijven behouden.",
+    "de": "Die ausgewählte gespeicherte Abfragedatei löschen? Offene Editortabs bleiben erhalten."
+  },
+  "Closing this tab rolls back its open transaction.": {
+    "nl": "Bij het sluiten van dit tabblad wordt de open transactie teruggedraaid.",
+    "de": "Beim Schließen dieses Tabs wird seine offene Transaktion zurückgerollt."
+  },
+  "Save changes before closing this tab?": {
+    "nl": "Wijzigingen opslaan voordat dit tabblad wordt gesloten?",
+    "de": "Änderungen vor dem Schließen dieses Tabs speichern?"
+  },
+  "Only the retained part is available. Save that part?": {
+    "nl": "Alleen het geladen gedeelte is beschikbaar. Dat gedeelte opslaan?",
+    "de": "Nur der geladene Teil ist verfügbar. Diesen Teil speichern?"
+  },
+  "Exit and roll back open transactions?": {
+    "nl": "Afsluiten en open transacties terugdraaien?",
+    "de": "Beenden und offene Transaktionen zurückrollen?"
+  },
+  "[Earlier messages omitted]\n": {
+    "nl": "[Eerdere meldingen weggelaten]\n",
+    "de": "[Frühere Meldungen ausgelassen]\n"
+  },
+  "Filter saved queries": {
+    "nl": "Opgeslagen queries filteren",
+    "de": "Gespeicherte Abfragen filtern"
+  },
+  "Databases": {
+    "nl": "Databases",
+    "de": "Datenbanken"
+  },
+  "Query ": {
+    "nl": "Query ",
+    "de": "Abfrage "
+  },
+  "Theme could not be loaded: ": {
+    "nl": "Thema kon niet worden geladen: ",
+    "de": "Design konnte nicht geladen werden: "
+  },
+  "Invalid or oversized SQL snapshot in workspace": {
+    "nl": "Ongeldige of te grote SQL-momentopname in de werkruimte",
+    "de": "Ungültige oder zu große SQL-Momentaufnahme im Arbeitsbereich"
+  },
+  "Workspace was not loaded; the original file was preserved: ": {
+    "nl": "Werkruimte is niet geladen; het oorspronkelijke bestand is behouden: ",
+    "de": "Arbeitsbereich wurde nicht geladen; die ursprüngliche Datei blieb erhalten: "
+  },
+  "Workspace exceeds 64 MiB. Save large scripts to files and close some tabs before exiting.": {
+    "nl": "Werkruimte is groter dan 64 MiB. Sla grote scripts op als bestand en sluit enkele tabbladen voordat u afsluit.",
+    "de": "Arbeitsbereich ist größer als 64 MiB. Speichern Sie große Skripte als Dateien und schließen Sie einige Tabs vor dem Beenden."
+  },
+  "Timeout (seconds)": {
+    "nl": "Time-out (seconden)",
+    "de": "Zeitlimit (Sekunden)"
+  },
+  "Local PostgreSQL": {
+    "nl": "Lokale PostgreSQL",
+    "de": "Lokales PostgreSQL"
+  },
+  "Invalid timeout": {
+    "nl": "Ongeldige time-out",
+    "de": "Ungültiges Zeitlimit"
+  },
+  "Connection timeout must be between 2 and 120 seconds.": {
+    "nl": "De verbindingstime-out moet tussen 2 en 120 seconden liggen.",
+    "de": "Das Verbindungszeitlimit muss zwischen 2 und 120 Sekunden liegen."
+  },
+  "Name, host, user and database are required.": {
+    "nl": "Naam, host, gebruiker en database zijn verplicht.",
+    "de": "Name, Host, Benutzer und Datenbank sind erforderlich."
+  },
+  "Select a server profile first.": {
+    "nl": "Selecteer eerst een serverprofiel.",
+    "de": "Wählen Sie zuerst ein Serverprofil aus."
+  },
+  "Wait for the current catalog request.": {
+    "nl": "Wacht op de huidige catalogusaanvraag.",
+    "de": "Warten Sie auf die laufende Katalogabfrage."
+  },
+  "Connecting / reading catalog...": {
+    "nl": "Verbinden / catalogus lezen...",
+    "de": "Verbinden / Katalog lesen..."
+  },
+  "Choose a database in the tree, or create a connection profile.": {
+    "nl": "Kies een database in de boomstructuur of maak een verbindingsprofiel aan.",
+    "de": "Wählen Sie eine Datenbank im Baum oder erstellen Sie ein Verbindungsprofil."
+  },
+  "Close a query tab to release one of the eight sessions.": {
+    "nl": "Sluit een querytabblad om een van de acht sessies vrij te maken.",
+    "de": "Schließen Sie einen Abfragetab, um eine der acht Sitzungen freizugeben."
+  },
+  "Independent tab session. Statements stop on the first error. Use BEGIN/COMMIT explicitly for transactions.": {
+    "nl": "Onafhankelijke sessie per tabblad. Opdrachten stoppen bij de eerste fout. Gebruik BEGIN/COMMIT expliciet voor transacties.",
+    "de": "Unabhängige Sitzung pro Tab. Anweisungen stoppen beim ersten Fehler. Verwenden Sie BEGIN/COMMIT ausdrücklich für Transaktionen."
+  },
+  "Plan mode: changes are rolled back after collecting the plans. Sequences/external effects may persist.": {
+    "nl": "Planmodus: wijzigingen worden teruggedraaid na het verzamelen van de plannen. Gevolgen voor sequences en externe systemen kunnen blijven bestaan.",
+    "de": "Planmodus: Änderungen werden nach dem Erfassen der Pläne zurückgerollt. Auswirkungen auf Sequenzen und externe Systeme können bestehen bleiben."
+  },
+  "Full export executes the SQL again. A file error does not undo completed SQL changes; use an explicit transaction when needed.": {
+    "nl": "Volledige export voert de SQL opnieuw uit. Een bestandsfout maakt uitgevoerde SQL-wijzigingen niet ongedaan; gebruik zo nodig een expliciete transactie.",
+    "de": "Ein vollständiger Export führt SQL erneut aus. Ein Dateifehler macht ausgeführte SQL-Änderungen nicht rückgängig; verwenden Sie bei Bedarf eine ausdrückliche Transaktion."
+  },
+  "This tab is busy.": {
+    "nl": "Dit tabblad is bezig.",
+    "de": "Dieser Tab ist beschäftigt."
+  },
+  "At most 8 MiB SQL per execution.": {
+    "nl": "Maximaal 8 MiB SQL per uitvoering.",
+    "de": "Höchstens 8 MiB SQL pro Ausführung."
+  },
+  "Execute to full XLSX": {
+    "nl": "Uitvoeren naar volledige XLSX",
+    "de": "Ausführen in vollständige XLSX"
+  },
+  "Execute to full CSV": {
+    "nl": "Uitvoeren naar volledige CSV",
+    "de": "Ausführen in vollständige CSV"
+  },
+  "Cancel the running query and wait before closing this tab.": {
+    "nl": "Annuleer de actieve query en wacht voordat u dit tabblad sluit.",
+    "de": "Brechen Sie die laufende Abfrage ab und warten Sie vor dem Schließen dieses Tabs."
+  },
+  "Open SQL": {
+    "nl": "SQL openen",
+    "de": "SQL öffnen"
+  },
+  "Save SQL": {
+    "nl": "SQL opslaan",
+    "de": "SQL speichern"
+  },
+  "SQL saved": {
+    "nl": "SQL opgeslagen",
+    "de": "SQL gespeichert"
+  },
+  "Select a saved query in the right panel.": {
+    "nl": "Selecteer een opgeslagen query in het rechterpaneel.",
+    "de": "Wählen Sie eine gespeicherte Abfrage im rechten Bereich aus."
+  },
+  "No match found.": {
+    "nl": "Geen overeenkomst gevonden.",
+    "de": "Keine Übereinstimmung gefunden."
+  },
+  " retained bytes": {
+    "nl": " geladen bytes",
+    "de": " geladene Bytes"
+  },
+  " | PREVIEW CLIPPED - full value is not retained": {
+    "nl": " | VOORBEELD AFGEKAPT - volledige waarde is niet geladen",
+    "de": " | VORSCHAU GEKÜRZT - vollständiger Wert ist nicht geladen"
+  },
+  "Save cell value": {
+    "nl": "Celwaarde opslaan",
+    "de": "Zellwert speichern"
+  },
+  "Cancel running work before exiting.": {
+    "nl": "Annuleer actieve bewerkingen voordat u afsluit.",
+    "de": "Brechen Sie laufende Vorgänge vor dem Beenden ab."
+  },
+  "Wait for the catalog connection to finish.": {
+    "nl": "Wacht tot de catalogusverbinding is afgehandeld.",
+    "de": "Warten Sie, bis die Katalogverbindung abgeschlossen ist."
+  },
+  "Connected to ": {
+    "nl": "Verbonden met ",
+    "de": "Verbunden mit "
+  },
+  "Catalog loaded": {
+    "nl": "Catalogus geladen",
+    "de": "Katalog geladen"
+  },
+  "Select a saved query first.": {
+    "nl": "Selecteer eerst een opgeslagen query.",
+    "de": "Wählen Sie zuerst eine gespeicherte Abfrage aus."
+  },
+  "Match selected": {
+    "nl": "Overeenkomst geselecteerd",
+    "de": "Übereinstimmung ausgewählt"
+  },
+  "No match": {
+    "nl": "Geen overeenkomst",
+    "de": "Keine Übereinstimmung"
+  },
+  " replacements": {
+    "nl": " vervangingen",
+    "de": " Ersetzungen"
+  },
+  "Metadata preview clipped; use SQL to refine the selection.\n": {
+    "nl": "Metadatavoorbeeld afgekapt; verfijn de selectie met SQL.\n",
+    "de": "Metadatenvorschau gekürzt; grenzen Sie die Auswahl mit SQL ein.\n"
+  },
+  "Backup destination": {
+    "nl": "Back-upbestemming",
+    "de": "Sicherungsziel"
+  },
+  "System credential store": {
+    "nl": "Systeemwachtwoordkluis",
+    "de": "Anmeldeinformationsspeicher des Systems"
+  },
+  "Updating the stored credential...": {
+    "nl": "Opgeslagen aanmeldgegevens bijwerken...",
+    "de": "Gespeicherte Anmeldeinformationen aktualisieren..."
+  },
+  "Export results": {
+    "nl": "Resultaten exporteren",
+    "de": "Ergebnisse exportieren"
+  },
+  "Cancelling": {
+    "nl": "Annuleren",
+    "de": "Abbrechen"
+  },
+  "Writing export": {
+    "nl": "Export schrijven",
+    "de": "Export schreiben"
+  },
+  "Export cancelled": {
+    "nl": "Export geannuleerd",
+    "de": "Export abgebrochen"
+  },
+  "Cancelling...": {
+    "nl": "Annuleren...",
+    "de": "Abbrechen..."
+  },
+  "Cancel running queries first.": {
+    "nl": "Annuleer eerst de actieve queries.",
+    "de": "Brechen Sie zuerst laufende Abfragen ab."
+  },
+  "Disconnected": {
+    "nl": "Niet verbonden",
+    "de": "Nicht verbunden"
+  },
+  "Working": {
+    "nl": "Bezig",
+    "de": "Beschäftigt"
+  },
+  "Transaction open": {
+    "nl": "Transactie geopend",
+    "de": "Transaktion offen"
+  },
+  "Autocommit": {
+    "nl": "Autocommit",
+    "de": "Autocommit"
+  },
+  "Cancel the running query first.": {
+    "nl": "Annuleer eerst de actieve query.",
+    "de": "Brechen Sie zuerst die laufende Abfrage ab."
+  },
+  "Change database": {
+    "nl": "Database wisselen",
+    "de": "Datenbank wechseln"
+  },
+  "Existing sessions must be disconnected before changing this profile.": {
+    "nl": "Verbreek bestaande sessies voordat u dit profiel wijzigt.",
+    "de": "Trennen Sie bestehende Sitzungen, bevor Sie dieses Profil ändern."
+  },
+  "Disconnect this profile first.": {
+    "nl": "Verbreek eerst de verbinding met dit profiel.",
+    "de": "Trennen Sie zuerst dieses Profil."
+  },
+  "Remove": {
+    "nl": "Verwijderen",
+    "de": "Entfernen"
+  },
+  "Server: ": {
+    "nl": "Server: ",
+    "de": "Server: "
+  },
+  " | Database: ": {
+    "nl": " | Database: ",
+    "de": " | Datenbank: "
+  },
+  " | User: ": {
+    "nl": " | Gebruiker: ",
+    "de": " | Benutzer: "
+  },
+  "Select a server or database first.": {
+    "nl": "Selecteer eerst een server of database.",
+    "de": "Wählen Sie zuerst einen Server oder eine Datenbank aus."
+  },
+  "Select a server, database, table or materialized view for maintenance.": {
+    "nl": "Selecteer een server, database, tabel of gematerialiseerde view voor onderhoud.",
+    "de": "Wählen Sie einen Server, eine Datenbank, Tabelle oder materialisierte View für die Wartung aus."
+  },
+  "Restore into an empty database. SQL scripts can contain commands that override transaction settings. Use a trusted backup.": {
+    "nl": "Herstel naar een lege database. SQL-scripts kunnen opdrachten bevatten die transactie-instellingen overschrijven. Gebruik een vertrouwde back-up.",
+    "de": "Stellen Sie in einer leeren Datenbank wieder her. SQL-Skripte können Transaktionseinstellungen überschreiben. Verwenden Sie eine vertrauenswürdige Sicherung."
+  },
+  "Permanently deletes this database. Own sessions will close and open transactions will roll back. Other clients are not forced off.": {
+    "nl": "Verwijdert deze database definitief. Eigen sessies worden gesloten en open transacties teruggedraaid. Andere clients worden niet gedwongen afgemeld.",
+    "de": "Löscht diese Datenbank endgültig. Eigene Sitzungen werden geschlossen und offene Transaktionen zurückgerollt. Andere Clients werden nicht zwangsweise getrennt."
+  },
+  "Uses a separate session. Completed maintenance is not undone by cancellation. A selected relation limits the operation to that relation.": {
+    "nl": "Gebruikt een aparte sessie. Annuleren maakt uitgevoerd onderhoud niet ongedaan. Bij een geselecteerde relatie blijft de bewerking beperkt tot die relatie.",
+    "de": "Verwendet eine eigene Sitzung. Abbrechen macht abgeschlossene Wartung nicht rückgängig. Eine ausgewählte Relation begrenzt den Vorgang auf diese Relation."
+  },
+  "Database confirmation does not match.": {
+    "nl": "De databasebevestiging komt niet overeen.",
+    "de": "Die Datenbankbestätigung stimmt nicht überein."
+  },
+  "[Earlier log output omitted]\n": {
+    "nl": "[Eerdere loguitvoer weggelaten]\n",
+    "de": "[Frühere Protokollausgabe ausgelassen]\n"
+  },
+  "Running": {
+    "nl": "Bezig",
+    "de": "Läuft"
+  },
+  "Finished": {
+    "nl": "Voltooid",
+    "de": "Abgeschlossen"
+  },
+  " | Elapsed: ": {
+    "nl": " | Verstreken: ",
+    "de": " | Verstrichen: "
+  },
+  "Select a server first.": {
+    "nl": "Selecteer eerst een server.",
+    "de": "Wählen Sie zuerst einen Server aus."
+  },
+  "Loading server roles": {
+    "nl": "Serverrollen laden",
+    "de": "Serverrollen laden"
+  },
+  "Role name:\n": {
+    "nl": "Rolnaam:\n",
+    "de": "Rollenname:\n"
+  },
+  "Role not found.": {
+    "nl": "Rol niet gevonden.",
+    "de": "Rolle nicht gefunden."
+  },
+  "Loading database privileges": {
+    "nl": "Databaserechten laden",
+    "de": "Datenbankrechte laden"
+  },
+  " on ": {
+    "nl": " op ",
+    "de": " auf "
+  },
+  ". Effective rights may also come from PUBLIC, membership, ownership or superuser status.": {
+    "nl": ". Effectieve rechten kunnen ook voortkomen uit PUBLIC, lidmaatschap, eigendom of superuserstatus.",
+    "de": ". Wirksame Rechte können auch aus PUBLIC, Mitgliedschaften, Eigentum oder Superuserstatus stammen."
+  },
+  " (direct; effective: ": {
+    "nl": " (direct; effectief: ",
+    "de": " (direkt; wirksam: "
+  },
+  " with grant option": {
+    "nl": " met recht om door te geven",
+    "de": " mit Weitergaberecht"
+  },
+  "Apply database privileges": {
+    "nl": "Databaserechten toepassen",
+    "de": "Datenbankrechte anwenden"
+  },
+  "Invalid connection limit": {
+    "nl": "Ongeldige verbindingslimiet",
+    "de": "Ungültiges Verbindungslimit"
+  },
+  "Apply server role": {
+    "nl": "Serverrol toepassen",
+    "de": "Serverrolle anwenden"
+  },
+  "-- Definition unavailable or exceeds the preview limit.\n": {
+    "nl": "-- Definitie niet beschikbaar of groter dan de voorbeeldlimiet.\n",
+    "de": "-- Definition nicht verfügbar oder größer als das Vorschaulimit.\n"
+  },
+  "Select a relation or column to retrieve its definition SQL.": {
+    "nl": "Selecteer een relatie of kolom om de SQL-definitie op te halen.",
+    "de": "Wählen Sie eine Relation oder Spalte aus, um ihre SQL-Definition abzurufen."
+  },
+  "Structure only; dependent objects may be required separately.": {
+    "nl": "Alleen structuur; afhankelijke objecten kunnen afzonderlijk nodig zijn.",
+    "de": "Nur Struktur; abhängige Objekte können zusätzlich erforderlich sein."
+  },
+  " rows | ": {
+    "nl": " rijen | ",
+    "de": " Zeilen | "
+  },
+  " ms (client, including fetch)": {
+    "nl": " ms (client, inclusief ophalen)",
+    "de": " ms (Client, einschließlich Abruf)"
+  },
+  " [PREVIEW CLIPPED]": {
+    "nl": " [VOORBEELD AFGEKAPT]",
+    "de": " [VORSCHAU GEKÜRZT]"
+  },
+  "The Master of Transactions": {
+    "nl": "De meester van transacties",
+    "de": "Der Meister der Transaktionen"
+  },
+  "Native PostgreSQL administration": {
+    "nl": "Native PostgreSQL-beheer",
+    "de": "Native PostgreSQL-Verwaltung"
+  },
+  "Completed": {
+    "nl": "Voltooid",
+    "de": "Abgeschlossen"
+  },
+  "Cancelled": {
+    "nl": "Geannuleerd",
+    "de": "Abgebrochen"
+  },
+  "Failed": {
+    "nl": "Mislukt",
+    "de": "Fehlgeschlagen"
+  },
+  "Penthario could not start:\n%s": {
+    "nl": "Penthario kon niet starten:\n%s",
+    "de": "Penthario konnte nicht gestartet werden:\n%s"
+  },
+  "Select both schema and relation": {
+    "nl": "Selecteer zowel schema als relatie",
+    "de": "Wählen Sie Schema und Relation aus"
+  },
+  "Select a maintenance operation": {
+    "nl": "Selecteer een onderhoudsbewerking",
+    "de": "Wählen Sie einen Wartungsvorgang aus"
+  },
+  "System roles cannot be edited here": {
+    "nl": "Systeemrollen kunnen hier niet worden bewerkt",
+    "de": "Systemrollen können hier nicht bearbeitet werden"
+  },
+  "Role renaming is not supported": {
+    "nl": "Hernoemen van rollen wordt niet ondersteund",
+    "de": "Das Umbenennen von Rollen wird nicht unterstützt"
+  },
+  "A role cannot be a member of itself": {
+    "nl": "Een rol kan geen lid van zichzelf zijn",
+    "de": "Eine Rolle kann nicht Mitglied ihrer selbst sein"
+  },
+  "Cannot locate application": {
+    "nl": "Applicatie kan niet worden gevonden",
+    "de": "Anwendung kann nicht gefunden werden"
+  },
+  "Unterminated SQL string or identifier.": {
+    "nl": "Niet-afgesloten SQL-tekenreeks of identifier.",
+    "de": "Nicht abgeschlossene SQL-Zeichenfolge oder Kennung."
+  },
+  "Unterminated dollar-quoted string.": {
+    "nl": "Niet-afgesloten dollar-geciteerde tekenreeks.",
+    "de": "Nicht abgeschlossene Dollar-Zeichenfolge."
+  },
+  "NUL in identifier": {
+    "nl": "NUL-teken in identifier",
+    "de": "NUL-Zeichen in Kennung"
+  },
+  "NUL in literal": {
+    "nl": "NUL-teken in letterlijke waarde",
+    "de": "NUL-Zeichen in Literal"
+  },
+  "SQL editor files are limited to 8 MiB; use Restore for large backups": {
+    "nl": "SQL-editorbestanden zijn beperkt tot 8 MiB; gebruik Herstellen voor grote back-ups",
+    "de": "SQL-Editordateien sind auf 8 MiB begrenzt; verwenden Sie Wiederherstellen für große Sicherungen"
+  },
+  "SQL files must be UTF-8 text without NUL characters": {
+    "nl": "SQL-bestanden moeten UTF-8-tekst zonder NUL-tekens bevatten",
+    "de": "SQL-Dateien müssen UTF-8-Text ohne NUL-Zeichen enthalten"
+  },
+  "Application icon could not be rendered": {
+    "nl": "Applicatiepictogram kon niet worden getekend",
+    "de": "Anwendungssymbol konnte nicht dargestellt werden"
+  },
+  "Query metadata and SQL rollback failed; inspect the query files before retrying.": {
+    "nl": "Herstel van querymetadata en SQL is mislukt; controleer de querybestanden voordat u het opnieuw probeert.",
+    "de": "Wiederherstellung von Abfragemetadaten und SQL fehlgeschlagen; prüfen Sie die Abfragedateien vor einem erneuten Versuch."
+  },
+  "Query file does not exist": {
+    "nl": "Querybestand bestaat niet",
+    "de": "Abfragedatei existiert nicht"
+  },
+  "A query with that name already exists": {
+    "nl": "Er bestaat al een query met die naam",
+    "de": "Eine Abfrage mit diesem Namen existiert bereits"
+  },
+  "Query metadata and rename rollback failed; inspect the query files before retrying.": {
+    "nl": "Herstel van querymetadata en bestandsnaam is mislukt; controleer de querybestanden voordat u het opnieuw probeert.",
+    "de": "Wiederherstellung von Abfragemetadaten und Dateiname fehlgeschlagen; prüfen Sie die Abfragedateien vor einem erneuten Versuch."
+  },
+  "Invalid SQL recovery checkpoint": {
+    "nl": "Ongeldig SQL-herstelpunt",
+    "de": "Ungültiger SQL-Wiederherstellungspunkt"
+  },
+  "Invalid SQL recovery text": {
+    "nl": "Ongeldige SQL-hersteltekst",
+    "de": "Ungültiger SQL-Wiederherstellungstext"
+  },
+  "SQL recovery checkpoints could not be read; original files were preserved.": {
+    "nl": "SQL-herstelpunten konden niet worden gelezen; de oorspronkelijke bestanden zijn behouden.",
+    "de": "SQL-Wiederherstellungspunkte konnten nicht gelesen werden; die ursprünglichen Dateien blieben erhalten."
+  },
+  "SQL recovery requires at most 8 MiB per tab without NUL.": {
+    "nl": "SQL-herstel staat maximaal 8 MiB per tabblad toe, zonder NUL-tekens.",
+    "de": "SQL-Wiederherstellung erlaubt höchstens 8 MiB pro Tab ohne NUL-Zeichen."
+  },
+  "SQL recovery exceeds 64 MiB.": {
+    "nl": "SQL-herstel is groter dan 64 MiB.",
+    "de": "SQL-Wiederherstellung überschreitet 64 MiB."
+  },
+  "COPY streaming is not supported in the editor; connection closed.": {
+    "nl": "COPY-streaming wordt niet ondersteund in de editor; verbinding gesloten.",
+    "de": "COPY-Streaming wird im Editor nicht unterstützt; Verbindung geschlossen."
+  },
+  "No SQL statements to execute": {
+    "nl": "Geen SQL-opdrachten om uit te voeren",
+    "de": "Keine SQL-Anweisungen zum Ausführen"
+  },
+  "standard_conforming_strings must be on.": {
+    "nl": "standard_conforming_strings moet aan staan.",
+    "de": "standard_conforming_strings muss aktiviert sein."
+  },
+  "Plan mode accepts EXPLAIN statements only.": {
+    "nl": "Planmodus accepteert alleen EXPLAIN-opdrachten.",
+    "de": "Der Planmodus akzeptiert nur EXPLAIN-Anweisungen."
+  },
+  "Recover the open transaction with ROLLBACK first.": {
+    "nl": "Herstel eerst de open transactie met ROLLBACK.",
+    "de": "Stellen Sie zuerst die offene Transaktion mit ROLLBACK wieder her."
+  },
+  "Could not publish CSV.": {
+    "nl": "CSV kon niet worden opgeslagen.",
+    "de": "CSV konnte nicht gespeichert werden."
+  },
+  "CSS files are limited to 256 KiB": {
+    "nl": "CSS-bestanden zijn beperkt tot 256 KiB",
+    "de": "CSS-Dateien sind auf 256 KiB begrenzt"
+  },
+  "Invalid UTF-8 process argument": {
+    "nl": "Ongeldig UTF-8-procesargument",
+    "de": "Ungültiges UTF-8-Prozessargument"
+  },
+  "Cannot prepare child process input": {
+    "nl": "Invoer voor hulpproces kan niet worden voorbereid",
+    "de": "Eingabe für Hilfsprozess kann nicht vorbereitet werden"
+  },
+  "Cannot create backup staging file": {
+    "nl": "Tijdelijk back-upbestand kan niet worden aangemaakt",
+    "de": "Temporäre Sicherungsdatei kann nicht erstellt werden"
+  },
+  "Cannot create process output pipe": {
+    "nl": "Uitvoerkanaal voor proces kan niet worden aangemaakt",
+    "de": "Prozessausgabekanal kann nicht erstellt werden"
+  },
+  "Cannot read process environment": {
+    "nl": "Procesomgeving kan niet worden gelezen",
+    "de": "Prozessumgebung kann nicht gelesen werden"
+  },
+  "Cannot create process pipe": {
+    "nl": "Proceskanaal kan niet worden aangemaakt",
+    "de": "Prozesskanal kann nicht erstellt werden"
+  },
+  "Cannot wait for PostgreSQL tool": {
+    "nl": "Wachten op PostgreSQL-hulpprogramma is mislukt",
+    "de": "Warten auf das PostgreSQL-Werkzeug fehlgeschlagen"
+  },
+  "System and maintenance databases cannot be dropped here": {
+    "nl": "Systeem- en onderhoudsdatabases kunnen hier niet worden verwijderd",
+    "de": "System- und Wartungsdatenbanken können hier nicht gelöscht werden"
+  },
+  "Select a backup file": {
+    "nl": "Selecteer een back-upbestand",
+    "de": "Wählen Sie eine Sicherungsdatei aus"
+  },
+  "Cannot read backup file": {
+    "nl": "Back-upbestand kan niet worden gelezen",
+    "de": "Sicherungsdatei kann nicht gelesen werden"
+  },
+  "Clean restore is only supported for PostgreSQL archives": {
+    "nl": "Herstellen met opschonen wordt alleen ondersteund voor PostgreSQL-archieven",
+    "de": "Bereinigte Wiederherstellung wird nur für PostgreSQL-Archive unterstützt"
+  },
+  "Use a database session for maintenance": {
+    "nl": "Gebruik een databasesessie voor onderhoud",
+    "de": "Verwenden Sie eine Datenbanksitzung für die Wartung"
+  },
+  "Cancelled before starting PostgreSQL tool": {
+    "nl": "Geannuleerd voordat het PostgreSQL-hulpprogramma is gestart",
+    "de": "Vor dem Start des PostgreSQL-Werkzeugs abgebrochen"
+  },
+  "Cancelled. Completed database operations may remain; backup destination was preserved.": {
+    "nl": "Geannuleerd. Uitgevoerde databasebewerkingen kunnen blijven bestaan; de back-upbestemming is behouden.",
+    "de": "Abgebrochen. Ausgeführte Datenbankvorgänge können bestehen bleiben; das Sicherungsziel blieb erhalten."
+  },
+  "Cannot create Excel workbook": {
+    "nl": "Excel-werkmap kan niet worden aangemaakt",
+    "de": "Excel-Arbeitsmappe kann nicht erstellt werden"
+  },
+  "Cannot create Excel worksheet": {
+    "nl": "Excel-werkblad kan niet worden aangemaakt",
+    "de": "Excel-Arbeitsblatt kann nicht erstellt werden"
+  },
+  "Workbook already closed": {
+    "nl": "Werkmap is al gesloten",
+    "de": "Arbeitsmappe ist bereits geschlossen"
+  },
+  "Excel row/column limit exceeded; use CSV": {
+    "nl": "Excel-limiet voor rijen of kolommen overschreden; gebruik CSV",
+    "de": "Excel-Zeilen- oder Spaltenlimit überschritten; verwenden Sie CSV"
+  },
+  "Excel cell limit exceeded; use CSV to preserve the full value": {
+    "nl": "Excel-cellimiet overschreden; gebruik CSV om de volledige waarde te behouden",
+    "de": "Excel-Zelllimit überschritten; verwenden Sie CSV, um den vollständigen Wert zu erhalten"
+  },
+  "Cannot publish output file": {
+    "nl": "Uitvoerbestand kan niet worden opgeslagen",
+    "de": "Ausgabedatei kann nicht gespeichert werden"
+  },
+  "Export cancelled; previous file was retained": {
+    "nl": "Export geannuleerd; het vorige bestand is behouden",
+    "de": "Export abgebrochen; die vorherige Datei blieb erhalten"
+  },
+  "Connection attempt cancelled": {
+    "nl": "Verbindingspoging geannuleerd",
+    "de": "Verbindungsversuch abgebrochen"
+  },
+  "Cannot allocate PostgreSQL connection": {
+    "nl": "PostgreSQL-verbinding kan niet worden aangemaakt",
+    "de": "PostgreSQL-Verbindung kann nicht angelegt werden"
+  },
+  "VACUUM...": {
+    "nl": "VACUUM...",
+    "de": "VACUUM..."
+  },
+  "ANALYZE...": {
+    "nl": "ANALYZE...",
+    "de": "ANALYZE..."
+  },
+  "REINDEX...": {
+    "nl": "REINDEX...",
+    "de": "REINDEX..."
+  },
+  "Nederlands": {
+    "nl": "Nederlands",
+    "de": "Nederlands"
+  },
+  "English": {
+    "nl": "English",
+    "de": "English"
+  },
+  "Deutsch": {
+    "nl": "Deutsch",
+    "de": "Deutsch"
   }
 }

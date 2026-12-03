@@ -41,3 +41,7 @@ only current saved-query/library workflows and does not migrate old settings.
 
 Late native menus receive shared CSS defaults after item population so internal
 row padding participates in native hover, measurement and hit testing.
+
+Search match/replacement status and query-file confirmations resolve current
+translations when callbacks run. Known storage error IDs are translated only at
+the GUI boundary; category/query names and SQL remain user data.

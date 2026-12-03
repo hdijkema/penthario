@@ -69,3 +69,8 @@ dialog and its generated build metadata from query orchestration.
 
 File no longer exposes the legacy workspace import submenu. Current JSON restore,
 automatic SQL recovery and file open/save behavior remain available.
+
+Dynamic catalog/connection messages, query creation, execution explanations and
+cell/file confirmations now resolve current translations at display time. poll
+uses eventText for worker completions; SQL, server error text and identifiers are
+preserved. Missing-language lookup still falls back to the source ID.

@@ -372,3 +372,33 @@ real database access. Other platforms and installers were not requalified.
 
 The new executable is build/interaction/menu-join/penthario.exe, version 0.4.7.
 Existing running user binaries were left in place.
+
+## 3 December 2026: 0.4.8 translation/release increment
+
+The GUI source audit found missing confirmation, progress, target/search/export
+and About messages. The en/nl/de catalog grew from 259 to 425 IDs. Native widget
+localization remains in place; dynamic messages now translate at display time.
+Known application error IDs are translated at GUI boundaries. SQL, identifiers,
+user-defined names, result cells and PostgreSQL/OS/tool diagnostics are retained.
+This does not claim translation of external technical diagnostics or arbitrary
+future runtime text.
+
+The catalog check now rejects missing literal source IDs and menu-path captions,
+unlocalized direct native alerts, duplicate keys, absent language values and
+inconsistent newline/printf/Qt placeholders. Runtime coverage exercises all three
+locales for structured session completion success/cancel/failure, duration and
+transaction state, asserting unchanged server text containing an English
+identifier. Workers publish elapsed/cancelled/detail alongside raw diagnostic
+text and never access the GUI locale.
+
+Windows/MSVC build and all five CTests pass. After wiring the new runtime case
+into the fixture, the native UI suite was rebuilt and passed again. The 425-ID
+source/catalog check, release-version resolver and two portable manifest checks
+pass. The Dutch native application capture was visually inspected. Tests use
+owned settings/windows and no real database/credential operations. No fresh
+Linux/macOS runtime or clean-machine installer qualification was performed.
+
+CMake's release base, executable PE FileVersion/ProductVersion and --version all
+report 0.4.8. Build: build/interaction/release-0.4.8/penthario.exe. Release notes
+are in RELEASE-NOTES.md and docs/RELEASE-0.4.8.md, including the unreleased 0.4.7
+work since published 0.4.6. This change publishes no tag or GitHub release.

@@ -44,3 +44,7 @@ execution. The wheel policy remains local ResultTable behavior, independent of C
 
 Late native menus receive shared CSS defaults after item population so internal
 row padding participates in native hover, measurement and hit testing.
+
+The GUI status row and copied status summary translate row-count/timing/clipping
+fragments in the active locale. Server command tags and retained cell values stay
+unchanged. CSV/XLSX data publishing remains in the core export layer.

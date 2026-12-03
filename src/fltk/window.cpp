@@ -44,7 +44,7 @@ std::string chooseFile(bool save, const char *title, const char *filter)
 }
 void error(const std::exception &ex)
 {
-    fl_alert("%s", ex.what());
+    fl_alert("%s", tr(ex.what()));
 }
 } // namespace
 
@@ -185,7 +185,7 @@ void QueryTab::planOptionsChanged()
 void QueryTab::log(const std::string &value)
 {
     if (messages.length() > 1024 * 1024)
-        messages.text("[Earlier messages omitted]\n");
+        messages.text(tr("[Earlier messages omitted]\n"));
     auto end = std::min<std::size_t>(value.size(), 65536);
     while (end && end < value.size() && (static_cast<unsigned char>(value[end]) & 0xc0) == 0x80)
         --end;
@@ -582,7 +582,7 @@ Window::Window(FLTK_Css &stylesheet, std::filesystem::path settings, bool smoke)
     tabs_->end();
     auto *library = new Fl_Group(w() - 236, 101, 226, h() - 132);
     library_filter_ = new Fl_Input(w() - 230, 108, 214, 27);
-    library_filter_->tooltip("Filter saved queries");
+    library_filter_->tooltip(tr("Filter saved queries"));
     library_filter_->when(FL_WHEN_CHANGED);
     library_filter_->callback([](Fl_Widget *, void *p) { static_cast<Window *>(p)->refreshLibrary(false); },
                               this);
@@ -624,7 +624,7 @@ Window::Window(FLTK_Css &stylesheet, std::filesystem::path settings, bool smoke)
     history->end();
     history->resizable(history_tree_);
     dock_->center(*tabs_);
-    browser_panel_ = &dock_->add_panel("browser", "Databases", *tree_, fltk_dock::Side::Left, 260);
+    browser_panel_ = &dock_->add_panel("browser", tr("Databases"), *tree_, fltk_dock::Side::Left, 260);
     library_panel_ = &dock_->add_panel("library", "Queries", *library, fltk_dock::Side::Right, 260);
     history_panel_ = &dock_->add_panel("history", "History", *history, fltk_dock::Side::Right, 260);
     dock_->tabify(*history_panel_, *library_panel_);
@@ -825,7 +825,7 @@ void Window::newQuery(std::string id, std::string database, std::string text, st
     Fl_Group::current(previous);
     tab->profile_id = id;
     tab->database = database.empty() ? "postgres" : database;
-    tab->rename(name.empty() ? "Query " + std::to_string(sequence_++) : name);
+    tab->rename(name.empty() ? tr("Query ") + std::to_string(sequence_++) : name);
     tab->sql.text(text.c_str());
     localize(*tab);
     tab->applyTheme(theme_);
@@ -881,7 +881,7 @@ void Window::load()
         catch (const std::exception &ex)
         {
             theme_.load("dark");
-            status_->copy_label((std::string("Theme could not be loaded: ") + ex.what()).c_str());
+            status_->copy_label((std::string(tr("Theme could not be loaded: ")) + ex.what()).c_str());
         }
         profiles_ = state.value("profiles", std::vector<Profile>{});
         history_ = state.value("history", std::vector<Json>{});
@@ -951,7 +951,7 @@ void Window::load()
     }
     catch (const std::exception &ex)
     {
-        throw std::runtime_error("Workspace was not loaded; the original file was preserved: " +
+        throw std::runtime_error(tr("Workspace was not loaded; the original file was preserved: ") +
                                  std::string(ex.what()));
     }
 }
@@ -1043,9 +1043,9 @@ void Window::editProfile()
 {
     Fl_Double_Window dialog(470, 430, "New PostgreSQL profile");
     const char *labels[] = {"Name",     "Host",     "Port",     "User",
-                            "Database", "SSL mode", "Password", "Timeout (seconds)"};
+                            "Database", "SSL mode", "Password", tr("Timeout (seconds)")};
     std::vector<Fl_Input *> fields;
-    const char *defaults[] = {"Local PostgreSQL", "localhost", "5432", "postgres",
+    const char *defaults[] = {tr("Local PostgreSQL"), "localhost", "5432", "postgres",
                               "postgres",         "prefer",    "",     "10"};
     for (int i = 0; i < 8; ++i)
     {
@@ -1102,13 +1102,13 @@ void Window::editProfile()
     }
     catch (...)
     {
-        fl_alert("Connection timeout must be between 2 and 120 seconds.");
+        fl_alert(tr("Connection timeout must be between 2 and 120 seconds."));
         return;
     }
 
     if (p.name.empty() || p.host.empty() || p.user.empty() || p.database.empty())
     {
-        fl_alert("Name, host, user and database are required.");
+        fl_alert(tr("Name, host, user and database are required."));
         return;
     }
     secrets_[p.id] = fields[6]->value();
@@ -1139,7 +1139,7 @@ void Window::connectProfile()
     auto found = nodes_.find(selected);
     if (found == nodes_.end())
     {
-        fl_alert("Select a server profile first.");
+        fl_alert(tr("Select a server profile first."));
         return;
     }
     auto *p = profile(found->second.profile);
@@ -1147,7 +1147,7 @@ void Window::connectProfile()
         return;
     if (catalog_wait_)
     {
-        fl_alert("Wait for the current catalog request.");
+        fl_alert(tr("Wait for the current catalog request."));
         return;
     }
     catalog_profile_ = p->id;
@@ -1186,7 +1186,7 @@ void Window::catalog(std::string database, std::string sql, Fl_Tree_Item *parent
     if (!catalog_)
         catalog_ = std::make_unique<Session>([] { Fl::awake(); });
     catalog_->connect(*p, catalog_database_, secrets_[p->id]);
-    status_->copy_label("Connecting / reading catalog...");
+    status_->copy_label(tr("Connecting / reading catalog..."));
 }
 void Window::browse(Fl_Tree_Item *item)
 {
@@ -1433,7 +1433,7 @@ bool Window::ensureSession(QueryTab &tab, bool interactive)
     auto *p = profile(tab.profile_id);
     if (!p)
     {
-        fl_alert("Choose a database in the tree, or create a connection profile.");
+        fl_alert(tr("Choose a database in the tree, or create a connection profile."));
         return false;
     }
     std::size_t active = 0;
@@ -1442,9 +1442,9 @@ bool Window::ensureSession(QueryTab &tab, bool interactive)
             ++active;
     if (!tab.session && active >= 8)
     {
-        tab.log("Close a query tab to release one of the eight sessions.");
+        tab.log(tr("Close a query tab to release one of the eight sessions."));
         if (interactive)
-            fl_alert("Close a query tab to release one of the eight sessions.");
+            fl_alert(tr("Close a query tab to release one of the eight sessions."));
         return false;
     }
     if (!tab.session)
@@ -1462,15 +1462,15 @@ void Window::connectedQuery(QueryTab &tab)
     tab.result->clear(tab.all->value() != 0);
     tab.messages.text("");
     tab.plan.text("");
-    tab.log("Independent tab session. Statements stop on the first error. Use BEGIN/COMMIT explicitly for "
-            "transactions.");
+    tab.log(tr("Independent tab session. Statements stop on the first error. Use BEGIN/COMMIT explicitly for "
+            "transactions."));
     if (tab.pending_plan)
-        tab.log("Plan mode: changes are rolled back after collecting the plans. Sequences/external effects "
-                "may persist.");
+        tab.log(tr("Plan mode: changes are rolled back after collecting the plans. Sequences/external effects "
+                "may persist."));
     tab.output->value(tab.pending_plan ? tab.plan_panel : tab.result_panel);
     if (!tab.pending_export.empty())
-        tab.log("Full export executes the SQL again. A file error does not undo completed SQL changes; use "
-                "an explicit transaction when needed.");
+        tab.log(tr("Full export executes the SQL again. A file error does not undo completed SQL changes; use "
+                "an explicit transaction when needed."));
     tab.session->execute(std::move(tab.pending_sql), tab.pending_plan, std::move(tab.pending_export),
                          tab.result->widths());
     tab.pending_sql.clear();
@@ -1492,7 +1492,7 @@ void Window::execute(QueryAction action, bool full_csv, bool excel)
         return;
     if (tab->session && tab->session->busy())
     {
-        fl_alert("This tab is busy.");
+        fl_alert(tr("This tab is busy."));
         return;
     }
     tab->pending_export.clear();
@@ -1519,13 +1519,13 @@ void Window::execute(QueryAction action, bool full_csv, bool excel)
     }
     if (sql.size() > 8 * 1024 * 1024)
     {
-        fl_alert("At most 8 MiB SQL per execution.");
+        fl_alert(tr("At most 8 MiB SQL per execution."));
         return;
     }
     if (full_csv)
     {
         if (chooseAction("This runs the entire script again, including any writes. Export all server rows?", "Cancel", "Execute and export", nullptr)!=1) return;
-        auto path = chooseFile(true, excel ? "Execute to full XLSX" : "Execute to full CSV",
+        auto path = chooseFile(true, excel ? tr("Execute to full XLSX") : tr("Execute to full CSV"),
                                excel ? "Excel\t*.xlsx" : "CSV\t*.csv");
         if (path.empty())
             return;
@@ -1556,7 +1556,7 @@ void Window::execute(QueryAction action, bool full_csv, bool excel)
         auto statements = splitSql(sql, error);
         if (!error.empty())
         {
-            fl_alert("%s", error.c_str());
+            fl_alert("%s", tr(error.c_str()));
             return;
         }
         std::string output;
@@ -1650,15 +1650,15 @@ void Window::closeQuery()
         return;
     if (tab->session && tab->session->busy())
     {
-        fl_alert("Cancel the running query and wait before closing this tab.");
+        fl_alert(tr("Cancel the running query and wait before closing this tab."));
         return;
     }
     if (tab->session && tab->session->inTransaction() &&
-        chooseAction("Closing this tab rolls back its open transaction.", "Cancel", "Close", nullptr) != 1)
+        chooseAction(tr("Closing this tab rolls back its open transaction."), "Cancel", "Close", nullptr) != 1)
         return;
     if (tab->dirty)
     {
-        int answer = chooseAction("Save changes before closing this tab?", "Cancel", "Save", "Discard");
+        int answer = chooseAction(tr("Save changes before closing this tab?"), "Cancel", "Save", "Discard");
         if (answer <= 0)
             return;
         if (answer == 1)
@@ -1685,7 +1685,7 @@ void Window::renameQuery()
 }
 void Window::openSql()
 {
-    auto path = chooseFile(false, "Open SQL", "SQL\t*.sql");
+    auto path = chooseFile(false, tr("Open SQL"), "SQL\t*.sql");
     if (path.empty())
         return;
     try
@@ -1731,7 +1731,7 @@ void Window::saveSql()
         return;
     }
     if (path.empty())
-        path = chooseFile(true, "Save SQL", "SQL\t*.sql");
+        path = chooseFile(true, tr("Save SQL"), "SQL\t*.sql");
     if (path.empty())
         return;
     try
@@ -1741,7 +1741,7 @@ void Window::saveSql()
         tab->path = path;
         tab->dirty = false;
         tab->rename(tab->name);
-        status_->copy_label("SQL saved");
+        status_->copy_label(tr("SQL saved"));
     }
     catch (const std::exception &ex)
     {
@@ -1755,7 +1755,7 @@ void Window::openNamed(bool in_current)
         auto found = library_items_.find(library_tree_->first_selected_item());
         if (found == library_items_.end())
         {
-            fl_message("Select a saved query in the right panel.");
+            fl_message(tr("Select a saved query in the right panel."));
             return;
         }
         auto entry = found->second;
@@ -1796,7 +1796,7 @@ void Window::find()
         return;
     auto *needle = safeInput("Find:", "");
     if (needle && *needle && !tab->editor->find(needle))
-        fl_message("No match found.");
+        fl_message(tr("No match found."));
 }
 void Window::changeLanguage(const char *value)
 {
@@ -1840,8 +1840,8 @@ void Window::detail(const Cell &cell)
     Fl_Text_Buffer buffer;
     Fl_Double_Window dialog(850, 590, "Cell details");
     Fl_Box description(12, 8, 826, 28);
-    description.copy_label((std::to_string(size) + " retained bytes" +
-                            (stored.clipped ? " | PREVIEW CLIPPED - full value is not retained" : ""))
+    description.copy_label((std::to_string(size) + tr(" retained bytes") +
+                            (stored.clipped ? tr(" | PREVIEW CLIPPED - full value is not retained") : ""))
                                .c_str());
     Fl_Text_Display display(12, 42, 826, 480);
     display.buffer(&buffer);
@@ -1930,10 +1930,10 @@ void Window::detail(const Cell &cell)
         [](Fl_Widget *, void *p)
         {
             auto *s = static_cast<Details *>(p);
-            if (s->cell->clipped && chooseAction("Only the retained part is available. Save that part?",
+            if (s->cell->clipped && chooseAction(tr("Only the retained part is available. Save that part?"),
                                                  "Cancel", "Save", nullptr) != 1)
                 return;
-            auto path = chooseFile(true, "Save cell value", s->binary ? "Binary\t*.bin" : "Text\t*.txt");
+            auto path = chooseFile(true, tr("Save cell value"), s->binary ? "Binary\t*.bin" : "Text\t*.txt");
             if (path.empty())
                 return;
             try
@@ -1967,16 +1967,16 @@ void Window::exit()
     {
         if (tab->session && tab->session->busy())
         {
-            fl_alert("Cancel running work before exiting.");
+            fl_alert(tr("Cancel running work before exiting."));
             return;
         }
         if (tab->session && tab->session->inTransaction() &&
-            chooseAction("Exit and roll back open transactions?", "Cancel", "Exit", nullptr) != 1)
+            chooseAction(tr("Exit and roll back open transactions?"), "Cancel", "Exit", nullptr) != 1)
             return;
     }
     if (catalog_ && catalog_->busy())
     {
-        fl_alert("Wait for the catalog connection to finish.");
+        fl_alert(tr("Wait for the catalog connection to finish."));
         return;
     }
     try
@@ -2007,7 +2007,7 @@ void Window::pump()
             const auto failure=recovery_->error();
             if(!failure.empty()) status_->copy_label((std::string(tr("SQL recovery failed:"))+" "+failure).c_str());
         }
-        catch(const std::exception &ex) { status_->copy_label(ex.what()); }
+        catch(const std::exception &ex) { status_->copy_label(tr(ex.what())); }
     }
     for (auto &tab : queries_)
         updateTarget(*tab);
@@ -2019,7 +2019,7 @@ void Window::pump()
                     continue;
                 if (event.kind == Event::Connected)
                 {
-                    tab->log("Connected to " + event.database + " | PID " + std::to_string(event.backend));
+                    tab->log(tr("Connected to ") + event.database + " | PID " + std::to_string(event.backend));
                     connectedQuery(*tab);
                 }
                 else if (event.kind == Event::Batch)
@@ -2053,10 +2053,10 @@ void Window::pump()
                 else if (event.kind == Event::ConnectionError)
                 {
                     const bool pending_plan=tab->pending_plan && !tab->pending_sql.empty();
-                    if(pending_plan) tab->plan.append((event.text+'\n').c_str());
+                    if(pending_plan) tab->plan.append((eventText(event)+'\n').c_str());
                     tab->output->value(pending_plan ? tab->plan_panel : tab->message_panel);
-                    tab->log(event.text);
-                    status_->copy_label(event.text.c_str());
+                    tab->log(eventText(event));
+                    status_->copy_label(eventText(event).c_str());
                     if (event.needs_password)
                         if (auto *value = safePassword("PostgreSQL password:", ""))
                         {
@@ -2068,7 +2068,7 @@ void Window::pump()
                 }
                 else
                 {
-                    tab->log(event.text);
+                    tab->log(eventText(event));
                     if (event.kind == Event::Finished)
                     {
                         if (!event.success)
@@ -2076,10 +2076,10 @@ void Window::pump()
                             // Keep a failed plan on its page: retrying contextual
                             // Play must not silently become ordinary SQL execution.
                             const bool plan=tab->pending_plan && !tab->control_request;
-                            if(plan) tab->plan.append((event.text+'\n').c_str());
+                            if(plan) tab->plan.append((eventText(event)+'\n').c_str());
                             tab->output->value(plan ? tab->plan_panel : tab->message_panel);
                         }
-                        status_->copy_label(event.text.c_str());
+                        status_->copy_label(eventText(event).c_str());
                     }
                 }
             }
@@ -2096,7 +2096,7 @@ void Window::pump()
             {
                 if (event.kind == Event::ConnectionError || !event.success)
                 {
-                    status_->copy_label(event.text.c_str());
+                    status_->copy_label(eventText(event).c_str());
                     catalog_wait_ = false;
                     if (event.needs_password)
                         if (auto *value = safePassword("PostgreSQL password:", ""))
@@ -2114,7 +2114,7 @@ void Window::pump()
                 populateCatalog(catalog_parent_, catalog_kind_, catalog_results_);
                 catalog_wait_ = false;
                 catalog_results_.clear();
-                status_->copy_label("Catalog loaded");
+                status_->copy_label(tr("Catalog loaded"));
                 if (catalog_kind_ == 1)
                     for (auto &tab : queries_)
                         if (tab->profile_id == catalog_profile_ && !tab->session)

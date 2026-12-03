@@ -75,7 +75,7 @@ void Window::about()
     Fl_Box text(170, 64, 545, 150);
     text.align(FL_ALIGN_LEFT | FL_ALIGN_INSIDE | FL_ALIGN_WRAP);
     text.copy_label((std::string("Penthario ") + PGADM_APP_VERSION +
-                    "\nThe Master of Transactions\n\nNative PostgreSQL administration").c_str());
+                    std::string("\n") + tr("The Master of Transactions") + "\n\n" + tr("Native PostgreSQL administration")).c_str());
     Fl_Help_View homepage(170, 225, 545, 56);
     homepage.box(FL_FLAT_BOX);
     general.end();

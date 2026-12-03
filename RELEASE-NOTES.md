@@ -1,3 +1,23 @@
+## Penthario 0.4.8
+
+Changes since 0.4.6 (including the unreleased 0.4.7 work):
+
+- Expanded Dutch/German translations, including confirmation dialogs, search,
+  progress, connection and transaction status. Translation checks now inspect
+  source message IDs and menu captions as well as catalog/format consistency.
+- Clear statement/selection/script execution and Explain commands, contextual
+  plan execution with editable ANALYZE, and visible transaction controls.
+- Loaded-result search, sorting/filtering, precise error navigation and periodic
+  recovery of unsaved SQL. Combined query save/category forms and SQL copying as
+  a JavaScript array.
+- Shared light/dark/classic/Office themes, internally padded menus, consistent
+  selection colors, improved dock tabs and table wheel scrolling.
+- About > Libraries with actual versions, licenses and project links. Shared
+  widget libraries use LGPL-2.0-only WITH FLTK-exception.
+
+[Detailed 0.4.8 notes](docs/RELEASE-0.4.8.md).
+PostgreSQL/system diagnostics and technical tool logs retain their original text.
+
 ## A lightweight PostgreSQL administration tool.
 
 ## *Less machinery. Magical in name only.*

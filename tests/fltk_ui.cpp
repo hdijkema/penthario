@@ -539,6 +539,31 @@ struct CatalogTest
     }
     // Verify selection/whole-query scope without changing the user's system clipboard.
     // The host and editor menus use the same conversion and publication method.
+    // Completion text is assembled on the GUI thread. Server diagnostics and
+    // identifiers must remain byte-identical while UI status words switch locale.
+    static void translationCoverage()
+    {
+        Event event; event.kind=Event::Finished; event.elapsed_ms=37; event.transaction=true;
+        event.detail="ERROR: relation \"Completed\" does not exist";
+        for(const char* locale : {"en","nl","de"}) {
+            language(locale);
+            auto text=eventText(event);
+            require(text.find(tr("Completed"))==0 && text.find(tr("Transaction open"))!=std::string::npos &&
+                    text.find("37 ms")!=std::string::npos && text.find(event.detail)!=std::string::npos,
+                    "Completion UI is localized without changing server diagnostics");
+            event.success=false; event.cancelled=true;
+            require(eventText(event).find(tr("Cancelled"))==0,"Cancellation completion follows the current locale");
+            event.cancelled=false;
+            require(eventText(event).find(tr("Failed"))==0,"Failed completion follows the current locale");
+            event.success=true;
+        }
+        language("nl");
+        require(std::string(tr("Disconnected"))=="Niet verbonden" &&
+                std::string(tr("Catalog loaded"))=="Catalogus geladen" &&
+                std::string(tr("Match selected"))=="Overeenkomst geselecteerd",
+                "Dutch dynamic target, catalog and search messages have translations");
+        language("en");
+    }
     static void javascriptCopy(Window &window)
     {
         Fl_Text_Buffer sql;
@@ -590,6 +615,7 @@ struct CatalogTest
     }
     static void interactions(Window &window,QueryTab &tab,const std::filesystem::path &directory)
     {
+        translationCoverage();
         javascriptCopy(window);
         queryForms(window,directory);
         tableWheel(window);

@@ -1,4 +1,5 @@
 #include "i18n.h"
+#include "session.h"
 #include "ui_catalog.h"
 #include <nlohmann/json.hpp>
 #include <FL/Fl_Widget.H>
@@ -57,6 +58,17 @@ const char *tr(const char *value)
     if (translated != it->end())
         return translated->get_ref<const std::string &>().c_str();
     return source->second.c_str();
+}
+// Structured completion fields avoid translating or replacing words in SQL,
+// identifiers or server diagnostics. Exceptions without timing keep their text.
+std::string eventText(const Event &event)
+{
+    if(event.kind!=Event::Finished || event.elapsed_ms<0) return tr(event.text.c_str());
+    const char* state=event.success ? "Completed" : event.cancelled ? "Cancelled" : "Failed";
+    std::string text=std::string(tr(state))+" | "+std::to_string(event.elapsed_ms)+" ms | "+
+        tr(event.transaction ? "Transaction open" : "Autocommit");
+    if(!event.detail.empty()) text+=" | "+std::string(tr(event.detail.c_str()));
+    return text;
 }
 void localize(Fl_Widget &widget)
 {
