@@ -17,3 +17,9 @@ exclude credentials and database results. Worker IO never accesses FLTK/libpq.
 
 Verification covers coalescing, previous-generation fallback, rejected corruption,
 stale baselines, failed publication and isolated forced termination/restart.
+
+Native clock baseline conversion now uses the private recovery_stamp.h formatter
+instead of std::to_string, which is ambiguous for libc++'s 128-bit file-clock rep.
+Raw ticks retain their original units/precision and version-1 decimal spelling;
+there is no narrowing cast or checkpoint/schema migration. Real existing-settings
+restore/stale-baseline tests complement the standalone integer contracts.

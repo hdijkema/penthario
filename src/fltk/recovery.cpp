@@ -1,4 +1,5 @@
 #include "recovery.h"
+#include "recovery_stamp.h"
 #include <stdexcept>
 
 namespace pgjr
@@ -7,7 +8,7 @@ namespace
 {
 std::string stamp(const std::filesystem::path &path)
 {
-    return std::filesystem::exists(path) ? std::to_string(std::filesystem::last_write_time(path).time_since_epoch().count()) : "missing";
+    return std::filesystem::exists(path) ? detail::recoveryStamp(std::filesystem::last_write_time(path).time_since_epoch().count()) : "missing";
 }
 std::filesystem::path checkpoint(const std::filesystem::path &settings)
 {

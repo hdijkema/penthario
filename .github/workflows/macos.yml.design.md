@@ -20,3 +20,8 @@ The selected signing input is validated by tools/select-macos-signing.sh before
 installation. Ad-hoc clears any inherited signing/notary environment values and
 skips the guarded Apple import; developer-id retains the existing strict secret
 checks. The reusable and standalone defaults agree, including for nonempty versions.
+
+A native file-clock preflight compiles and executes tests/recovery_stamp.cpp with
+Xcode's compiler before installing/building dependencies. This catches unsupported
+wide file-clock conversions early. It writes one executable under RUNNER_TEMP and
+uses no application settings, account or signing credentials.

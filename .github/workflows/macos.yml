@@ -60,6 +60,10 @@ jobs:
           python-version: '3.12'
       - name: Check native architecture
         run: test "$(uname -m)" = arm64
+      - name: Check native file-clock serialization
+        run: |
+          c++ -std=c++17 -Isrc/fltk tests/recovery_stamp.cpp -o "$RUNNER_TEMP/penthario-recovery-stamp"
+          "$RUNNER_TEMP/penthario-recovery-stamp"
       - name: Check packaging dependency audit
         run: python3 tests/test-macos-packaging.py
       - name: Select macOS signing mode

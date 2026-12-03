@@ -50,6 +50,18 @@ Publish the tested library version before rerunning the application workflow.
 The Flatpak manifest must also stage each widget library under `vendor/` and set
 its explicit source directory: its CMake phase runs without network access.
 
+## Test macOS from main without a release
+
+Open Actions > macOS package > Run workflow, choose main, leave version empty and
+select ad-hoc. This runs the latest branch code, builds/tests the app and packages
+a DMG without creating or changing any release/tag. After success, download the
+penthario-macos-arm64 artifact. The early native file-clock check uses the runner's
+actual compiler before the full dependency build.
+
+The coordinated release workflow still builds the Windows ZIP and setup.exe.
+After a successful Windows job, both are in penthario-windows-x64 artifacts even
+if another platform job fails. Release attachment itself waits for all platforms.
+
 ## Publishing
 
 Publish a GitHub Release with a numeric tag such as `0.4.9` (or `v0.4.9`).

@@ -44,3 +44,7 @@ all dependent static targets rebuild with the matching headers.
 
 CSS 0.3.2 additionally removes the default native raised-menubar inset. The
 source pin matches direct and offline builds; dock remains at 0.3.0.
+
+The headless test graph includes penthario-recovery-stamp-tests, independent of
+GUI/database libraries. It qualifies the private native clock serializer and runs
+wide cases on compilers supporting __int128. Existing core/UI/restart tests remain.

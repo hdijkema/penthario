@@ -468,3 +468,33 @@ macOS compile, Apple bundle execution or Gatekeeper installation. No Apple
 account, signing keys or notarization services were accessed by local tests.
 No tag/release was created or moved. Release notes are docs/RELEASE-0.4.10.md;
 local executable: build/interaction/release-0.4.10/penthario.exe.
+
+## 3 December 2026: native file-clock compile failure
+
+The supplied 0.4.10 log reaches native compilation, then recovery.cpp fails at
+std::to_string(file_time_type::duration::rep). Apple's libc++ representation is
+an extended integer without a matching to_string overload. A local Clang front-end
+reproducer with __int128 produces the same ambiguity; its expected failure is
+captured under build/wide-stamp-before.log.
+
+The private formatter now serializes original signed ticks directly, without
+clock conversion/narrowing and without negating a minimum signed value. The JSON
+envelope remains version 1; existing 64-bit spellings are unchanged. The new
+standalone test compiles native file-clock and explicit 128-bit extrema/adjacent
+cases through Clang on Windows. The wide checks are syntax qualification only;
+MSVC executes the 64-bit cases and reports that limitation explicitly.
+
+The Windows application and tests build successfully. All six CTests pass,
+including existing-file baseline restore/stale rejection and forced crash/restart
+SQL recovery. The final standalone test additionally passes after adding its
+native file-clock type probe. Seventeen portable macOS packaging tests, three
+release/manifest contracts and actionlint pass. Other native time conversions
+were inspected; the ambiguous file-clock conversion was confined to this path.
+
+macOS now compiles/runs the standalone test before installing/building vendor
+libraries, then retains the full existing build/package checks. This host has no
+macOS SDK/runner and does not establish a successful hosted build. The next check
+is a manual macOS package workflow from main, empty version/ad-hoc; no new release
+is required to perform that check. Existing Windows setup.exe/ZIP outputs remain.
+No version bump, release publication, tag move or workflow dispatch was performed.
+Local Windows executable: build/interaction/recovery-clock-fix/penthario.exe.

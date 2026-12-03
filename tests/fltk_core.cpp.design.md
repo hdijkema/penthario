@@ -23,3 +23,8 @@ original SQL/name. This lock test is platform-specific, not POSIX validation.
 
 Legacy INI parser cases/fixture are removed with that unused feature. Current
 JSON persistence, library, export and crash-recovery contracts remain tested.
+
+An owned settings file now exercises the non-missing native file-clock baseline:
+a freshly flushed checkpoint restores, while an explicit later settings timestamp
+invalidates it. The fixture removes both its settings and checkpoint. The separate
+recovery_stamp.cpp test covers scalar/extended integer formatting boundaries.

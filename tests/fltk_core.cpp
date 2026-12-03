@@ -130,6 +130,22 @@ int main(int argc, char **argv)
         pgjr::writeFile(temp / "data.json", "first");
         pgjr::writeFile(temp / "data.json", "second");
         require(pgjr::readFile(temp / "data.json") == "second", "Atomic file replacement");
+        // A real existing settings file exercises the native file-clock baseline,
+        // while a later normal save invalidates precisely that checkpoint.
+        const auto stamped_settings=temp/"stamped-workspace.json";
+        pgjr::writeFile(stamped_settings,"{}");
+        const auto original_stamp=std::filesystem::last_write_time(stamped_settings);
+        {
+            pgjr::WorkspaceRecovery recovery(stamped_settings);
+            recovery.submit({{"tabs",pgjr::Json::array({{{"sql","SELECT 'clock';"}}})}});
+            recovery.flush();
+        }
+        require(pgjr::WorkspaceRecovery::restore(stamped_settings).has_value(),"Existing-file clock baseline restores");
+        std::filesystem::last_write_time(stamped_settings,original_stamp+std::chrono::seconds(2));
+        require(!pgjr::WorkspaceRecovery::restore(stamped_settings),"Changed native file-clock baseline is stale");
+        std::filesystem::remove(stamped_settings);
+        auto stamped_checkpoint=stamped_settings; stamped_checkpoint+=".recovery";
+        std::filesystem::remove(stamped_checkpoint);
         const auto recovery_settings=temp/"recovery-workspace.json";
         pgjr::Json snapshot={{"tabs",pgjr::Json::array({{{"sql","SELECT 'caf\u00e9';"},{"dirty",true}}})}};
         {

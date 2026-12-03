@@ -419,3 +419,16 @@ packages. The shell selection step clears inherited identity/notary variables;
 the guarded Developer ID step is opt-in. The DMG/report documents the selected
 mode. No Apple account is needed for the default build. Detailed inputs and
 ownership are in the [macOS packaging guide](MACOS-PACKAGING.md).
+
+## Native recovery clock portability
+
+Version-1 recovery baselines keep the native file-clock tick count as a lossless
+decimal string. recovery_stamp.h handles both 64-bit and libc++ extended integer
+representations without to_string overloads or narrowing, preserving existing
+checkpoint values. Core fixtures cover an existing-settings baseline and a later
+normal save; a standalone standard-library test covers scalar boundaries.
+
+The macOS workflow compiles/runs that test before vendor installation. A manual
+macOS package run on main with an empty version and ad-hoc signing tests the full
+pipeline without creating a tag/release. Windows installer/ZIP jobs in the release
+workflow remain unchanged. See [CI instructions](CI.md).
