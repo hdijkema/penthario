@@ -26,3 +26,7 @@ succeed before Fl::copy writes clipboard 1; a translated alert reports failures.
 No selection means the entire script, independently of the cursor statement or
 execution options. Tests verify partial-line Unicode selection, whole-buffer
 fallback and preserved cursor/selection/text without changing the OS clipboard.
+
+Late editor context menus call FLTK_Css::apply_menu_defaults after construction,
+so active menu fonts/colors and real popup insets match the main dropdowns.
+Labels, native shortcuts, action indices, selection and undo state are unchanged.

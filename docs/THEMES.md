@@ -88,3 +88,15 @@ The shared standard themes now set `menu-line-spacing: 10px`, activated through
 apply_palette. User CSS can override the global menu rule with 0..32px; four is
 the native default. This is process-wide extra row spacing, not horizontal padding.
 Native left/right title/check/shortcut/submenu geometry is preserved.
+
+Current shared CSS 0.3.0 provides eight extra logical pixels on each popup edge
+through real menu-box geometry. Native outer top/bottom insets grow too; row spacing
+remains independently controlled. Main dropdowns and SQL/result/library context
+menus use it. Standard tabs use neutral active surfaces; light/dark list-selection
+colors are tuned for readable native text. No labels are padded or renamed.
+
+Classic is not CSS off. CSS currently affects native widget properties, shared
+palette/menu metrics and optional flat boxtype painters, plus adapter drawing.
+A true off switch is not implemented; selecting a theme or clearing rules does
+not restore all already-mutated state. Native startup mode with restart is the
+proposed simpler route; live restoration needs an explicit lifecycle design.

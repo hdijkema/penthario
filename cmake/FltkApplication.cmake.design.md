@@ -29,3 +29,7 @@ CSS 0.2.0 supplies shared ten-pixel native menu spacing; direct and Flatpak pins
 match. AboutLibraries.cmake generates actual target/package version metadata.
 about.cpp is part of both application and native UI tests. keychain version has
 one pinned variable shared by fetch and the inventory. No new dependency.
+
+CSS 0.3.0 supplies the exported late-menu helper and measured native popup insets.
+Installed packages must provide that version; direct/Flatpak source pins agree.
+All dependent source targets rebuild against the extended style contract.

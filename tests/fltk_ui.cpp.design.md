@@ -56,3 +56,8 @@ It checks the existing homepage, actual generated dependency/version pairs and
 both hyperlinks per library, plus loaded-libpq/JSON entries and themed surfaces.
 Rendered library-tab captures are retained; links are inspected without opening
 a browser. All state belongs to the synthetic test workspace.
+
+About now asserts that native active tabs share their neutral page surface.
+Tree selection captures verify the actual light-theme native foreground is white
+on blue. The native SQL popup is captured before a translated command is chosen,
+proving the real app uses the measured menu gutter without changing command paths.

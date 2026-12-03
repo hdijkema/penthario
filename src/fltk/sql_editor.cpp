@@ -1,5 +1,6 @@
 #include "sql_editor.h"
 #include "i18n.h"
+#include <fltk_css.h>
 #include <FL/Fl_Menu_Button.H>
 #include <FL/Fl.H>
 #include <FL/Fl_Menu_Item.H>
@@ -72,6 +73,7 @@ int SqlEditor::handle(int event)
     {
         take_focus();
         Fl_Menu_Button menu(Fl::event_x(),Fl::event_y(),0,0);
+        FLTK_Css::apply_menu_defaults(menu);
         menu.add(tr("Cut"),0,nullptr,nullptr,buffer()->selected() ? 0 : FL_MENU_INACTIVE);
         menu.add(tr("Copy"),0,nullptr,nullptr,buffer()->selected() ? 0 : FL_MENU_INACTIVE);
         menu.add(tr("Copy as JavaScript array"));

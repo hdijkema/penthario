@@ -20,3 +20,8 @@ Suggested notes for the GitHub release draft following 0.4.6.
 Windows/MSVC local build/tests qualify this increment. Existing platform/installer
 and product-readiness limits remain in VALIDATION.md and PRODUCT-READINESS.md;
 a release draft does not imply fresh macOS/Linux runtime or clean-machine testing.
+
+Follow-up UI corrections before drafting: measured popup gutters on both sides,
+neutral active About tabs and readable native tree/list selection colors.
+Shared CSS version is 0.3.0; existing menus retain native shortcuts/checks/submenus.
+No true CSS-disable option is included in this release.

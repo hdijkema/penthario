@@ -585,10 +585,11 @@ struct CatalogTest
         Fl::handle(FL_MOUSEWHEEL,&window); Fl::e_dy=0;
         require(tab.result_panel->x()==first,"Wheel over fitting result tabs preserves page bounds");
         tab.output->value(tab.result_panel); Fl::check();
-        struct Key { int key,state; bool invoked=false; };
+        struct Key { int key,state; bool invoked=false; std::filesystem::path screenshot; };
         auto choose=[](void *data) {
             auto &key=*static_cast<Key*>(data); auto *popup=Fl::grab();
             if(!popup) throw std::runtime_error("Context menu did not grab input");
+            if(!key.screenshot.empty()) snapshot(*popup,key.screenshot);
             const auto old_key=Fl::e_keysym,old_state=Fl::e_state;
             Fl::e_keysym=key.key; Fl::e_state=key.state;
             key.invoked=true; Fl::handle(FL_KEYDOWN,popup);
@@ -605,6 +606,7 @@ struct CatalogTest
         language("nl");
         require(std::string(Fl_Input::copy_menu_text)=="Kopi\u00ebren","Native FLTK context captions follow Dutch");
         Key save{'s',FL_CTRL|FL_SHIFT};
+        save.screenshot=directory/"sql-context-padded.png";
         Fl::add_timeout(.05,choose,&save);
         mouse(window,FL_PUSH,tab.editor->x()+60,tab.editor->y()+30,FL_RIGHT_MOUSE);
         Fl::remove_timeout(choose,&save); tab.editor->save_query=original_save;
@@ -794,9 +796,17 @@ int main(int argc, char **argv)
             std::filesystem::path screenshot;
             bool valid = false;
         };
+        const bool was_shown=window.shown();
+        window.show(); Fl::check();
         for (const char *theme : {"light", "dark"})
         {
             window.useTheme(theme);
+            auto *selected=browser->find_item(profile.name.c_str());
+            browser->select_only(selected,0);
+            const auto ink=fl_contrast(selected->labelfgcolor(),browser->selection_color());
+            require(Fl::get_color(ink)==Fl::get_color(FL_WHITE) || std::string(theme)=="dark",
+                    "Light tree selection has white text on blue");
+            snapshot(window,directory/(std::string("tree-selection-")+theme+".png"));
             AboutCheck about_check{directory / (std::string("fltk-about-") + theme + ".png")};
             Fl::add_timeout(0.05, [](void *data)
             {
@@ -810,6 +820,8 @@ int main(int argc, char **argv)
                     auto *general = tabs->child(0)->as_group();
                     auto *libraries = tabs->child(1)->as_group();
                     require(general && libraries, "Both About tab pages are real groups");
+                    require(Fl::get_color(tabs->selection_color())==Fl::get_color(general->color()),
+                            "About active tab shares its page surface instead of the selection accent");
                     for (int i = 0; i < general->children(); ++i)
                         if (auto *link = dynamic_cast<Fl_Help_View *>(general->child(i)))
                             check.valid = link->value() &&
@@ -835,6 +847,7 @@ int main(int argc, char **argv)
             window.about();
             require(about_check.valid, "About contains the homepage hyperlink without scrollbars");
         }
+        if(!was_shown) window.hide();
         browser->select_only(browser->find_item(profile.name.c_str()), 0);
         window.newQuery({}, {}, {}, "Selected database");
         auto *selected_tab = findTab(window, "Selected database");

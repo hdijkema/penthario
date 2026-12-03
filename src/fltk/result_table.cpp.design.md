@@ -37,3 +37,7 @@ without integer overflow before native scrollbar clamping; its normal callback
 updates row/viewport state. Horizontal wheel and scrollbar arrow/drag behavior
 remain native. Selected cells and retained rows do not change. Native UI tests
 exercise current system settings, reversal, large deltas, boundaries and selection.
+
+Its late result context menu uses the active fltk-css native menu defaults.
+This changes measured popup gutters/appearance, not result scope, copying or
+execution. The wheel policy remains local ResultTable behavior, independent of CSS.

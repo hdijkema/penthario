@@ -338,3 +338,21 @@ configured target/package versions into libraries.h; runtime libpq and compiled
 JSON/FLTK versions supplement it. Native Help views show translated table headings
 and homepage/license links under a second tab. No query or network request is
 needed to view it. Full third-party notices remain part of the existing packaging.
+
+## Native menu gutters and selection roles
+
+CSS 0.3.0 copies the active menu style and supplies a dedicated native boxtype
+with real insets. Standard themes add eight logical pixels per horizontal edge;
+FLTK also uses the inset for the outer vertical gutter. Main menu owners are
+styled through ordinary apply; late SQL/result/library contexts opt in with
+apply_menu_defaults. Native measurement, row hits, checks, shortcuts and submenu
+placement are retained. Labels and menu paths are not padded. Ownerless/OS popup
+paths and fixed menubar title spacing remain native.
+
+Tabs use selection_color as a surface, while trees/lists use it as selection
+fill. Canonical CSS now gives tabs neutral active surfaces and uses blue values
+which yield readable text through FLTK's actual contrast chooser. Existing dock
+tab painting remains the docking component's responsibility. Classic is still a
+CSS palette with the base native scheme; there is no true CSS-disable switch yet.
+A future restart-based native mode must avoid adapter/native mutations at startup;
+live switching would also require restoring earlier palette/font/boxtype state.

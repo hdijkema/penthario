@@ -32,3 +32,6 @@ captures include opened category popups for light/dark/classic/office.
 
 Category choices are populated after UI caption localization. User categories
 whose text matches a translation source key retain their original identity.
+
+The saved-query tree context menu applies shared native popup defaults before
+adding actions. No padding is inserted into labels, category names or menu paths.

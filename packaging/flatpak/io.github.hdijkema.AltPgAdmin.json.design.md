@@ -16,3 +16,6 @@ build needs no separately downloaded theme resources.
 
 The CSS pin now selects 0.2.0 for native menu-line spacing. Rebuild consumers of
 its enlarged style value; the source-only Flatpak graph does so automatically.
+
+The current CSS pin is 0.3.0 for late native-menu defaults, real popup insets and
+neutral tab/readable list-selection roles. It matches the direct CMake source pin.

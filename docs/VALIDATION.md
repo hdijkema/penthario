@@ -275,3 +275,26 @@ CMake/About. Local binaries are under build/interaction/release-0.4.7. User apps
 settings and databases were untouched. No fresh clean-machine installer or other
 platform runtime qualification is claimed. Release notes are in RELEASE-0.4.7.md;
 no GitHub release or tag has been created by this change.
+
+## 3 December 2026: native gutters and selection readability
+
+Shared CSS 0.3.0 source suites pass 3/3 and its installed consumer passes 1/1.
+Native tests measure the enlarged popup width/height and select the first row
+from the right-side hit region, without padding labels or changing check state.
+The extra eight horizontal pixels also enlarge the outer vertical gutter through
+FLTK's shared inset metric. Non-default explicit menu boxes remain preserved.
+Parser tests check the actual native selected-tree foreground contrast (at least
+4.5:1) and neutral active tab surfaces across all four standard themes.
+
+Penthario passes 5/5 CTests and the two portable Flatpak manifest checks. After
+adjusting the fixture to show its owned root window before capturing it, the
+native UI test passes again. The real light About, white-on-blue tree selection
+and translated SQL popup captures were visually inspected. These are isolated
+fixtures; no user workspace, clipboard, browser or database was changed. Native
+shortcuts/copy/execution actions remain covered by the existing menu tests.
+
+Binaries are under build/interaction/ui-consistency, still version 0.4.7 before
+its release draft. The CSS source pin includes the new exported late-menu helper;
+matching consumers are rebuilt. Menubar title spacing, ownerless/OS popup geometry
+and other-platform runtime qualification remain outside this correction. No true
+CSS-off control is implemented; Classic still applies CSS.
