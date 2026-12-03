@@ -91,7 +91,7 @@ See [FLTK implementation](docs/FLTK.md) for limits and workspace storage details
 - [User and build guide](docs/USER-GUIDE.md): detailed usage, shortcuts, settings,
   dependencies, local builds and tests.
 - [Validation report](docs/VALIDATION.md): local checks and platform limits.
-- [Release notes](RELEASE-NOTES.md): highlights of version 0.4.4.
+- [Release notes](RELEASE-NOTES.md): application overview and current release information.
 - [Development guide](docs/DEVELOPMENT.md): component responsibilities, sessions
   and data flow.
 - [Source layout](docs/SOURCE-LAYOUT.md): where the application code lives.

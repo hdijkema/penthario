@@ -1,22 +1,55 @@
 # Penthario 0.4.11
 
-- Fix macOS compilation of SQL recovery timestamps: serialize the native
-  filesystem clock's full integer representation without narrowing or ambiguous
-  std::to_string calls. Existing recovery data and its format remain compatible.
-- Check native clock serialization early in the macOS workflow, including wide
-  integer cases, before building the full application and dependencies.
-- Extend regression coverage for recovery with an existing settings file and
-  stale timestamps.
+**A lightweight PostgreSQL administration tool.**
 
-macOS packages remain ad-hoc signed without Apple notarization or a Developer ID
-account. The DMG includes first-launch guidance. Windows setup.exe and portable
-ZIP packaging remain part of the release build.
+Penthario brings SQL editing, database browsing, result export and everyday
+administration into a focused native desktop application. Work in independent
+query tabs, each with its own PostgreSQL session and transaction.
 
-The [manual macOS workflow from main](https://github.com/hdijkema/penthario/actions/runs/47132894189) completed successfully
-on 3 December 2026 after the clock fix. Local Windows application/recovery tests
-and packaging checks also pass. This does not claim an Apple-notarized build or a fresh
-Gatekeeper/device installation test.
+## What you can do
 
-All earlier application features, translations and shared FLTK library corrections
-are retained. See [0.4.8 features](RELEASE-0.4.8.md),
-[0.4.9 packaging](RELEASE-0.4.9.md) and [0.4.10 signing](RELEASE-0.4.10.md).
+- **Write and run SQL.** Syntax highlighting, completion, search and replace,
+  query history and explicit commands for the current statement, a selection
+  or an entire script. Copy SQL as a JavaScript array when embedding queries
+  in application code.
+- **Browse database objects.** Explore databases, schemas, tables, views,
+  materialized views, sequences, foreign tables, columns and routines. Inspect
+  object properties, function signatures and definition SQL.
+- **Work with results.** View multiple statement results, search loaded cells,
+  filter and sort loaded rows, inspect large text or binary values, and copy
+  results to the clipboard. Export loaded results to CSV/XLSX, or execute SQL
+  directly to a full export beyond the bounded preview.
+- **Inspect execution plans.** Use EXPLAIN or EXPLAIN ANALYZE with configurable
+  options and TEXT, JSON, XML or YAML output. ANALYZE executes the SQL; plan-mode
+  changes are rolled back, although sequence and external effects may persist.
+- **Control transactions.** Use visible Begin, Commit and Rollback actions,
+  separate transaction state per query tab and clear failed-transaction feedback.
+- **Organize your work.** Save named queries in categories, rename tabs, arrange
+  dockable panels and restore your workspace. Periodic background recovery helps
+  recover unsaved SQL after an unexpected shutdown.
+- **Administer PostgreSQL.** Create, rename, back up, restore and drop databases;
+  manage server roles and database privileges; run VACUUM, ANALYZE and REINDEX.
+- **Choose your interface.** Dutch, English and German; Light, Dark, Classic and
+  Office themes; remembered window placement. Saved connection profiles can use
+  the operating system's credential store for passwords.
+
+Database operations use the connected PostgreSQL role's permissions. SQL,
+identifiers, result data and technical server diagnostics retain their original
+contents and spelling.
+
+## Packages
+
+- **Windows x64:** setup.exe installer and portable ZIP.
+- **macOS Apple Silicon:** DMG for macOS 15 or newer.
+- **Debian 12/13:** packages for amd64 and ARM64, including suitable 64-bit
+  Raspberry Pi systems.
+- **Linux x86_64:** Flatpak bundle.
+
+## Opening the macOS package
+
+The macOS application is **ad-hoc signed and not notarized by Apple**. macOS may
+warn or block the first launch. The DMG includes a short opening guide; see also
+[Apple's instructions for opening downloaded applications](https://support.apple.com/en-us/102445).
+
+[Project homepage](https://hdijkema.github.io/penthario/) |
+[User guide](https://github.com/hdijkema/penthario/blob/main/docs/USER-GUIDE.md)
