@@ -152,6 +152,10 @@ def package(build: Path, pg: Path, requested_version: str, identity: str, notary
         sign_code(file, identity)
     sign_code(app, identity, deep=not identity)
     run(['codesign', '--verify', '--deep', '--strict', app])
+    (reports / 'signing-mode.txt').write_text(
+        'developer-id\n' if identity else 'ad-hoc (not notarized)\n', encoding='utf-8')
+    if not identity:
+        shutil.copy2(project / 'assets/macos/README-ad-hoc.txt', image_root / 'Read me - macOS.txt')
     (image_root / 'Applications').symlink_to('/Applications', target_is_directory=True)
     suffix = '-' + version if requested_version else ''
     image = work / f'penthario{suffix}-macos-arm64.dmg'

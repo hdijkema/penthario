@@ -19,7 +19,57 @@ main = packaging['main']
 copy_homebrew_notices = packaging['copy_homebrew_notices']
 
 
+def bash_executable():
+    """Use a POSIX shell, including Git Bash for portable Windows fixtures."""
+    bash = shutil.which('bash')
+    if not bash:
+        git = shutil.which('git')
+        candidate = Path(git).parent.parent / 'bin/bash.exe' if git else None
+        if candidate and candidate.is_file():
+            bash = str(candidate)
+    return bash
+
+
 class MacPackagingTest(unittest.TestCase):
+    def test_signing_selection_is_explicit_and_needs_no_apple_account(self):
+        bash = bash_executable()
+        if not bash:
+            self.skipTest('Bash is required for the signing selection test')
+        for mode in ('', 'ad-hoc', 'developer-id', 'unknown'):
+            with self.subTest(mode=mode), tempfile.TemporaryDirectory() as temporary:
+                root = Path(temporary)
+                environment_file = root / 'github.env'
+                summary = root / 'summary.md'
+                environment = dict(os.environ, GITHUB_ENV=environment_file.as_posix(),
+                                   GITHUB_STEP_SUMMARY=summary.as_posix(), PENTHARIO_SIGNING_MODE=mode,
+                                   PENTHARIO_SIGNING_IDENTITY='synthetic stale identity',
+                                   PENTHARIO_NOTARY_PROFILE='synthetic stale profile',
+                                   PENTHARIO_NOTARY_KEYCHAIN='synthetic stale keychain')
+                result = subprocess.run([bash, str(ROOT / 'tools/select-macos-signing.sh')],
+                                        env=environment, capture_output=True, text=True, timeout=15)
+                if mode == 'unknown':
+                    self.assertNotEqual(result.returncode, 0)
+                    self.assertFalse(environment_file.exists())
+                elif mode == 'developer-id':
+                    self.assertEqual(result.returncode, 0, result.stderr)
+                    self.assertFalse(environment_file.exists())
+                    self.assertIn('Developer ID', summary.read_text())
+                else:
+                    self.assertEqual(result.returncode, 0, result.stderr)
+                    self.assertEqual(environment_file.read_text().splitlines(), [
+                        'PENTHARIO_SIGNING_IDENTITY=', 'PENTHARIO_NOTARY_PROFILE=', 'PENTHARIO_NOTARY_KEYCHAIN='])
+                    self.assertIn('without Apple notarization', summary.read_text())
+                    self.assertNotIn('synthetic stale', result.stdout)
+
+    def test_workflow_requires_apple_secrets_only_for_opt_in_signing(self):
+        workflow = (ROOT / '.github/workflows/macos.yml').read_text(encoding='utf-8')
+        self.assertEqual(workflow.count("default: 'ad-hoc'"), 2)
+        self.assertIn("if: inputs.signing == 'developer-id'", workflow)
+        self.assertNotIn("if: inputs.version != ''", workflow)
+        self.assertIn('run: bash tools/select-macos-signing.sh', workflow)
+        caller = (ROOT / '.github/workflows/build.yml').read_text(encoding='utf-8')
+        self.assertIn("signing: ${{ inputs.macos_signing || vars.MACOS_SIGNING_MODE || 'ad-hoc' }}", caller)
+
     def test_homebrew_formula_is_shared_by_install_build_and_notices(self):
         workflow = (ROOT / '.github/workflows/macos.yml').read_text(encoding='utf-8')
         self.assertIn('brew install ninja libpq dylibbundler', workflow)
@@ -84,12 +134,7 @@ class MacPackagingTest(unittest.TestCase):
     def test_build_script_forwards_keychain_without_splitting_spaces(self):
         # Execute the real shell wrapper with synthetic tools: no build, credential
         # access or Apple request. Git Bash permits the same check on Windows.
-        bash = shutil.which('bash')
-        if not bash:
-            git = shutil.which('git')
-            candidate = Path(git).parent.parent / 'bin/bash.exe' if git else None
-            if candidate and candidate.is_file():
-                bash = str(candidate)
+        bash = bash_executable()
         if not bash:
             self.skipTest('Bash is required for the wrapper forwarding test')
         with tempfile.TemporaryDirectory() as temporary:

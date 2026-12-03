@@ -24,9 +24,9 @@ hide a missing remote tag; it does not establish that a hosted build can fetch i
   X11 FLTK and Secret Service, packaged PostgreSQL 18 tools. Direct flatpak-builder
   commands create and smoke-test the bundle.
 - macOS Apple Silicon: Homebrew libpq and dylibbundler, native arm64 Release,
-  tests, dependency audit, signing and a mounted-DMG startup check. Versioned
-  releases require the Apple signing/notarization secrets documented in
-  [macOS packaging](MACOS-PACKAGING.md); development builds use ad-hoc signing.
+  tests, dependency audit, ad-hoc signing and a mounted-DMG startup check. Apple
+  credentials are needed only for explicit developer-id mode; both development
+  and versioned builds default to ad-hoc. See [macOS packaging](MACOS-PACKAGING.md).
 
 Actions run the fast core, translation and XLSX tests, plus package/startup checks.
 Interactive UI tests are reserved for local testing:

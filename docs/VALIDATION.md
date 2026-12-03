@@ -439,3 +439,32 @@ automatic release builds and their local validation limits. The earlier 0.4.8
 notes remain available. No tag or release was created; publishing a new 0.4.9 tag
 from the updated main branch is the owner's next step. Local executable:
 build/interaction/release-0.4.9/penthario.exe.
+
+## 3 December 2026: 0.4.10 ad-hoc macOS packaging
+
+The supplied 0.4.9 log confirms Homebrew succeeds, then the Developer ID import
+fails with all six Apple secret values absent. Hans explicitly selected ad-hoc
+packages and confirmed no Developer ID is available. Defaults now reflect that
+choice for both versioned releases and development builds. A repository variable
+or manual input can explicitly select developer-id, retaining strict secret
+validation in that mode. Ad-hoc never silently becomes notarized/signed by Apple.
+
+The executed selection script clears identity/profile/keychain in GITHUB_ENV,
+records its mode in the summary, and rejects unknown modes. Apple credential
+import is guarded by the selected mode. Packaged ad-hoc DMGs include a maintained
+opening notice with Apple's official guidance; reports record signing mode.
+Native code/dependency/signature and mounted-image checks remain in the packager.
+
+All 17 portable macOS packaging tests pass on Windows, without skips. The actual
+selection script runs with synthetic environment/summary files, including stale
+credential values, default/ad-hoc/developer-id/invalid modes. Three portable
+release/manifest contracts and Bash syntax checks pass. SHA256-verified actionlint
+1.7.12 validates all three workflow files (shellcheck/pyflakes disabled); it was
+installed only under ignored build/tools for this check.
+
+The Windows application target builds and --version plus PE FileVersion and
+ProductVersion report 0.4.10. This host cannot establish an actual successful
+macOS compile, Apple bundle execution or Gatekeeper installation. No Apple
+account, signing keys or notarization services were accessed by local tests.
+No tag/release was created or moved. Release notes are docs/RELEASE-0.4.10.md;
+local executable: build/interaction/release-0.4.10/penthario.exe.

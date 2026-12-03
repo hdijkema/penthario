@@ -1,3 +1,15 @@
+## Penthario 0.4.10
+
+- Default macOS builds to ad-hoc signing without Apple notarization or a Developer
+  ID account. Apple credentials are only required for explicitly selected
+  developer-id mode.
+- Include a first-launch notice in the DMG and expose the signing mode in build
+  reports. macOS may require per-app approval when opening this package.
+- Add signing-mode regression tests; retain all 0.4.9 packaging/trigger fixes and
+  earlier application features/translations.
+
+[Detailed 0.4.10 notes](docs/RELEASE-0.4.10.md).
+
 ## Penthario 0.4.9
 
 - Fix the macOS build: use Homebrew `libpq` consistently for installation,

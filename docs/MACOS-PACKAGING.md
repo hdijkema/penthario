@@ -13,21 +13,28 @@ Ninja and dylibbundler.
 `tools/package-macos.py`. The packager stages penthario.app, PostgreSQL client
 tools, notices and dependent dylibs; rewrites dependencies into the bundle;
 audits executable/library imports and rejects external development paths; then
-signs the app ad hoc for development or with Developer ID for a configured
-release. It creates a DMG, mounts it, and performs isolated startup/client-tool
+signs the app ad hoc by default, or with Developer ID when explicitly selected. It creates a DMG, mounts it, and performs isolated startup/client-tool
 checks before publishing the artifact.
 
 The DMG includes an Applications shortcut. Drag the application there to install.
-Development builds remain ad-hoc signed. Versioned CI releases require Developer
-ID signing and Apple notarisation; the workflow fails before packaging when any
-required secret is missing, rather than publishing an unsigned release DMG.
-It signs the app's Mach-O files with the hardened runtime and secure timestamps,
-signs the DMG, submits it to Apple's notary service, staples the ticket and
-validates it before the mounted-image smoke checks.
+Both development and versioned CI packages default to **ad-hoc signing**, without
+Apple notarization or an Apple Developer ID account. The selected mode appears
+in the workflow summary and packaging report. Ad-hoc DMGs include `Read me - macOS.txt`
+explaining that status and linking to [Apple's opening guidance](https://support.apple.com/en-us/102445).
+macOS can block first launch; this package never disables system security settings.
 
-Configure these repository Actions secrets before creating a versioned release:
-encode the exported `.p12` as one base64 line (for example,
-`base64 -i DeveloperID.p12 | tr -d '\n'`) for the first secret.
+The main workflow selects a manual `macos_signing` input first, then the optional
+repository variable `MACOS_SIGNING_MODE`, then `ad-hoc`. The standalone macOS
+workflow has a `signing` choice with the same default. `tools/select-macos-signing.sh`
+clears identity/notary environment values for ad-hoc mode and rejects unknown modes.
+Only explicit `developer-id` mode runs the credential import/notarization step.
+There is no silent fallback if that selected mode lacks credentials.
+
+For **optional Developer ID mode**, configure the following repository Actions
+secrets. Encode the exported `.p12` as one base64 line (for example,
+`base64 -i DeveloperID.p12 | tr -d '\n'`) for the first secret. That mode uses the
+hardened runtime/timestamps, signs the DMG, submits it to Apple's notary service
+and staples/validates the resulting ticket.
 
 - `APPLE_DEVELOPER_ID_P12_BASE64`: base64-encoded Developer ID Application
   certificate export (`.p12`).
@@ -38,7 +45,7 @@ encode the exported `.p12` as one base64 line (for example,
 - `APPLE_APP_SPECIFIC_PASSWORD`: app-specific password for that Apple Account.
 - `APPLE_TEAM_ID`: 10-character Apple Developer Team ID.
 
-The workflow imports the certificate into an ephemeral runner keychain, stores
+In Developer ID mode, the workflow imports the certificate into an ephemeral runner keychain, stores
 notarization credentials in that keychain, and removes the keychain and exported
 certificate after packaging. Both the profile name and keychain path travel through
 `PENTHARIO_NOTARY_PROFILE` / `PENTHARIO_NOTARY_KEYCHAIN` to the build wrapper and
@@ -47,8 +54,8 @@ passes that keychain to `notarytool`; a profile in a file-based keychain is not
 found by default data-protection-keychain lookup. CLI values override environment
 values; an empty keychain preserves the native default for local configurations.
 Do not commit certificate files or passwords.
-Unsigned/ad-hoc package checks do not require these secrets and are not suitable
-for public release distribution.
+Ad-hoc packages do not require these secrets and make no Apple-verified developer
+or notarization claim.
 
 Dependency-audit tests run on Windows too, but actual bundle relocation, signing,
 DMG mounting and native GUI behavior require macOS. On 26 November 2026, Hans
@@ -62,8 +69,8 @@ macOS versions and individual feature checks were not recorded. See the
 All 14 portable packaging tests pass on Windows/Python 3.10, including the actual
 Bash wrapper with synthetic tools, spaced argument paths, CLI/environment routing,
 workflow export binding and failed-submit behavior. Bash syntax and actionlint pass.
-These checks do not run Apple signing/notarization. A clean signed macOS CI run
-and real Gatekeeper installation remain required before qualifying this release.
+These checks do not run Apple signing/notarization. Actual macOS execution and
+Gatekeeper installation need separate qualification for the selected signing mode.
 
 ## Homebrew formula resolution
 

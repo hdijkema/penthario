@@ -12,3 +12,7 @@ The resolver receives github.event.action and only qualifies published releases
 with a numeric tag; final package attachment waits for all platform jobs. GitHub
 draft creation/edits do not trigger Actions. A previously tagged workflow is not
 changed by updating main; no tag/ref rewriting is part of this workflow.
+
+The caller passes an explicit macOS signing mode: manual input, repository
+MACOS_SIGNING_MODE variable, or ad-hoc default. Missing optional Apple secrets
+therefore do not block an ad-hoc release. Developer ID remains explicitly selectable.

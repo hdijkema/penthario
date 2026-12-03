@@ -401,11 +401,11 @@ diagnostics and technical tool logs retain their original text. A native test
 covers all three languages and unchanged server text. GUI operations and exception
 handling are documented in the adjacent source designs.
 
-The release base is 0.4.9, following tagged 0.4.8; 0.4.7 was an unreleased work
+The release base is 0.4.10, following tagged 0.4.9; 0.4.7 was an unreleased work
 increment. CMake is the
 single version source for executable resources, About and default packaging;
 release workflows may override it with a validated matching release version.
-See [current release notes](RELEASE-0.4.9.md) and
+See [current release notes](RELEASE-0.4.10.md) and
 [0.4.8 feature notes](RELEASE-0.4.8.md).
 
 Release CI now starts automatically only for release: published; draft creation,
@@ -413,3 +413,9 @@ ordinary/tag pushes and PRs do not trigger coordinated builds. Manual retries
 remain available. The resolver validates the release action/tag before exposing
 release metadata. macOS install, SDK prefix and license lookup all use Homebrew
 libpq. See [CI](CI.md) for existing-tag behavior and retry/release instructions.
+
+macOS CI now selects ad-hoc signing by default for both versioned/development
+packages. The shell selection step clears inherited identity/notary variables;
+the guarded Developer ID step is opt-in. The DMG/report documents the selected
+mode. No Apple account is needed for the default build. Detailed inputs and
+ownership are in the [macOS packaging guide](MACOS-PACKAGING.md).

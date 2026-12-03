@@ -1,7 +1,7 @@
 # Apple Silicon signing/build workflow
 
-Development jobs package ad hoc. A nonempty release version requires all declared
-Apple signing/notarization secrets. The job imports an identity into an ephemeral
+All builds default to explicit ad-hoc signing. Only signing=developer-id requires
+Apple signing/notarization secrets. In that mode the job imports an identity into an ephemeral
 file-based keychain, stores a named notary profile there, and exports both profile
 and PENTHARIO_NOTARY_KEYCHAIN through GITHUB_ENV. The shell wrapper passes the pair
 to the Python packager; notarytool submit receives the same --keychain path.
@@ -15,3 +15,8 @@ syntax/interface check only. No signing keys are accessed by local tests.
 Install the available Homebrew libpq formula and log pg_config/pg_dump versions.
 Build prefix discovery and notice collection use the same formula name. This
 removes the unavailable libpq@18 dependency before compilation/signing begins.
+
+The selected signing input is validated by tools/select-macos-signing.sh before
+installation. Ad-hoc clears any inherited signing/notary environment values and
+skips the guarded Apple import; developer-id retains the existing strict secret
+checks. The reusable and standalone defaults agree, including for nonempty versions.

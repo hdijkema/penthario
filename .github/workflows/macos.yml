@@ -8,6 +8,11 @@ on:
         required: false
         type: string
         default: ''
+      signing:
+        description: 'ad-hoc or developer-id; Apple credentials are needed only for developer-id'
+        required: false
+        type: string
+        default: 'ad-hoc'
     secrets:
       APPLE_DEVELOPER_ID_P12_BASE64:
         required: false
@@ -28,6 +33,12 @@ on:
         required: false
         type: string
         default: ''
+      signing:
+        description: 'macOS signing mode'
+        required: false
+        type: choice
+        options: [ad-hoc, developer-id]
+        default: 'ad-hoc'
 
 permissions:
   contents: read
@@ -51,13 +62,17 @@ jobs:
         run: test "$(uname -m)" = arm64
       - name: Check packaging dependency audit
         run: python3 tests/test-macos-packaging.py
+      - name: Select macOS signing mode
+        env:
+          PENTHARIO_SIGNING_MODE: ${{ inputs.signing }}
+        run: bash tools/select-macos-signing.sh
       - name: Install build and deployment tools
         run: |
           brew install ninja libpq dylibbundler
           "$(brew --prefix libpq)/bin/pg_config" --version
           "$(brew --prefix libpq)/bin/pg_dump" --version
       - name: Import Developer ID identity and configure notarization
-        if: inputs.version != ''
+        if: inputs.signing == 'developer-id'
         env:
           APPLE_DEVELOPER_ID_P12_BASE64: ${{ secrets.APPLE_DEVELOPER_ID_P12_BASE64 }}
           APPLE_DEVELOPER_ID_P12_PASSWORD: ${{ secrets.APPLE_DEVELOPER_ID_P12_PASSWORD }}
