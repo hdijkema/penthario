@@ -1,12 +1,18 @@
 [Desktop Entry]
 Type=Application
 Name=Penthario
+GenericName=PostgreSQL Administration
+GenericName[nl]=PostgreSQL-beheer
+GenericName[de]=PostgreSQL-Verwaltung
 Comment=PostgreSQL database administration
 Comment[nl]=PostgreSQL-databasebeheer
 Comment[de]=PostgreSQL-Datenbankverwaltung
 Exec=penthario
 Icon=io.github.hdijkema.AltPgAdmin
+StartupWMClass=penthario
 Terminal=false
 Categories=Development;Database;
-Keywords=PostgreSQL;SQL;database;
+Keywords=PostgreSQL;SQL;database;administration;
+Keywords[nl]=PostgreSQL;SQL;database;beheer;
+Keywords[de]=PostgreSQL;SQL;Datenbank;Verwaltung;
 StartupNotify=true

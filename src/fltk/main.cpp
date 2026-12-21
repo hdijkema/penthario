@@ -55,6 +55,9 @@ int main(int argc, char **argv)
         Fl::lock();
         FLTK_Css css;
         pgjr::Window window(css, settings, smoke);
+        // Match the desktop launcher's StartupWMClass so Linux desktops group
+        // the running window with its menu entry and themed application icon.
+        window.xclass("penthario");
         Fl_SVG_Image svg(nullptr, appSvg);
         std::unique_ptr<Fl_Image> image(svg.copy(64, 64));
         if (auto *rgb = dynamic_cast<Fl_RGB_Image *>(image.get()))
